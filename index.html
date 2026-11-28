@@ -4881,6 +4881,9 @@
     function clearAllMeds() {
       if (medList.length && !confirm('確定要清空目前所有用藥清單嗎？')) return;
       medList = [];
+      finalNotes = [];
+      finalNotesDirty = false;
+      finalNotesMedSig = '';
       runBeersAndRender();
     }
 
@@ -8331,6 +8334,7 @@ ${JSON.stringify(items)}
         cb.checked = (cb.value === 'falls');
       });
 
+      finalNotes = []; finalNotesDirty = false; finalNotesMedSig = '';
       const demoRaw = [
         { nameZh: '脈優錠 5 毫克', generic: 'Amlodipine', nhi: ['BC21571100'], app: '白色八角形錠', usage: '每天早上吃 1 顆' },
         { nameZh: '庫魯化錠 500 毫克', generic: 'Metformin', nhi: ['BC22792100'], app: '白色圓形膜衣錠', usage: '每天早晚飯後各 1 顆' },
@@ -8373,7 +8377,7 @@ ${JSON.stringify(items)}
       const drug = document.getElementById('rep_drug').value.trim() || '（未指定）';
       const desc = document.getElementById('rep_desc').value.trim();
       const contact = document.getElementById('rep_contact').value.trim() || '（未填寫）';
-      const env = `CareRx-v53 | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
+      const env = `CareRx-v54 | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
       return { type, drug, desc, contact, env, plainText: `【類型】${type}\n【藥品】${drug}\n【描述】${desc}\n【聯絡】${contact}\n【環境】${env}` };
     }
 
@@ -8615,11 +8619,11 @@ ${JSON.stringify(items)}
     ];
 
     const RX_PURPOSES = {
-      zh:['降血壓','降血糖','降血脂','心臟／護心','預防血栓','退燒止痛','感冒藥','化痰止咳','氣喘／支氣管','過敏／流鼻水','胃藥／護胃','幫助睡眠','神經痛／頭暈','攝護腺／排尿','痛風／降尿酸','抗生素','荷爾蒙／更年期','外用消炎止癢','眼藥水／眼膏','骨質疏鬆','其他'],
-      en:['Lower blood pressure','Lower blood sugar','Lower cholesterol','Heart / chest pain','Prevent blood clots','Fever & pain relief','Cold medicine','Cough & phlegm','Asthma / breathing','Allergy / runny nose','Stomach medicine','Help with sleep','Nerve pain / dizziness','Prostate / urination','Gout / uric acid','Antibiotic','Hormone therapy','Topical skin relief','Eye drops / ointment','Osteoporosis','Other'],
-      vi:['Hạ huyết áp','Hạ đường huyết','Hạ mỡ máu','Tim mạch / đau ngực','Ngừa cục máu đông','Hạ sốt giảm đau','Thuốc cảm','Giảm ho long đờm','Hen suyễn / hô hấp','Dị ứng / sổ mũi','Thuốc dạ dày','Hỗ trợ giấc ngủ','Đau thần kinh / chóng mặt','Tuyến tiền liệt / tiểu tiện','Gút / axit uric','Kháng sinh','Nội tiết / mãn kinh','Thuốc bôi ngoài da','Thuốc nhỏ / tra mắt','Loãng xương','Khác'],
-      id:['Menurunkan tekanan darah','Menurunkan gula darah','Menurunkan kolesterol','Jantung / nyeri dada','Mencegah bekuan darah','Demam & pereda nyeri','Obat flu','Batuk & dahak','Asma / pernapasan','Alergi / pilek','Obat lambung','Membantu tidur','Nyeri saraf / pusing','Prostat / berkemih','Asam urat','Antibiotik','Terapi hormon','Obat oles kulit','Tetes / salep mata','Osteoporosis','Lainnya'],
-      th:['ลดความดันโลหิต','ลดน้ำตาลในเลือด','ลดไขมันในเลือด','หัวใจ / เจ็บหน้าอก','ป้องกันลิ่มเลือด','ลดไข้แก้ปวด','ยาแก้หวัด','แก้ไอละลายเสมหะ','หอบหืด / หลอดลม','แก้แพ้ / น้ำมูกไหล','ยารักษาโรคกระเพาะ','ช่วยให้นอนหลับ','ปวดปลายประสาท / เวียนหัว','ต่อมลูกหมาก / ปัสสาวะ','โรคเกาต์ / ลดกรดยูริก','ยาปฏิชีวนะ','ฮอร์โมน / วัยทอง','ยาทาภายนอก','ยาหยอด / ป้ายตา','โรคกระดูกพรุน','อื่น ๆ']
+      zh:['降血壓','降血糖','降血脂','心臟／護心','預防血栓','免疫調節','情緒／精神','巴金森氏症','退燒止痛','感冒藥','化痰止咳','氣喘／支氣管','過敏／流鼻水','胃藥／護胃','幫助睡眠','神經痛／頭暈','攝護腺／排尿','痛風／降尿酸','抗生素','荷爾蒙／更年期','外用消炎止癢','眼藥水／眼膏','骨質疏鬆','其他'],
+      en:['Lower blood pressure','Lower blood sugar','Lower cholesterol','Heart / chest pain','Prevent blood clots','Immune modulator','Mood / mental health','Parkinson\'s disease','Fever & pain relief','Cold medicine','Cough & phlegm','Asthma / breathing','Allergy / runny nose','Stomach medicine','Help with sleep','Nerve pain / dizziness','Prostate / urination','Gout / uric acid','Antibiotic','Hormone therapy','Topical skin relief','Eye drops / ointment','Osteoporosis','Other'],
+      vi:['Hạ huyết áp','Hạ đường huyết','Hạ mỡ máu','Tim mạch / đau ngực','Ngừa cục máu đông','Điều hòa miễn dịch','Tâm trạng / thần kinh','Bệnh Parkinson','Hạ sốt giảm đau','Thuốc cảm','Giảm ho long đờm','Hen suyễn / hô hấp','Dị ứng / sổ mũi','Thuốc dạ dày','Hỗ trợ giấc ngủ','Đau thần kinh / chóng mặt','Tuyến tiền liệt / tiểu tiện','Gút / axit uric','Kháng sinh','Nội tiết / mãn kinh','Thuốc bôi ngoài da','Thuốc nhỏ / tra mắt','Loãng xương','Khác'],
+      id:['Menurunkan tekanan darah','Menurunkan gula darah','Menurunkan kolesterol','Jantung / nyeri dada','Mencegah bekuan darah','Pengatur imun','Suasana hati / jiwa','Penyakit Parkinson','Demam & pereda nyeri','Obat flu','Batuk & dahak','Asma / pernapasan','Alergi / pilek','Obat lambung','Membantu tidur','Nyeri saraf / pusing','Prostat / berkemih','Asam urat','Antibiotik','Terapi hormon','Obat oles kulit','Tetes / salep mata','Osteoporosis','Lainnya'],
+      th:['ลดความดันโลหิต','ลดน้ำตาลในเลือด','ลดไขมันในเลือด','หัวใจ / เจ็บหน้าอก','ป้องกันลิ่มเลือด','ยาปรับภูมิคุ้มกัน','อารมณ์ / จิตเวช','โรคพาร์กินสัน','ลดไข้แก้ปวด','ยาแก้หวัด','แก้ไอละลายเสมหะ','หอบหืด / หลอดลม','แก้แพ้ / น้ำมูกไหล','ยารักษาโรคกระเพาะ','ช่วยให้นอนหลับ','ปวดปลายประสาท / เวียนหัว','ต่อมลูกหมาก / ปัสสาวะ','โรคเกาต์ / ลดกรดยูริก','ยาปฏิชีวนะ','ฮอร์โมน / วัยทอง','ยาทาภายนอก','ยาหยอด / ป้ายตา','โรคกระดูกพรุน','อื่น ๆ']
     };
 
     const RX_CUSTOM_PURPOSE_I18N = {
@@ -9161,7 +9165,10 @@ ${JSON.stringify(items)}
 
     function rxGuessDefaultPurpose(m) {
       const s = `${m.generic || ''} ${m.nameZh || ''} ${m.nameEn || ''} ${m.purpose || ''}`.toLowerCase();
-      if (/nitroglycerin|glytrin|nitrolingual|nitrostat|isosorbide|心絞痛|digoxin|amiodarone/i.test(s)) return '心臟／護心';
+      if (/methotrexate|azathioprine|cyclosporin|tacrolimus|mycophenolate|hydroxychloroquine|leflunomide|sulfasalazine|免疫調節/i.test(s)) return '免疫調節';
+      if (/nitroglycerin|glytrin|nitrolingual|nitrostat|isosorbide|硝基甘油|硝化甘油|心絞痛|digoxin|amiodarone/i.test(s)) return '心臟／護心';
+      if (/selegiline|eldepryl|levodopa|carbidopa|benserazide|pramipexole|ropinirole|rotigotine|rasagiline|entacapone|amantadine|trihexyphenidyl|biperiden|巴金森|帕金森/i.test(s)) return '巴金森氏症';
+      if (/quetiapine|q-pine|olanzapine|risperidone|aripiprazole|haloperidol|clozapine|paliperidone|amisulpride|sulpiride|escitalopram|citalopram|sertraline|fluoxetine|paroxetine|duloxetine|venlafaxine|mirtazapine|trazodone|bupropion|lithium|思覺失調|憂鬱|雙極性/i.test(s)) return '情緒／精神';
       if (/premarin|conjugated\s*estrogen|estradiol|estriol|progesterone|普力馬林|雌激素|荷爾蒙|更年期/i.test(s)) return '荷爾蒙／更年期';
       if (/鼻噴|鼻用|nasal\s*spray/i.test(s)) return '過敏／流鼻水';
       if (/salbutamol|albuterol|budesonide|fluticasone|tiotropium|formoterol|salmeterol|vilanterol|umeclidinium|ipratropium|氣喘|支氣管|肺阻塞|吸入/i.test(s)) return '氣喘／支氣管';
@@ -9169,14 +9176,14 @@ ${JSON.stringify(items)}
       if (/血糖|metformin|empagliflozin|dapagliflozin|canagliflozin|glimepiride|gliclazide|sitagliptin|linagliptin|vildagliptin|pioglitazone|insulin/i.test(s)) return '降血糖';
       if (/膽固醇|血脂|atorvastatin|rosuvastatin|simvastatin|pravastatin|pitavastatin|ezetimibe|fenofibrate/i.test(s)) return '降血脂';
       if (/血塊|血栓|中風|warfarin|apixaban|rivaroxaban|dabigatran|edoxaban|aspirin|clopidogrel|ticagrelor/i.test(s)) return '預防血栓';
-      if (/胃酸|胃潰瘍|胃食道|omeprazole|esomeprazole|lansoprazole|pantoprazole|rabeprazole|famotidine/i.test(s)) return '胃藥／護胃';
+      if (/胃酸|胃潰瘍|胃食道|omeprazole|esomeprazole|lansoprazole|pantoprazole|rabeprazole|famotidine|alginic/i.test(s)) return '胃藥／護胃';
       if (/入睡|安眠|失眠|鎮靜|zolpidem|zopiclone|eszopiclone|alprazolam|lorazepam|clonazepam|estazolam|brotizolam/i.test(s)) return '幫助睡眠';
-      if (/神經痛|麻木|癲癇|pregabalin|gabapentin/i.test(s)) return '神經痛／頭暈';
+      if (/神經痛|麻木|癲癇|pregabalin|gabapentin|levetiracetam|lamotrigine|valproate|carbamazepine/i.test(s)) return '神經痛／頭暈';
       if (/攝護腺|排尿|tamsulosin|silodosin|doxazosin|terazosin/i.test(s)) return '攝護腺／排尿';
       if (/痛風|尿酸|allopurinol|febuxostat|colchicine|benzbromarone/i.test(s)) return '痛風／降尿酸';
       if (/抗生素|amoxicillin|cephalexin|cefuroxime|levofloxacin|ciprofloxacin|azithromycin|clarithromycin/i.test(s)) return '抗生素';
-      if (/感冒|綜合感冒|流鼻水|鼻炎|鼻噴|chlorpheniramine|cetirizine|loratadine|fexofenadine|pseudoephedrine/i.test(s)) return '過敏／流鼻水';
-      if (/止咳|化痰|dextromethorphan|ambroxol|bromhexine|acetylcysteine|guaifenesin/i.test(s)) return '化痰止咳';
+      if (/感冒|綜合感冒|流鼻水|鼻炎|鼻噴|chlorpheniramine|cetirizine|loratadine|fexofenadine|pseudoephedrine|triprolidine/i.test(s)) return '過敏／流鼻水';
+      if (/止咳|化痰|dextromethorphan|ambroxol|bromhexine|acetylcysteine|guaifenesin|opium|甘草止咳/i.test(s)) return '化痰止咳';
       if (/退燒|止痛|發炎|關節|acetaminophen|paracetamol|diclofenac|ibuprofen|naproxen|celecoxib|etoricoxib|meloxicam|tramadol/i.test(s)) return '退燒止痛';
       if (/眼用|點眼|眼藥|眼膏/i.test(s)) return '眼藥水／眼膏';
       if (/骨質|alendronate|risedronate/i.test(s)) return '骨質疏鬆';
@@ -9191,6 +9198,7 @@ ${JSON.stringify(items)}
     let finalNotes = []; // [{ id, tier: 'red'|'amber'|'green', text, checked, themeKey }]
     let finalNotesDirty = false; // 若藥師手動編修／勾選過，則保留編輯結果不覆蓋
     let finalNotesLang = 'zh';
+    let finalNotesMedSig = '';
 
     const RX_TIER_META = {
       red: {
@@ -9305,13 +9313,18 @@ ${JSON.stringify(items)}
         : 'tablet';
 
       const formSearch = `${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`;
-      const isIcsInhaler = nonOral === 'inhaler' && /budesonide|fluticasone|beclomet|ciclesonide|mometasone|symbicort|seretide|relvar|trelegy|breztri|alvesco|pulmicort|flixotide/i.test(`${m.generic || ''} ${formSearch}`);
+      const medFullSearch = `${m.generic || ''} ${formSearch}`;
+      const isMtx = /\bmethotrexate\b/i.test(medFullSearch);
+      const isNtgSublingual = !nonOral && /nitroglycerin|nitrostat|硝基甘油|硝化甘油/i.test(medFullSearch);
+      const isIcsInhaler = nonOral === 'inhaler' && /budesonide|fluticasone|beclomet|ciclesonide|mometasone|symbicort|seretide|relvar|trelegy|breztri|alvesco|pulmicort|flixotide/i.test(medFullSearch);
       const isChewable = !nonOral && /咀嚼錠|chewable/i.test(formSearch);
       const isOdt = !nonOral && /口溶錠|口腔崩散|odt|soltab|zydis|orodispersible/i.test(formSearch);
-      const isErEc = !nonOral && /腸溶|腸衣|緩釋|控釋|持續性藥效|持續釋放|長效錠|extended[\s-]release|sustained[\s-]release|enteric|(?:xr|er|sr|cr|xl|oros)/i.test(formSearch);
+      const isErEc = !nonOral && /腸溶|腸衣|緩釋|控釋|持續性藥效|持續釋放|長效錠|extended[\s-]release|sustained[\s-]release|enteric|\b(?:xr|er|sr|cr|xl|oros)\b/i.test(formSearch);
       const isSuspension = nonOral === 'liquid' && /懸液|懸浮|懸濁|止咳水|合劑|suspension|mixture/i.test(formSearch);
 
       const extraDefault = isInsulin ? '皮下注射，每次輪替注射部位'
+        : isMtx ? '每週固定 1 天服用，切勿每天吃'
+        : isNtgSublingual ? '胸痛時先坐下再含於舌下溶解，不可吞服'
         : nonOral === 'oral_spray' ? '噴於舌下／口腔，勿吸入'
         : nonOral === 'nasal_spray' ? '噴於鼻腔內，使用前輕搖'
         : nonOral === 'inhaler' ? (isIcsInhaler ? '口腔吸入使用，吸完請清水漱口吐掉' : '口腔吸入使用')
@@ -9360,7 +9373,7 @@ ${JSON.stringify(items)}
         if (hasExplicitEvening || (/晚/.test(seg) && !hasBedtime)) segSlots.push(isAC ? '4' : '5');
         if (hasBedtime) segSlots.push('6');
         if (/需要時|痛時|不適時/.test(seg) && !segSlots.length) segSlots.push('7');
-        if (!segSlots.length) segSlots.push('1');
+        if (!segSlots.length) segSlots.push(isNtgSublingual ? '7' : '1');
         return segSlots.map(sl => ({ slot: sl, qty, unit, extra: extraDefault }));
       };
 
@@ -9372,7 +9385,8 @@ ${JSON.stringify(items)}
         r.rows = parsedRows;
       }
       if (!r.freq) {
-        if (slots.includes('7')) r.freq = '4';
+        if (isMtx) r.freq = '5';
+        else if (isNtgSublingual || slots.includes('7')) r.freq = '4';
         else if (slots.length >= 1 && slots.length <= 4) r.freq = String(slots.length - 1);
         else r.freq = '0';
       }
@@ -9437,7 +9451,7 @@ ${JSON.stringify(items)}
         } else if (/口溶錠|口腔崩散|odt|soltab|zydis|orodispersible/i.test(formStr)) {
           const ot = { zh: '口溶錠吃法：放舌上含化溶解即可，不需硬吞或咬碎。', en: 'Melting tablet: Let it dissolve on your tongue—do not swallow whole.', vi: 'Viên ngậm tan: Đặt lên lưỡi cho tan dần, không nuốt nguyên viên.', id: 'Tablet larut mulut: Biarkan larut di lidah, jangan telan utuh.', th: 'ยาเม็ดละลายในปาก: วางบนลิ้นให้ละลายเอง ไม่ต้องกลืนทั้งเม็ด' };
           pushLine(4, ot[lang] || ot.zh);
-        } else if (/腸溶|腸衣|緩釋|控釋|持續性藥效|持續釋放|長效錠|extended[\s-]release|sustained[\s-]release|enteric|(?:xr|er|sr|cr|xl|oros)/i.test(formStr)) {
+        } else if (/腸溶|腸衣|緩釋|控釋|持續性藥效|持續釋放|長效錠|extended[\s-]release|sustained[\s-]release|enteric|\b(?:xr|er|sr|cr|xl|oros)\b/i.test(formStr)) {
           const et = { zh: '整顆吞服勿磨粉：此為長效／腸溶藥錠，請整顆配水吞服，不可磨粉、剝半或咬碎。', en: 'Swallow whole: Do NOT crush, split, or chew this extended/enteric tablet.', vi: 'Nuốt nguyên viên: KHÔNG nghiền, bẻ đôi hay nhai viên thuốc này.', id: 'Telan utuh: JANGAN gerus, belah, atau kunyah tablet lepas lambat/enterik ini.', th: 'กลืนทั้งเม็ด: ห้ามบด หักแบ่ง หรือเคี้ยวยาเม็ดออกฤทธิ์เนิ่น/เคลือบชนิดนี้' };
           pushLine(4, et[lang] || et.zh);
         }
@@ -9974,6 +9988,17 @@ ${JSON.stringify(items)}
         }
       },
       {
+        key: 'shake_liquid_dose', tier: 'amber',
+        re: /喝前.*搖勻|搖勻量準|每次倒藥前請先搖勻|shake well and measure|shake liquid well|lắc đều.*đong|kocok dulu.*takar|เขย่าขวด.*ตวง/i,
+        i18n: {
+          zh: '藥水喝前搖勻：每次倒藥前請先搖勻，量準醫師指示的毫升數再喝。',
+          en: 'Shake liquid well: Shake the bottle before measuring each dose.',
+          vi: 'Lắc đều trước khi uống: Lắc kỹ chai thuốc trước khi đong đúng số mL.',
+          id: 'Kocok dulu sebelum diminum: Kocok botol sebelum menakar dosis mL.',
+          th: 'เขย่าขวดก่อนดื่ม: เขย่าขวดให้เข้ากันก่อนตวงยาทุกครั้ง'
+        }
+      },
+      {
         key: 'opium_cough_care', tier: 'amber',
         re: /勿長期或自行加量飲用|高血壓患者勿過量飲用|do not overuse or take long-term|không tự ý uống quá liều|jangan dipakai berlebihan|ห้ามใช้เกินขนาด/i,
         i18n: {
@@ -10355,11 +10380,22 @@ ${JSON.stringify(items)}
       return result;
     }
 
+    function getCheckedMedSig() {
+      return medList.filter(m => m.checked).map(m => `${m.id}:${m.licenseId || m.nameZh || ''}`).sort().join('|');
+    }
+
     function syncFinalNotesIfAuto() {
       const lang = currentPrintLang || 'zh';
-      if (!finalNotesDirty || finalNotesLang !== lang) {
+      const curSig = getCheckedMedSig();
+      const medsChanged = (curSig !== finalNotesMedSig);
+      if (!finalNotesDirty || finalNotesLang !== lang || medsChanged) {
+        const customNotes = (medsChanged && curSig && finalNotesDirty)
+          ? finalNotes.filter(x => String(x.id || '').startsWith('fn_custom_') && x.text && x.text.trim())
+          : [];
         finalNotes = rxGenerateMergedFinalNotes(lang);
+        if (customNotes.length) finalNotes.push(...customNotes);
         finalNotesLang = lang;
+        finalNotesMedSig = curSig;
         finalNotesDirty = false;
       }
       renderFinalNotesEditor();
@@ -10370,6 +10406,7 @@ ${JSON.stringify(items)}
       const lang = currentPrintLang || 'zh';
       finalNotes = rxGenerateMergedFinalNotes(lang);
       finalNotesLang = lang;
+      finalNotesMedSig = getCheckedMedSig();
       finalNotesDirty = false;
       renderFinalNotesEditor();
       renderPreview();
@@ -10520,6 +10557,44 @@ ${JSON.stringify(payload)}`
     function rxCustomInput(id, k, v, placeholder) {
       return `<input class="rx-custom" type="text" value="${escapeAttr(v || '')}" placeholder="${escapeAttr(placeholder)}" oninput="rxCustom('${id}','${k}',this.value,this)">`;
     }
+    const RX_EXTRA_I18N = {
+      '皮下注射，每次輪替注射部位': { en: 'Inject under skin; rotate injection sites each time', vi: 'Tiêm dưới da, đổi vị trí tiêm mỗi lần', id: 'Suntik di bawah kulit, ganti titik suntik tiap kali', th: 'ฉีดใต้ผิวหนัง เปลี่ยนจุดฉีดทุกครั้ง' },
+      '每週固定 1 天服用，切勿每天吃': { en: 'Take ONCE a week on a fixed day — NEVER daily', vi: 'Uống 1 ngày cố định mỗi tuần, TUYỆT ĐỐI không uống hàng ngày', id: 'Minum 1 hari tetap per minggu — JANGAN setiap hari', th: 'กินสัปดาห์ละ 1 วันเท่านั้น ห้ามกินทุกวันเด็ดขาด' },
+      '胸痛時先坐下再含於舌下溶解，不可吞服': { en: 'Sit down & dissolve under tongue for chest pain — do NOT swallow', vi: 'Ngồi xuống và ngậm tan dưới lưỡi khi đau ngực, không nuốt', id: 'Duduk & larutkan di bawah lidah saat nyeri dada — jangan ditelan', th: 'นั่งลงแล้วอมใต้ลิ้นเมื่อเจ็บหน้าอก ห้ามกลืน' },
+      '噴於舌下／口腔，勿吸入': { en: 'Spray under tongue/mouth — do NOT inhale', vi: 'Xịt dưới lưỡi/miệng, không hít vào', id: 'Semprot di bawah lidah/mulut — jangan dihirup', th: 'พ่นใต้ลิ้นหรือในช่องปาก ห้ามสูดดม' },
+      '噴於鼻腔內，使用前輕搖': { en: 'Spray into nose; shake gently before use', vi: 'Xịt vào mũi, lắc nhẹ trước khi dùng', id: 'Semprot ke dalam hidung, kocok pelan dulu', th: 'พ่นเข้าทางจมูก เขย่าขวดเบา ๆ ก่อนใช้' },
+      '噴於鼻腔內': { en: 'Spray into nose', vi: 'Xịt vào mũi', id: 'Semprot ke dalam hidung', th: 'พ่นเข้าทางจมูก' },
+      '口腔吸入使用，吸完請清水漱口吐掉': { en: 'Inhale by mouth; rinse mouth with water & spit out after', vi: 'Hít qua miệng, súc miệng nước sạch và nhổ bỏ ngay sau khi hít', id: 'Hirup lewat mulut; berkumur air & buang setelahnya', th: 'สูดพ่นทางปาก กลั้วปากด้วยน้ำเปล่าแล้วบ้วนทิ้งทันที' },
+      '口腔吸入使用（含類固醇請漱口）': { en: 'Inhale by mouth (rinse mouth if steroid inhaler)', vi: 'Hít qua miệng (súc miệng nếu có steroid)', id: 'Hirup lewat mulut (kumur jika mengandung steroid)', th: 'สูดพ่นทางปาก (กลั้วปากหากมีสเตียรอยด์)' },
+      '口腔吸入使用': { en: 'Inhale by mouth as directed', vi: 'Hít qua miệng theo hướng dẫn', id: 'Hirup lewat mulut sesuai anjuran', th: 'สูดพ่นทางปากตามคำแนะนำ' },
+      '依指示塗抹／置入陰道': { en: 'Apply/insert into vagina as directed', vi: 'Bôi/đặt âm đạo theo hướng dẫn', id: 'Oleskan/masukkan ke vagina sesuai anjuran', th: 'ทาหรือสอดทางช่องคลอดตามคำแนะนำ' },
+      '擠少量點於下眼瞼內側': { en: 'Apply small ribbon inside lower eyelid', vi: 'Tra lượng nhỏ vào mí mắt dưới', id: 'Oleskan tipis di bagian dalam kelopak mata bawah', th: 'ป้ายปริมาณเล็กน้อยด้านในเปลือกตาล่าง' },
+      '點於患眼，瓶口勿碰眼睛': { en: 'Drop into affected eye; do not touch tip to eye', vi: 'Nhỏ vào mắt bị bệnh, không để đầu lọ chạm mắt', id: 'Teteskan ke mata sakit; ujung botol jangan menyentuh mata', th: 'หยอดตาข้างที่มีอาการ อย่าให้ปลายขวดโดนตา' },
+      '側躺滴入耳道': { en: 'Lie on side and place drops into ear canal', vi: 'Nằm nghiêng nhỏ vào ống tai', id: 'Berbaring miring lalu teteskan ke lubang telinga', th: 'นอนตะแคงหยอดเข้าช่องหู' },
+      '依指示由肛門灌入': { en: 'Insert rectally as directed', vi: 'Thụt hậu môn theo hướng dẫn', id: 'Masukkan lewat dubur sesuai anjuran', th: 'สวนทางทวารหนักตามคำแนะนำ' },
+      '拆包裝後塞入患處，勿吞服': { en: 'Unwrap and insert as directed — do NOT swallow', vi: 'Bóc vỏ và đặt theo hướng dẫn, KHÔNG nuốt', id: 'Buka bungkus lalu masukkan — JANGAN ditelan', th: 'แกะห่อแล้วสอดตามคำแนะนำ ห้ามกลืน' },
+      '噴於患部皮膚': { en: 'Spray onto affected skin', vi: 'Xịt lên vùng da bị bệnh', id: 'Semprotkan ke area kulit yang sakit', th: 'พ่นบนผิวหนังบริเวณที่มีอาการ' },
+      '含漱後吐掉，勿吞服': { en: 'Swish and spit out — do NOT swallow', vi: 'Súc miệng rồi nhổ bỏ, KHÔNG nuốt', id: 'Kumur lalu buang — JANGAN ditelan', th: 'กลั้วปากแล้วบ้วนทิ้ง ห้ามกลืน' },
+      '薄塗於患部': { en: 'Apply thin layer to affected area', vi: 'Bôi lớp mỏng lên vùng bị bệnh', id: 'Oleskan tipis pada area yang sakit', th: 'ทาบาง ๆ บริเวณที่มีอาการ' },
+      '貼於清潔乾燥皮膚，勿裁剪': { en: 'Apply to clean dry skin — do NOT cut patch', vi: 'Dán lên da sạch khô, KHÔNG cắt miếng dán', id: 'Tempel di kulit bersih kering — JANGAN dipotong', th: 'แปะบนผิวที่สะอาดและแห้ง ห้ามตัดแผ่นแปะ' },
+      '貼於清潔乾燥皮膚': { en: 'Apply to clean dry skin', vi: 'Dán lên vùng da sạch khô', id: 'Tempel pada kulit bersih dan kering', th: 'แปะบนผิวหนังที่สะอาดและแห้ง' },
+      '依醫護指示注射': { en: 'Inject as directed by healthcare provider', vi: 'Tiêm theo chỉ dẫn của nhân viên y tế', id: 'Suntikkan sesuai petunjuk tenaga medis', th: 'ฉีดตามคำแนะนำของบุคลากรทางการแพทย์' },
+      '喝前請先搖勻，量準指示毫升數': { en: 'Shake well before drinking; measure exact mL', vi: 'Lắc đều trước khi uống, đong đúng số mL', id: 'Kocok dulu sebelum diminum; takar tepat sesuai mL', th: 'เขย่าขวดให้เข้ากันก่อนดื่ม ตวงให้ตรงจำนวน มล.' },
+      '配溫開水吞服或依指示泡水喝': { en: 'Take with warm water or dissolve in water as directed', vi: 'Uống với nước ấm hoặc pha nước theo hướng dẫn', id: 'Minum dengan air hangat atau larutkan sesuai anjuran', th: 'กินกับน้ำอุ่นหรือละลายน้ำดื่มตามคำแนะนำ' },
+      '含於舌下溶解，不可吞服': { en: 'Dissolve under tongue — do NOT swallow', vi: 'Ngậm tan dưới lưỡi, KHÔNG nuốt', id: 'Biarkan larut di bawah lidah — JANGAN ditelan', th: 'อมใต้ลิ้นให้ละลาย ห้ามกลืน' },
+      '先泡水完全溶解再喝': { en: 'Dissolve completely in water before drinking', vi: 'Hòa tan hoàn toàn trong nước rồi uống', id: 'Larutkan sepenuhnya dalam air sebelum diminum', th: 'ละลายในน้ำให้หมดก่อนดื่ม' },
+      '請嚼碎後再吞服': { en: 'Chew well before swallowing', vi: 'Nhai kỹ trước khi nuốt', id: 'Kunyah halus sebelum ditelan', th: 'เคี้ยวให้ละเอียดก่อนกลืน' },
+      '放舌上含化溶解，勿整顆硬吞': { en: 'Dissolve on tongue — do NOT swallow whole', vi: 'Đặt lên lưỡi cho tan, không nuốt nguyên viên', id: 'Biarkan larut di lidah — jangan telan utuh', th: 'วางบนลิ้นให้ละลายเอง ห้ามกลืนทั้งเม็ด' },
+      '請整顆吞服，不可磨粉、剝半或咬碎': { en: 'Swallow whole — do NOT crush, split, or chew', vi: 'Nuốt nguyên viên — KHÔNG nghiền, bẻ đôi hay nhai', id: 'Telan utuh — JANGAN digerus, dibelah, atau dikunyah', th: 'กลืนทั้งเม็ด ห้ามบด หักแบ่ง หรือเคี้ยว' }
+    };
+
+    function translateExtraPhrase(extra, lang) {
+      const s = String(extra || '').trim();
+      if (!s || lang === 'zh') return s;
+      if (RX_EXTRA_I18N[s] && RX_EXTRA_I18N[s][lang]) return RX_EXTRA_I18N[s][lang];
+      return s;
+    }
+
     function rxPurpose(r, lang) {
       const i = RX_PURPOSES.zh.indexOf(r.purpose);
       if (i === RX_PURPOSES.zh.length - 1) {
@@ -10782,7 +10857,8 @@ ${sourceText.slice(0, 4000)}`
           const look = showApp ? esc(app.label) + ' ' : '';
           const qtyTxt = a.qty ? esc(a.qty) : '1';
           const unitTxt = esc(rxUnit(r, a, units) || units.tablet);
-          const extraLine = [freqTxt ? esc(freqTxt) : '', a.extra ? esc(a.extra) : ''].filter(Boolean).join(' · ');
+          const extraTr = a.extra ? translateExtraPhrase(a.extra, lang) : '';
+          const extraLine = [freqTxt ? esc(freqTxt) : '', extraTr ? esc(extraTr) : ''].filter(Boolean).join(' · ');
           groups[slotIdx].push(`<div class="rx-line">${icon}<span class="rx-med-text"><b class="rx-dose">${look}${qtyTxt} ${unitTxt}</b>${purpose ? `<span class="rx-purpose-badge">${esc(purpose)}</span>` : ''}<span class="rx-med-name">${titleTxt}</span>${extraLine ? '<span class="rx-extra">' + extraLine + '</span>' : ''}</span></div>`);
         });
       });
