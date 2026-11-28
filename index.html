@@ -2094,7 +2094,7 @@
             <div>
               <label>年齡（歲）與性別</label>
               <div class="grid-2" style="gap:6px;">
-                <input type="number" id="p_age" value="75" min="1" max="120" placeholder="歲" oninput="syncAutoSheetTitle(); runBeersAndRender();" />
+                <input type="number" id="p_age" value="" min="1" max="120" placeholder="歲（選填）" oninput="syncAutoSheetTitle(); runBeersAndRender();" />
                 <select id="p_sex" onchange="syncAutoSheetTitle(); runBeersAndRender();">
                   <option value="any">不限</option>
                   <option value="F">女性</option>
@@ -4154,8 +4154,16 @@
         th: { purpose: 'บรรเทาอาการเจ็บแน่นหน้าอกเฉียบพลัน', sideEffects: 'อาจปวดศีรษะชั่วคราว หน้าแดง หรือเวียนหัว', lifestyle: 'นั่งลงก่อนพ่น/อมใต้ลิ้น (ห้ามสูดดม) หาก 5 นาทีไม่ดีขึ้นใช้ซ้ำได้ 1 ครั้ง ถ้ายังเจ็บให้เรียกรถพยาบาลทันที', diet: 'ห้ามใช้ร่วมกับยาเพิ่มสมรรถภาพทางเพศเด็ดขาด และงดแอลกอฮอล์' }
       },
       {
-        key: 'inhaler_respiratory', re: /\b(salbutamol|albuterol|budesonide|fluticasone|tiotropium|formoterol|salmeterol|vilanterol|umeclidinium|ipratropium|beclometasone|beclomethasone|ciclesonide|symbicort|seretide|spiriva|relvar|anoro|trelegy)/i,
-        zh: { purpose: '放鬆支氣管、改善氣喘或喘氣不順', sideEffects: '可能聲音沙啞、口乾或手微抖', lifestyle: '每次吸完請立刻用清水漱口並吐掉，避免嘴巴發炎長白斑；按時規律吸入', diet: '避免抽菸與二手菸' },
+        key: 'inhaler_ics', re: /\b(budesonide|fluticasone|beclometasone|beclomethasone|ciclesonide|mometasone|symbicort|seretide|relvar|trelegy|breztri|pulmicort|flixotide|alvesco)/i,
+        zh: { purpose: '控制氣道發炎、預防氣喘發作', sideEffects: '可能聲音沙啞或口乾', lifestyle: '含吸入性類固醇，每次吸完請立刻用清水漱口並吐掉，避免嘴巴長白斑；按時規律吸入', diet: '避免抽菸與二手菸' },
+        en: { purpose: 'Controls airway inflammation to prevent asthma attacks', sideEffects: 'Hoarse voice or dry mouth', lifestyle: 'Rinse mouth with water and spit out right after inhaling to prevent mouth thrush', diet: 'Avoid smoking and secondhand smoke' },
+        vi: { purpose: 'Kiểm soát viêm đường thở, ngừa cơn hen', sideEffects: 'Khàn tiếng hoặc khô miệng', lifestyle: 'Súc miệng bằng nước sạch và nhổ bỏ ngay sau khi hít để tránh nấm miệng', diet: 'Tránh hút thuốc và khói thuốc lá' },
+        id: { purpose: 'Mengontrol radang saluran napas untuk cegah asma', sideEffects: 'Suara serak atau mulut kering', lifestyle: 'Segera berkumur air dan buang setelah menghirup untuk mencegah sariawan jamur', diet: 'Hindari merokok dan asap rokok' },
+        th: { purpose: 'คุมการอักเสบของหลอดลม ป้องกันหอบหืดกำเริบ', sideEffects: 'เสียงแหบหรือปากแห้ง', lifestyle: 'กลั้วปากด้วยน้ำเปล่าแล้วบ้วนทิ้งทันทีหลังพ่น เพื่อป้องกันเชื้อราในช่องปาก', diet: 'หลีกเลี่ยงการสูบบุหรี่และควันบุหรี่' }
+      },
+      {
+        key: 'inhaler_bronchodilator', re: /\b(salbutamol|albuterol|tiotropium|formoterol|salmeterol|vilanterol|umeclidinium|ipratropium|spiriva|anoro|ventolin|berodual|berotec)/i,
+        zh: { purpose: '放鬆支氣管、改善喘氣不順', sideEffects: '可能口乾、心跳稍快或手微抖', lifestyle: '依醫師指示正確吸入，若覺得越吸越喘請盡快回診', diet: '避免抽菸與二手菸' },
         en: { purpose: 'Opens airways for asthma or COPD breathing', sideEffects: 'Hoarse voice, dry mouth, or mild hand shaking', lifestyle: 'Rinse mouth with water and spit out right after inhaling to prevent mouth thrush', diet: 'Avoid smoking and secondhand smoke' },
         vi: { purpose: 'Giãn phế quản, giảm khó thở do hen/COPD', sideEffects: 'Khàn tiếng, khô miệng hoặc run tay nhẹ', lifestyle: 'Súc miệng bằng nước sạch và nhổ bỏ ngay sau khi hít để tránh nấm miệng', diet: 'Tránh hút thuốc và khói thuốc lá' },
         id: { purpose: 'Melegakan saluran napas untuk asma atau PPOK', sideEffects: 'Suara serak, mulut kering, atau tangan sedikit gemetar', lifestyle: 'Segera berkumur air dan buang setelah menghirup untuk mencegah sariawan jamur', diet: 'Hindari merokok dan asap rokok' },
@@ -4226,13 +4234,35 @@
         };
       }
 
+      // 優先使用 Colab 預生成的 2,245 組官方仿單白話資料庫（ELDER_COUNSELING_DB）
+      const dbHit = (typeof rxLookupCounselingDb === 'function') ? rxLookupCounselingDb(d) : null;
+      if (dbHit && dbHit.entry) {
+        const ce = dbHit.entry;
+        const pZh = cleanInfoField((ce.purpose && ce.purpose.zh) || '') || summarizeLeafletSection(cleanInfoField(d.indication) || cleanInfoField(sec.indication_raw), 88);
+        return {
+          templateKeys: [],
+          counselingEntry: ce,
+          counselingKey: dbHit.key,
+          isCombo,
+          sourceLevel: 'counseling_db',
+          purpose: pZh,
+          sideEffects: '',
+          lifestyle: '',
+          diet: '',
+          specialPop,
+          interactions,
+          storage
+        };
+      }
+
       // 適應症防呆：若 detail.indication 為空，優先採用 leaflet?.sections?.indication_raw（且須通過防亂碼閘門）
-      // ⚠️ 關鍵原則：未收錄白話模板的藥品，絕不直接把 TFDA 原始專業副作用／OCR 仿單文字自動印上長輩單張！
-      //    完整官方仿單分節仍保留於左側「📑 展開檢視 TFDA 官方結構化仿單分節」，供藥師檢視或一鍵 AI 轉白話。
+      // ⚠️ 關鍵原則：未收錄白話模板與白話庫的藥品，絕不直接把 TFDA 原始專業副作用／OCR 仿單文字自動印上長輩單張！
       const rawInd = cleanInfoField(d.indication) || cleanInfoField(sec.indication_raw);
       const shortInd = rawInd ? summarizeLeafletSection(rawInd, 88) : '';
       return {
         templateKeys: [],
+        counselingEntry: null,
+        counselingKey: '',
         isCombo,
         sourceLevel: hasRawLeaflet ? 'leaflet_ready' : 'unverified',
         purpose: shortInd,
@@ -4249,6 +4279,7 @@
       const hasRaw = Boolean(m.rawLeafletText && m.rawLeafletText.trim().length > 30);
       if (m.verifiedByPharmacist) return { color: 'green', text: '🟢 藥師已核對' };
       if (m.sourceLevel === 'grounded') return { color: 'green', text: '🟢 已依官方仿單生成' };
+      if (m.sourceLevel === 'counseling_db') return { color: 'green', text: '🟢 官方仿單白話庫' };
       if (hasRaw) return { color: 'green', text: '🟢 已附官方仿單原文' };
       if (m.templateKeys && m.templateKeys.length > 0) {
         return { color: 'yellow', text: '🟡 分類參考（請核對）' };
@@ -4524,6 +4555,7 @@
           rebuildDrugIndexMap(await idxRes.json());
           statusEl.textContent = `✅ ${drugIndex.length.toLocaleString()} 筆`;
           loadAppearanceExtra(dbBasePath);
+          loadElderCounselingDb(dbBasePath);
           return;
         }
 
@@ -4617,6 +4649,11 @@
             const partNum = parseInt(fname.match(/drugs_meta_part(\d+)/i)[1], 10);
             metaCache.set(partNum, parsed);
             metaLoaded++;
+          } else if (/elder_counseling_db/i.test(fname)) {
+            ELDER_COUNSELING_DB = parsed || {};
+          } else if (/appearance_extra/i.test(fname)) {
+            if (parsed && parsed.leaf) RX_LEAF_APPEARANCE = parsed.leaf;
+            if (parsed && parsed.score) RX_SCORE = parsed.score;
           } else if (/leaflets_part(\d+)/i.test(fname)) {
             const partNum = parseInt(fname.match(/leaflets_part(\d+)/i)[1], 10);
             leafletCache.set(partNum, parsed);
@@ -4769,6 +4806,8 @@
         interactions: defs.interactions || '',
         storage: defs.storage || '',
         templateKeys: defs.templateKeys || [],
+        counselingEntry: defs.counselingEntry || null,
+        counselingKey: defs.counselingKey || '',
         isCombo: Boolean(defs.isCombo),
         sourceLevel: defs.sourceLevel,
         verifiedByPharmacist: false,
@@ -7926,10 +7965,15 @@ ${JSON.stringify(items)}
       const zhTokens = (noParen.match(/[\u4e00-\u9fff]{2,}/g) || [])
         .filter(t => !ZH_HEADER_STOP_RE.test(t) && !/藥品代碼|次量單位|總量單位|以下為非/.test(t));
 
+      const primaryEnSet = new Set(enTokens);
       const allEnWords = Array.from(new Set([...enTokens, ...parenTokens.filter(w => w.length >= 4 && !STOP_WORDS.has(w))]));
       if (!allEnWords.length && !zhTokens.length) return [];
 
-      const enRegexes = allEnWords.map(wt => ({ wt, wb: new RegExp(`\\b${escapeRegexStr(wt)}\\b`, 'i') }));
+      const enRegexes = allEnWords.map(wt => ({
+        wt,
+        isPrimaryBrand: primaryEnSet.has(wt),
+        wb: new RegExp(`\\b${escapeRegexStr(wt)}\\b`, 'i')
+      }));
 
       const scored = [];
       for (let i = 0; i < drugIndex.length; i++) {
@@ -7943,21 +7987,22 @@ ${JSON.stringify(items)}
         let sc = 0;
         let reason = '';
 
-        // A. 英文詞元比對（同時覆蓋商品名＋括號學名，全字相符遠高於子字串）
-        for (const { wt, wb } of enRegexes) {
+        // A. 英文詞元比對（v52：處方主列英文商品名如 Allegra/Peace/Algitab 享有最高權重，優先把原廠／指定品項排第 1）
+        for (const { wt, isPrimaryBrand, wb } of enRegexes) {
           let hitThis = false;
           if (wb.test(en)) {
-            sc += 180;
-            reason = reason || '英文商品名精準比對';
+            sc += isPrimaryBrand ? 300 : 165;
+            reason = isPrimaryBrand ? '英文商品名精準比對' : (reason || '英文商品名精準比對');
             hitThis = true;
           }
           if (wb.test(ing)) {
-            sc += 150;
+            sc += 145;
             reason = reason || '學名精準比對';
             hitThis = true;
           }
           if (!hitThis && wt.length >= 5) {
-            if (ing.includes(wt)) { sc += 55; reason = reason || '學名相似比對'; hitThis = true; }
+            if (isPrimaryBrand && en.includes(wt)) { sc += 110; reason = reason || '英文商品名相似比對'; hitThis = true; }
+            else if (ing.includes(wt)) { sc += 55; reason = reason || '學名相似比對'; hitThis = true; }
             else if (en.includes(wt)) { sc += 40; reason = reason || '英文名相似比對'; hitThis = true; }
           }
           if (!hitThis && wt.length >= 6) {
@@ -7974,11 +8019,11 @@ ${JSON.stringify(items)}
           }
         }
 
-        // B. 中文品名詞元比對（若本行有明確英文詞，中文作為強加分；純中文藥名同樣可比對）
+        // B. 中文品名詞元比對（處方印出之中文商品名如「艾來」「鼻福」「艾胃逆服」給予強加權，避免被同成分學名藥搶第一）
         for (const zt of zhTokens) {
           if (zh.includes(zt)) {
-            sc += (zt.length >= 3 ? 165 : 95);
-            reason = reason || '中文品名比對';
+            sc += (zt.length >= 3 ? 260 : 190);
+            reason = reason || '中文品名精準比對';
           }
         }
 
@@ -8225,6 +8270,14 @@ ${JSON.stringify(items)}
     async function addAllRxToMedList() {
       const list = (window._lastRxParsed || []).filter(it => it.checked !== false);
       if (!list.length) { alert('請至少勾選 1 種藥品！'); return; }
+      // 若處方有偵測到病人資訊（姓氏／性別／年齡）且尚未套用，加入清單時自動同步套用，避免印錯年齡！
+      if (window._lastRxMeta && (window._lastRxMeta.age || window._lastRxMeta.surname || window._lastRxMeta.sex)) {
+        const m = window._lastRxMeta;
+        if (m.surname && !document.getElementById('p_surname').value.trim()) document.getElementById('p_surname').value = m.surname;
+        if (m.age && !document.getElementById('p_age').value.trim()) document.getElementById('p_age').value = m.age;
+        if (m.sex && document.getElementById('p_sex').value === 'any') document.getElementById('p_sex').value = m.sex;
+        syncAutoSheetTitle();
+      }
       for (const it of list) {
         const lid = it.selectedLicenseId || (it.matched && it.matched.license_id) || '';
         if (lid) {
@@ -8307,7 +8360,7 @@ ${JSON.stringify(items)}
       const drug = document.getElementById('rep_drug').value.trim() || '（未指定）';
       const desc = document.getElementById('rep_desc').value.trim();
       const contact = document.getElementById('rep_contact').value.trim() || '（未填寫）';
-      const env = `CareRx-v51 | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
+      const env = `CareRx-v52 | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
       return { type, drug, desc, contact, env, plainText: `【類型】${type}\n【藥品】${drug}\n【描述】${desc}\n【聯絡】${contact}\n【環境】${env}` };
     }
 
@@ -8349,6 +8402,43 @@ ${JSON.stringify(items)}
     // =========================================================================
     let RX_SCORE = {};
     let RX_LEAF_APPEARANCE = {};
+    let ELDER_COUNSELING_DB = {};
+
+    async function loadElderCounselingDb(base) {
+      try {
+        const res = await fetchWithTimeout(`${base || './data/'}elder_counseling_db.json`, 25000);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          ELDER_COUNSELING_DB = data;
+          const cnt = Object.keys(ELDER_COUNSELING_DB).length;
+          const stEl = document.getElementById('dbStatus');
+          if (stEl && cnt > 0 && drugIndex.length > 0) {
+            stEl.textContent = `✅ ${drugIndex.length.toLocaleString()} 筆｜${cnt.toLocaleString()} 組白話`;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function rxLookupCounselingDb(d) {
+      if (!ELDER_COUNSELING_DB || !Object.keys(ELDER_COUNSELING_DB).length || !d) return null;
+      const rawIngs = Array.isArray(d.ingredients) ? d.ingredients : (d.generic ? splitIngredientsOutsideParens(d.generic) : []);
+      const normSet = Array.from(new Set(rawIngs.map(x => normalizeSingleIngredient(x)).filter(x => x && x.length >= 2))).sort();
+      if (!normSet.length) return null;
+      const ingKey = normSet.join(' + ');
+      const fakeMed = {
+        dosageForm: d.dosage_form || d.dosageForm || '',
+        nameZh: d.name_zh || d.nameZh || '',
+        nameEn: d.name_en || d.nameEn || ''
+      };
+      const formCat = (typeof rxDetectNonOralForm === 'function' ? rxDetectNonOralForm(fakeMed) : '') || 'oral_solid';
+      const exactKey = `${ingKey}|${formCat}`;
+      if (ELDER_COUNSELING_DB[exactKey]) return { key: exactKey, entry: ELDER_COUNSELING_DB[exactKey] };
+      if (formCat !== 'oral_solid' && ELDER_COUNSELING_DB[`${ingKey}|oral_solid`]) {
+        return { key: `${ingKey}|oral_solid`, entry: ELDER_COUNSELING_DB[`${ingKey}|oral_solid`] };
+      }
+      return null;
+    }
 
     async function loadAppearanceExtra(base) {
       try {
@@ -9097,10 +9187,17 @@ ${JSON.stringify(items)}
         : (nonOral === 'ointment' || nonOral === 'vaginal_cream' || nonOral === 'eye_ointment') ? 'application'
         : 'tablet';
 
+      const formSearch = `${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`;
+      const isIcsInhaler = nonOral === 'inhaler' && /budesonide|fluticasone|beclomet|ciclesonide|mometasone|symbicort|seretide|relvar|trelegy|breztri|alvesco|pulmicort|flixotide/i.test(`${m.generic || ''} ${formSearch}`);
+      const isChewable = !nonOral && /咀嚼錠|chewable/i.test(formSearch);
+      const isOdt = !nonOral && /口溶錠|口腔崩散|odt|soltab|zydis|orodispersible/i.test(formSearch);
+      const isErEc = !nonOral && /腸溶|腸衣|緩釋|控釋|持續性藥效|持續釋放|長效錠|extended[\s-]release|sustained[\s-]release|enteric|(?:xr|er|sr|cr|xl|oros)/i.test(formSearch);
+      const isSuspension = nonOral === 'liquid' && /懸液|懸浮|懸濁|止咳水|合劑|suspension|mixture/i.test(formSearch);
+
       const extraDefault = isInsulin ? '皮下注射，每次輪替注射部位'
         : nonOral === 'oral_spray' ? '噴於舌下／口腔，勿吸入'
-        : nonOral === 'nasal_spray' ? '噴於鼻腔內'
-        : nonOral === 'inhaler' ? '口腔吸入使用（含類固醇請漱口）'
+        : nonOral === 'nasal_spray' ? '噴於鼻腔內，使用前輕搖'
+        : nonOral === 'inhaler' ? (isIcsInhaler ? '口腔吸入使用，吸完請清水漱口吐掉' : '口腔吸入使用')
         : nonOral === 'vaginal_cream' ? '依指示塗抹／置入陰道'
         : nonOral === 'eye_ointment' ? '擠少量點於下眼瞼內側'
         : nonOral === 'eye_drops' ? '點於患眼，瓶口勿碰眼睛'
@@ -9110,10 +9207,15 @@ ${JSON.stringify(items)}
         : nonOral === 'topical_spray' ? '噴於患部皮膚'
         : nonOral === 'mouthwash' ? '含漱後吐掉，勿吞服'
         : nonOral === 'ointment' ? '薄塗於患部'
-        : nonOral === 'patch' ? '貼於清潔乾燥皮膚'
+        : nonOral === 'patch' ? '貼於清潔乾燥皮膚，勿裁剪'
         : nonOral === 'injection' ? '依醫護指示注射'
-        : (/舌下錠/.test(`${m.dosageForm || ''} ${m.nameZh || ''}`) ? '含於舌下溶解，不可吞服'
-        : (/發泡錠/.test(`${m.dosageForm || ''} ${m.nameZh || ''}`) ? '先泡水完全溶解再喝' : ''));
+        : isSuspension ? '喝前請先搖勻，量準指示毫升數'
+        : nonOral === 'powder' ? '配溫開水吞服或依指示泡水喝'
+        : (/舌下錠|sublingual/i.test(formSearch) ? '含於舌下溶解，不可吞服'
+        : (/發泡錠|effervescent/i.test(formSearch) ? '先泡水完全溶解再喝'
+        : (isChewable ? '請嚼碎後再吞服'
+        : (isOdt ? '放舌上含化溶解，勿整顆硬吞'
+        : (isErEc ? '請整顆吞服，不可磨粉、剝半或咬碎' : '')))));
 
       const parseUsageSegment = (segText) => {
         const seg = String(segText || '');
@@ -9200,21 +9302,71 @@ ${JSON.stringify(items)}
       if (v.lifestyle) pushLine(/跌倒|夜燈|起身|fall|ngã|jatuh|หกล้ม/i.test(v.lifestyle) ? 1 : 3, v.lifestyle);
       if (v.sideEffects) pushLine(4, v.sideEffects);
 
-      // 若為特殊非口服劑型，補上乾淨的白話使用小提醒
+      // 若為特殊劑型（非口服或特殊口服如咀嚼錠/口溶錠/緩釋腸溶/懸液），補上準確的白話操作小提醒
       const nonOral = rxDetectNonOralForm(m);
+      const formStr = `${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`;
+      const isIcs = /budesonide|fluticasone|beclomet|ciclesonide|mometasone|symbicort|seretide|relvar|trelegy|breztri|alvesco|pulmicort|flixotide/i.test(`${m.generic || ''} ${formStr}`);
       if (nonOral && RX_FORM_CARE_TIPS[nonOral]) {
-        const ft = RX_FORM_CARE_TIPS[nonOral];
-        const ftTxt = ft[lang] || ft.zh;
-        if (ftTxt) pushLine(ft.tier === 'amber' ? 4 : 3, ftTxt);
+        if (nonOral !== 'inhaler' || isIcs) {
+          const ft = RX_FORM_CARE_TIPS[nonOral];
+          const ftTxt = ft[lang] || ft.zh;
+          if (ftTxt) pushLine(ft.tier === 'amber' ? 4 : 3, ftTxt);
+        }
+      }
+      if (!nonOral) {
+        if (/咀嚼錠|chewable/i.test(formStr)) {
+          const ct = { zh: '咀嚼錠吃法：請嚼碎後再配水吞服，不要整顆硬吞。', en: 'Chewable tablet: Chew well before swallowing—do not swallow whole.', vi: 'Viên nhai: Nhai kỹ trước khi nuốt, không nuốt nguyên viên.', id: 'Tablet kunyah: Kunyah halus sebelum ditelan, jangan telan utuh.', th: 'ยาเม็ดเคี้ยว: เคี้ยวให้ละเอียดก่อนกลืน ห้ามกลืนทั้งเม็ด' };
+          pushLine(4, ct[lang] || ct.zh);
+        } else if (/口溶錠|口腔崩散|odt|soltab|zydis|orodispersible/i.test(formStr)) {
+          const ot = { zh: '口溶錠吃法：放舌上含化溶解即可，不需硬吞或咬碎。', en: 'Melting tablet: Let it dissolve on your tongue—do not swallow whole.', vi: 'Viên ngậm tan: Đặt lên lưỡi cho tan dần, không nuốt nguyên viên.', id: 'Tablet larut mulut: Biarkan larut di lidah, jangan telan utuh.', th: 'ยาเม็ดละลายในปาก: วางบนลิ้นให้ละลายเอง ไม่ต้องกลืนทั้งเม็ด' };
+          pushLine(4, ot[lang] || ot.zh);
+        } else if (/腸溶|腸衣|緩釋|控釋|持續性藥效|持續釋放|長效錠|extended[\s-]release|sustained[\s-]release|enteric|(?:xr|er|sr|cr|xl|oros)/i.test(formStr)) {
+          const et = { zh: '整顆吞服勿磨粉：此為長效／腸溶藥錠，請整顆配水吞服，不可磨粉、剝半或咬碎。', en: 'Swallow whole: Do NOT crush, split, or chew this extended/enteric tablet.', vi: 'Nuốt nguyên viên: KHÔNG nghiền, bẻ đôi hay nhai viên thuốc này.', id: 'Telan utuh: JANGAN gerus, belah, atau kunyah tablet lepas lambat/enterik ini.', th: 'กลืนทั้งเม็ด: ห้ามบด หักแบ่ง หรือเคี้ยวยาเม็ดออกฤทธิ์เนิ่น/เคลือบชนิดนี้' };
+          pushLine(4, et[lang] || et.zh);
+        }
+      } else if (nonOral === 'liquid' && /懸液|懸浮|懸濁|止咳水|合劑|suspension|mixture/i.test(formStr)) {
+        const st = { zh: '藥水喝前搖勻：每次倒藥前請先搖勻，量準醫師指示的毫升數再喝。', en: 'Shake liquid well: Shake the bottle before measuring each dose.', vi: 'Lắc đều trước khi uống: Lắc kỹ chai thuốc trước khi đong liều.', id: 'Kocok dulu sebelum diminum: Kocok botol sebelum menakar dosis.', th: 'เขย่าขวดก่อนดื่ม: เขย่าขวดให้เข้ากันก่อนตวงยาทุกครั้ง' };
+        pushLine(4, st[lang] || st.zh);
       }
       return [...new Set(items)].join('\n');
     }
 
     // =========================================================================
-    // 智慧語意合併引擎（v45 完整 38 組高齡超白話主題：零漏網、零亂碼、精準紅黃綠分級）
+    // 智慧語意合併引擎（v52 臨床精準分流版：徹底根治跨藥理張冠李戴 ＋ 否定句閘門 ＋ Colab 官方仿單白話庫直通保護）
     // =========================================================================
+    function buildMedPharmacologyCtx(m) {
+      const s = `${m.generic || ''} ${m.nameZh || ''} ${m.nameEn || ''} ${m.dosageForm || ''} ${(m.templateKeys || []).join(' ')}`.toLowerCase();
+      return {
+        isSglt2: /\b(empagliflozin|dapagliflozin|canagliflozin|ertugliflozin)\b|sglt2i/.test(s),
+        isMetformin: /\bmetformin\b/.test(s),
+        isCcb: /\b(amlodipine|nifedipine|felodipine|lercanidipine|diltiazem|verapamil)\b|\bccb\b/.test(s),
+        isRasOrK: /\b(losartan|valsartan|irbesartan|telmisartan|olmesartan|candesartan|azilsartan|enalapril|ramipril|lisinopril|perindopril|captopril|sacubitril|spironolactone|amiloride|triamterene|eplerenone)\b|\bras\b/.test(s),
+        isStatin3a4: /\b(atorvastatin|simvastatin|lovastatin)\b|statin_3a4/.test(s),
+        isStatinAny: /\b(atorvastatin|simvastatin|lovastatin|rosuvastatin|pravastatin|pitavastatin|fluvastatin)\b|statin_/.test(s),
+        isColchicine: /\bcolchicine\b/.test(s),
+        isAmiodarone: /\bamiodarone\b/.test(s),
+        isFexo: /\bfexofenadine\b/.test(s),
+        isSedative: /\b(zolpidem|zopiclone|eszopiclone|alprazolam|lorazepam|clonazepam|diazepam|estazolam|brotizolam|flunitrazepam|chlorpheniramine|diphenhydramine|hydroxyzine|cyproheptadine|dexchlorpheniramine|meclizine|promethazine|gabapentin|pregabalin|quetiapine|haloperidol|olanzapine|risperidone|amitriptyline|cyclobenzaprine|chlorzoxazone|methocarbamol|morphine|fentanyl|tramadol|oxycodone|codeine)\b|\bsedative\b|\bantihistamine\b|\bgaba\b/.test(s),
+        isThyroid: /\blevothyroxine\b|\bthyroid\b/.test(s),
+        isSteroid: /\b(prednisolone|prednisone|methylprednisolone|dexamethasone|hydrocortisone|betamethasone|fludrocortisone)\b|oral_steroid/.test(s),
+        isIcs: /\b(budesonide|fluticasone|beclometasone|beclomethasone|ciclesonide|mometasone|symbicort|seretide|relvar|trelegy|breztri|pulmicort|flixotide|alvesco)\b|inhaler_ics/.test(s),
+        isVaginalEstrogen: /vaginal_estrogen|(?:premarin|estrog|estrad|estriol|普力馬林|雌激素).*(?:陰道|vaginal)|(?:陰道|vaginal).*(?:premarin|estrog|estrad|estriol|普力馬林|雌激素)/.test(s),
+        isNsaid: /\b(diclofenac|ibuprofen|naproxen|meloxicam|celecoxib|etoricoxib|indomethacin|ketorolac|piroxicam|mefenamic|acemetacin|loxoprofen)\b|\bnsaid\b/.test(s),
+        isAcetaminophen: /\b(acetaminophen|paracetamol)\b/.test(s),
+        isPpi: /\b(omeprazole|esomeprazole|lansoprazole|dexlansoprazole|pantoprazole|rabeprazole)\b|\bppi\b/.test(s),
+        isDpp4: /\b(sitagliptin|linagliptin|vildagliptin|saxagliptin|alogliptin)\b|dpp4i/.test(s),
+        isDiabetes: /\b(metformin|empagliflozin|dapagliflozin|canagliflozin|ertugliflozin|glimepiride|gliclazide|glipizide|glibenclamide|glyburide|sitagliptin|linagliptin|vildagliptin|saxagliptin|alogliptin|pioglitazone|acarbose|repaglinide|nateglinide|insulin|glargine|detemir|degludec|aspart|lispro|glulisine)\b|sglt2i|dpp4i|\bsu\b/.test(s),
+        isBetaBlockerOrTheo: /\b(bisoprolol|carvedilol|propranolol|atenolol|metoprolol|nebivolol|theophylline|aminophylline)\b|beta_blocker/.test(s),
+        isColdCough: /\b(dextromethorphan|ambroxol|bromhexine|acetylcysteine|carbocisteine|guaifenesin|pseudoephedrine|phenylephrine)\b|cough_cold|甘草止咳/.test(s),
+        isLaxative: /\b(sennoside|senna|bisacodyl|magnesium\s*oxide|lactulose|polyethylene\s*glycol)\b|laxative/.test(s),
+        isSsriSnri: /\b(escitalopram|citalopram|sertraline|fluoxetine|paroxetine|fluvoxamine|duloxetine|venlafaxine|desvenlafaxine|mirtazapine)\b|ssri_snri/.test(s)
+      };
+    }
+
+    const RX_NEGATION_FOOD_RE = /(?:較不受|不受|無須避免|不影響|沒有影響).{0,8}(?:葡萄柚|柚子|果汁)|(?:一般飲食)?無特別禁忌|無特殊禁忌/i;
+
     const RX_SEMANTIC_THEMES = [
-      // 🔴 第一級：特別小心（防跌・急救・勿驟停・嚴重警訊）
+      // 🔴 第一級：特別小心（防跌・急救・勿驟停・分藥理精準嚴重警訊）
       {
         key: 'ntg_chest', tier: 'red',
         re: /威而鋼|犀利士|壯陽藥|胸痛時先.*坐下|噴於舌下|含於舌下|叫救護車|ED medicines|Viagra|Cialis|chest pain/i,
@@ -9238,21 +9390,10 @@ ${JSON.stringify(items)}
         }
       },
       {
-        key: 'fall_dizzy', tier: 'red',
-        re: /防跌|跌倒|夜燈|頭暈|嗜睡|想睡|腳步不穩|走路不穩|記憶力變差|站起來.*放慢|起身.*放慢|睡前躺好再吃|建議睡前吃|dizziness|drowsiness|nightlight|unsteady|stand.*slowly|chóng mặt|buồn ngủ|té ngã|pusing|mengantuk|jatuh|เวียนหัว|เวียนศีรษะ|ง่วงซึม|หกล้ม/i,
-        i18n: {
-          zh: '小心跌倒：容易頭暈想睡；睡前躺好再吃，起床先坐一下再站，半夜開夜燈。',
-          en: 'Prevent falls: May cause dizziness/drowsiness. Stand up slowly and use a nightlight.',
-          vi: 'Cẩn thận té ngã: Dễ chóng mặt, buồn ngủ. Đứng dậy từ từ và bật đèn ngủ ban đêm.',
-          id: 'Hati-hati jatuh: Bisa pusing/mengantuk. Berdiri pelan dan nyalakan lampu malam.',
-          th: 'ระวังหกล้ม: ยาอาจทำให้ง่วงหรือเวียนหัว ลุกยืนช้า ๆ และเปิดไฟกลางคืน'
-        }
-      },
-      {
         key: 'hypo_sugar', tier: 'red',
         re: /低血糖|冒冷汗|手抖.*心|隨身.*糖果|low blood sugar|cold sweats|carry candy|hạ đường huyết|vã mồ hôi lạnh|gula.*rendah|keringat dingin|น้ำตาล.*ต่ำ|เหงื่อออกตัวเย็น/i,
         i18n: {
-          zh: '防低血糖：手抖冒冷汗時立刻吃糖果，出門隨身帶幾顆糖。',
+          zh: '防低血糖：若冒冷汗、手抖或心慌立刻吃糖果，出門隨身帶幾顆糖。',
           en: 'Low blood sugar: Eat candy right away if shaky or sweating; carry candy.',
           vi: 'Phòng hạ đường huyết: Ăn kẹo ngay nếu run tay, vã mồ hôi; luôn mang kẹo.',
           id: 'Gula rendah: Makan permen segera jika gemetar/keringat dingin; bawa permen.',
@@ -9260,14 +9401,54 @@ ${JSON.stringify(items)}
         }
       },
       {
-        key: 'bleed_alert', tier: 'red',
-        re: /黑便|血尿|流血不止|牙齦.*出血|瘀青|拔牙.*手術|看牙醫.*開刀|看牙醫.*侵入|異常陰道出血|black stool|red urine|bruising|bleeding|dental|unusual vaginal bleeding|phân đen|tiểu ra máu|chảy máu|nhổ răng|BAB hitam|perdarahan|cabut gigi|ถ่ายดำ|ปัสสาวะเป็นเลือด|เลือดออก|ทำฟัน/i,
+        // v52 修正：僅限鎮靜／安眠／第一代抗組織胺等藥品才印「睡前躺好再吃」，絕不被低血糖頭暈誤觸！
+        key: 'fall_sedative', tier: 'red',
+        guard: (ctx, cl) => ctx.isSedative || /睡前躺好再吃|夜燈/.test(cl),
+        re: /防跌|跌倒|夜燈|頭暈|嗜睡|想睡|腳步不穩|走路不穩|睡前躺好再吃|dizziness|drowsiness|nightlight|unsteady|chóng mặt|buồn ngủ|té ngã|pusing|mengantuk|jatuh|เวียนหัว|ง่วงซึม|หกล้ม/i,
         i18n: {
-          zh: '注意出血：若解黑便、血尿、流血不止、異常出血或大片瘀青快就醫；拔牙開刀前先講。',
-          en: 'Watch for bleeding: See doctor for black stools, red urine, unusual bleeding, or big bruises; tell dentist/doctor before procedures.',
-          vi: 'Chú ý chảy máu: Đi khám nếu phân đen, tiểu máu, chảy máu bất thường; báo bác sĩ trước khi nhổ răng/mổ.',
-          id: 'Waspada perdarahan: Ke dokter jika BAB hitam, urine merah, atau perdarahan tidak normal; beri tahu dokter sebelum operasi.',
-          th: 'ระวังเลือดออก: หากถ่ายดำ ปัสสาวะแดง หรือเลือดออกผิดปกติให้พบแพทย์ และแจ้งแพทย์ก่อนทำฟัน/ผ่าตัด'
+          zh: '小心跌倒（易頭暈想睡）：睡前躺好再吃，起身先坐一下再慢慢站，半夜開小夜燈。',
+          en: 'Prevent falls (drowsy): Take when ready for bed; sit before standing slowly and use a nightlight.',
+          vi: 'Cẩn thận té ngã (buồn ngủ): Uống khi đã lên giường; đứng dậy từ từ và bật đèn ngủ.',
+          id: 'Hati-hati jatuh (mengantuk): Minum saat di ranjang; berdiri pelan dan nyalakan lampu malam.',
+          th: 'ระวังหกล้ม (อาจง่วงซึม): กินเมื่อพร้อมนอน ลุกยืนช้า ๆ และเปิดไฟกลางคืน'
+        }
+      },
+      {
+        // v52 修正：一般降壓／攝護腺／情緒藥姿勢性頭暈防跌（不寫「睡前躺好再吃」，亦排除低血糖頭暈）
+        key: 'fall_orthostatic', tier: 'red',
+        guard: (ctx, cl) => !ctx.isSedative && !/低血糖|low blood sugar|hạ đường huyết|gula.*rendah|น้ำตาล.*ต่ำ/i.test(cl),
+        re: /起身.*放慢|站起來.*放慢|姿態性低血壓|防跌|跌倒|頭暈眼花|床邊坐|stand.*slowly|prevent falls|đứng dậy từ từ|berdiri pelan|ลุกยืนช้า/i,
+        i18n: {
+          zh: '起身放慢防頭暈跌倒：從床邊或椅子站起來時先坐一下再慢慢站穩。',
+          en: 'Stand up slowly: Sit for a moment before standing to prevent dizziness and falls.',
+          vi: 'Đứng dậy từ từ: Ngồi nghỉ một chút trước khi đứng lên để tránh chóng mặt, té ngã.',
+          id: 'Berdiri pelan: Duduk sebentar sebelum berdiri agar tidak pusing dan jatuh.',
+          th: 'ลุกยืนช้า ๆ ป้องกันหน้ามืด: นั่งพักสักครู่ก่อนลุกยืนเพื่อป้องกันเวียนหัวและหกล้ม'
+        }
+      },
+      {
+        // v52 修正：將陰道雌激素的異常陰道出血獨立出來，不混進抗凝血劑「拔牙開刀」警訊！
+        key: 'vaginal_bleed', tier: 'red',
+        guard: (ctx) => ctx.isVaginalEstrogen,
+        re: /異常陰道出血|unusual vaginal bleeding|chảy máu âm đạo|perdarahan vagina|เลือดออกผิดปกติทางช่องคลอด/i,
+        i18n: {
+          zh: '異常陰道出血請回診：使用期間若出現異常陰道出血，請回診請婦科醫師評估。',
+          en: 'Unusual vaginal bleeding: See your gynecologist promptly if unusual vaginal bleeding occurs.',
+          vi: 'Chảy máu âm đạo bất thường: Hãy đi khám phụ khoa sớm nếu có chảy máu bất thường.',
+          id: 'Perdarahan vagina tidak normal: Segera periksa ke dokter kandungan bila terjadi.',
+          th: 'เลือดออกผิดปกติทางช่องคลอด: หากมีเลือดออกผิดปกติให้รีบพบสูตินรีแพทย์'
+        }
+      },
+      {
+        key: 'bleed_alert', tier: 'red',
+        guard: (ctx) => !ctx.isVaginalEstrogen,
+        re: /黑便|血尿|流血不止|牙齦.*出血|瘀青|拔牙.*手術|看牙醫.*開刀|看牙醫.*侵入|black stool|red urine|bruising|bleeding|dental|phân đen|tiểu ra máu|chảy máu|nhổ răng|BAB hitam|perdarahan|cabut gigi|ถ่ายดำ|ปัสสาวะเป็นเลือด|เลือดออก|ทำฟัน/i,
+        i18n: {
+          zh: '注意出血警訊：若解黑便、血尿、流血不止或大片瘀青快就醫；拔牙開刀前先告知醫師。',
+          en: 'Watch for bleeding: See doctor for black stools, red urine, or big bruises; tell dentist/doctor before procedures.',
+          vi: 'Chú ý chảy máu: Đi khám nếu phân đen, tiểu máu hoặc bầm lớn; báo bác sĩ trước khi nhổ răng/mổ.',
+          id: 'Waspada perdarahan: Ke dokter jika BAB hitam, urine merah, atau memar luas; beri tahu dokter sebelum operasi.',
+          th: 'ระวังเลือดออก: หากถ่ายดำ ปัสสาวะแดง หรือฟกช้ำผิดปกติให้พบแพทย์ และแจ้งแพทย์ก่อนทำฟัน/ผ่าตัด'
         }
       },
       {
@@ -9326,6 +9507,68 @@ ${JSON.stringify(items)}
         }
       },
       {
+        // v52 修正：甲狀腺素過量警訊獨立成高優先提醒，不再被降級為「輕微水腫」！
+        key: 'thyroid_overdose', tier: 'red',
+        guard: (ctx) => ctx.isThyroid,
+        re: /心悸.*手抖|劑量過高|怕熱睡不好|fast heartbeat.*shaking|hồi hộp.*run tay|berdebar.*gemetar|ใจสั่น.*มือสั่น/i,
+        i18n: {
+          zh: '甲狀腺劑量警訊：若出現心悸、手抖、怕熱或睡不好，請回診請醫師評估調整劑量。',
+          en: 'Thyroid dose alert: Tell your doctor if fast heartbeat, shaking, heat intolerance, or insomnia occurs.',
+          vi: 'Cảnh báo liều tuyến giáp: Báo bác sĩ nếu hồi hộp, run tay, sợ nóng hoặc khó ngủ.',
+          id: 'Waspada dosis tiroid: Lapor dokter jika berdebar, gemetar, gerah, atau sulit tidur.',
+          th: 'เตือนขนาดยาไทรอยด์: หากใจสั่น มือสั่น ขี้ร้อน หรือนอนไม่หลับ ให้แจ้งแพทย์ปรับยา'
+        }
+      },
+      {
+        // v52 拆細原本的大雜燴 urgent_gi_nausea → 4 個專病精準警訊（絕不再把感冒發燒和茶色尿混成一句！）
+        key: 'sglt2_dka', tier: 'red',
+        guard: (ctx) => ctx.isSglt2,
+        re: /莫名噁心想吐|酮酸中毒|sudden nausea|buồn nôn lạ|mual mendadak|คลื่นไส้ผิดปกติ/i,
+        i18n: {
+          zh: '留意酮酸警訊：若出現莫名噁心嘔吐、肚子痛、呼吸喘或極度疲倦，請立刻就醫。',
+          en: 'Ketoacidosis alert: Seek urgent care for sudden nausea, vomiting, stomach pain, or trouble breathing.',
+          vi: 'Cảnh báo nhiễm toan: Đi khám ngay nếu buồn nôn lạ, nôn, đau bụng hoặc thở mệt.',
+          id: 'Waspada ketoasidosis: Segera ke dokter jika mual mendadak, muntah, nyeri perut, atau sesak.',
+          th: 'เตือนภาวะกรดคีโตน: หากคลื่นไส้ อาเจียน ปวดท้อง หรือหายใจหอบผิดปกติให้รีบพบแพทย์'
+        }
+      },
+      {
+        key: 'statin_rhabdo', tier: 'red',
+        guard: (ctx) => ctx.isStatinAny,
+        re: /尿變茶色|全身明顯痠痛|dark urine|nước tiểu màu trà|urine gelap|ปัสสาวะสีชาเข้ม/i,
+        i18n: {
+          zh: '肌肉痠痛或茶色尿快就醫：若全身不明原因肌肉痠痛無力或尿變茶色，請停藥回診。',
+          en: 'Muscle pain / dark urine: Stop and see a doctor promptly for unexplained muscle pain or dark urine.',
+          vi: 'Đau cơ / nước tiểu sẫm: Ngừng thuốc đi khám nếu đau mỏi cơ nhiều hoặc nước tiểu màu trà.',
+          id: 'Nyeri otot / urine gelap: Hentikan & ke dokter bila nyeri otot berat atau urine gelap.',
+          th: 'ปวดกล้ามเนื้อหรือปัสสาวะสีชา: หากปวดกล้ามเนื้อมากหรือปัสสาวะสีชาเข้มให้หยุดยาพบแพทย์'
+        }
+      },
+      {
+        key: 'dpp4_pancreatitis', tier: 'red',
+        guard: (ctx) => ctx.isDpp4,
+        re: /持續嚴重上腹痛|severe stomach pain|đau bụng trên dữ dội|nyeri ulu hati berat|ปวดท้องรุนแรง/i,
+        i18n: {
+          zh: '劇烈上腹痛快就醫：若持續嚴重上腹痛（可能痛到背後）請盡快停藥就醫。',
+          en: 'Severe upper belly pain: Stop and see a doctor promptly for persistent severe upper abdominal pain.',
+          vi: 'Đau bụng trên dữ dội: Ngừng thuốc và đi khám sớm nếu đau bụng trên dữ dội kéo dài.',
+          id: 'Nyeri ulu hati berat: Hentikan & segera ke dokter jika nyeri perut atas hebat menetap.',
+          th: 'ปวดท้องส่วนบนรุนแรง: หากปวดท้องส่วนบนรุนแรงต่อเนื่องให้หยุดยาและรีบพบแพทย์'
+        }
+      },
+      {
+        key: 'nsaid_gi_renal', tier: 'red',
+        guard: (ctx) => ctx.isNsaid,
+        re: /胃痛黑便|尿量減少|腳腫.*就醫|harm kidneys|leg swelling|phù chân|kaki bengkak|ขาบวม/i,
+        i18n: {
+          zh: '傷胃護腎警訊：若出現胃痛、解黑便、尿量減少或腳腫，請先停藥並看醫師。',
+          en: 'Stomach/kidney alert: Stop and see a doctor for stomach pain, black stools, low urine, or leg swelling.',
+          vi: 'Cảnh báo dạ dày/thận: Ngừng thuốc đi khám nếu đau dạ dày, phân đen, tiểu ít hoặc phù chân.',
+          id: 'Waspada lambung/ginjal: Hentikan & ke dokter jika sakit maag, BAB hitam, urine sedikit, atau kaki bengkak.',
+          th: 'เตือนกระเพาะและไต: หากปวดท้อง ถ่ายดำ ปัสสาวะน้อยลง หรือขาบวมให้หยุดยาพบแพทย์'
+        }
+      },
+      {
         key: 'no_abrupt_stop', tier: 'red',
         re: /切勿突然停藥|不要自行停藥|不可自行停藥|勿自行停藥|不要漏吃|慢慢減量|never stop abruptly|do not stop suddenly|never miss doses|không tự ý ngừng|không quên thuốc|jangan hentikan mendadak|jangan lewatkan dosis|ห้ามหยุดยา|ห้ามลืมกินยา/i,
         i18n: {
@@ -9336,35 +9579,50 @@ ${JSON.stringify(items)}
           th: 'ห้ามหยุดยาเอง: กินยาให้สม่ำเสมอและปรึกษาแพทย์ก่อนทุกครั้งหากต้องการหยุดหรือปรับยา'
         }
       },
-      {
-        key: 'urgent_gi_nausea', tier: 'red',
-        re: /莫名噁心想吐|酮酸中毒|胃痛黑便|腳腫.*就醫|尿變茶色|嚴重拉肚子|過量可能傷肝|持續嚴重上腹痛|發高燒請回診|sudden nausea|dark urine|severe stomach pain|overdose may harm the liver|buồn nôn lạ|đau bụng trên dữ dội|mual mendadak|nyeri ulu hati berat|คลื่นไส้ผิดปกติ|ปัสสาวะสีชาเข้ม|ปวดท้องรุนแรง/i,
-        i18n: {
-          zh: '不舒服快看醫師：若莫名想吐、劇烈胃痛、尿變茶色、發高燒或猛拉肚子請快就醫。',
-          en: 'See a doctor fast: If sudden nausea, bad stomach pain, dark urine, high fever, or severe diarrhea happens.',
-          vi: 'Đi khám sớm: Nếu buồn nôn lạ, đau dạ dày nhiều, nước tiểu màu trà, sốt cao hoặc tiêu chảy nặng.',
-          id: 'Segera ke dokter: Jika mual mendadak, nyeri perut berat, urine gelap, demam tinggi, atau diare parah.',
-          th: 'รีบพบแพทย์: หากคลื่นไส้ผิดปกติ ปวดท้องมาก ปัสสาวะสีชาเข้ม ไข้สูง หรือท้องเสียรุนแรง'
-        }
-      },
 
-      // 🟡 第二級：吃藥與飲食提醒
+      // 🟡 第二級：吃藥與飲食提醒（依藥理機轉精準拆分）
       {
-        key: 'avoid_grapefruit', tier: 'amber',
+        // v52 修正：葡萄柚拆成 3 種正確機轉，並受否定句閘門保護（Pitavastatin 不再誤報！）
+        key: 'avoid_grapefruit_bp', tier: 'amber',
+        guard: (ctx, cl) => ctx.isCcb && !RX_NEGATION_FOOD_RE.test(cl),
         re: /葡萄柚|柚子|grapefruit|pomelo|bưởi|jeruk bali|ส้มโอ|เกรปฟรุต/i,
         i18n: {
-          zh: '別吃葡萄柚、柚子：會影響藥效，讓血壓太低或不舒服。',
-          en: 'No grapefruit or pomelo: Can make blood pressure drop too low or increase side effects.',
-          vi: 'Không ăn bưởi: Có thể gây tụt huyết áp hoặc tăng tác dụng phụ.',
+          zh: '別吃葡萄柚、柚子：會影響這類降血壓藥代謝，可能讓血壓降太低或頭暈。',
+          en: 'No grapefruit or pomelo: Can make blood pressure drop too low with this medicine.',
+          vi: 'Không ăn bưởi: Có thể làm tụt huyết áp quá mức khi dùng thuốc huyết áp này.',
           id: 'Jangan makan jeruk bali/grapefruit: Bisa membuat tensi turun terlalu rendah.',
-          th: 'งดส้มโอและเกรปฟรุต: อาจทำให้ความดันตกหรือเกิดผลข้างเคียง'
+          th: 'งดส้มโอและเกรปฟรุต: อาจทำให้ความดันโลหิตลดต่ำเกินไปหรือเวียนศีรษะ'
+        }
+      },
+      {
+        key: 'avoid_grapefruit_statin_colchicine', tier: 'amber',
+        guard: (ctx, cl) => (ctx.isStatin3a4 || ctx.isColchicine || ctx.isAmiodarone) && !RX_NEGATION_FOOD_RE.test(cl),
+        re: /葡萄柚|柚子|grapefruit|pomelo|bưởi|jeruk bali|ส้มโอ|เกรปฟรุต/i,
+        i18n: {
+          zh: '別吃葡萄柚、柚子：會讓藥物在體內累積過多，增加肌肉痠痛或副作用風險。',
+          en: 'No grapefruit or pomelo: Can raise drug levels too high and increase side effects.',
+          vi: 'Không ăn bưởi: Làm thuốc tích tụ cao hơn trong cơ thể, tăng tác dụng phụ.',
+          id: 'Jangan makan jeruk bali/grapefruit: Meningkatkan kadar obat dan risiko efek samping.',
+          th: 'งดส้มโอและเกรปฟรุต: อาจทำให้ระดับยาในเลือดสูงเกินไปและเกิดผลข้างเคียง'
+        }
+      },
+      {
+        key: 'avoid_fruit_juice_fexo', tier: 'amber',
+        guard: (ctx, cl) => ctx.isFexo && !RX_NEGATION_FOOD_RE.test(cl),
+        re: /果汁|葡萄柚|柳橙汁|fruit juices|nước ép|jus buah|น้ำผลไม้/i,
+        i18n: {
+          zh: '吃藥別配果汁：葡萄柚汁、柳橙汁或蘋果汁會降低過敏藥吸收、讓藥效變差，請配白開水吃。',
+          en: 'Take with water, not fruit juice: Grapefruit, orange, or apple juice lowers absorption of this allergy pill.',
+          vi: 'Uống với nước lọc, tránh nước ép: Nước bưởi, cam, táo làm giảm hấp thu thuốc dị ứng này.',
+          id: 'Minum dengan air putih, bukan jus buah: Jus jeruk/apel menurunkan penyerapan obat alergi ini.',
+          th: 'กินกับน้ำเปล่า งดน้ำผลไม้: น้ำเกรปฟรุต น้ำส้ม หรือน้ำแอปเปิลจะลดการดูดซึมของยาแก้แพ้ชนิดนี้'
         }
       },
       {
         key: 'avoid_alcohol', tier: 'amber',
         re: /喝酒|飲酒|酒精|啤酒|alcohol|rượu|bia|alkohol|แอลกอฮอล์|เบียร์/i,
         i18n: {
-          zh: '不要喝酒：喝酒會更頭暈想睡，也比較傷胃傷肝。',
+          zh: '不要喝酒：喝酒會加重頭暈想睡，也較傷胃傷肝。',
           en: 'No alcohol: Worsens dizziness/drowsiness and harms stomach or liver.',
           vi: 'Không uống rượu bia: Làm tăng chóng mặt, buồn ngủ và hại gan dạ dày.',
           id: 'Jangan minum alkohol: Memperparah pusing/kantuk dan mengganggu lambung/hati.',
@@ -9372,14 +9630,40 @@ ${JSON.stringify(items)}
         }
       },
       {
-        key: 'avoid_caffeine', tier: 'amber',
-        re: /咖啡因|茶或咖啡|濃茶|coffee|strong tea|cà phê|trà|kopi|teh|กาแฟ|ชาเข้ม/i,
+        // v52 修正：咖啡因依機轉拆開（睡眠 vs 胃酸 vs 心跳）
+        key: 'caffeine_sleep', tier: 'amber',
+        guard: (ctx) => ctx.isSedative,
+        re: /咖啡因|茶或咖啡|濃茶|coffee|tea|cà phê|trà|kopi|teh|กาแฟ|ชา/i,
         i18n: {
-          zh: '下午少喝茶、咖啡：吃藥配溫白開水，下午別喝以免睡不著。',
-          en: 'Limit tea & coffee: Take pills with warm water; avoid caffeine in the afternoon.',
-          vi: 'Hạn chế trà, cà phê: Uống thuốc với nước ấm; tránh uống buổi chiều tối.',
-          id: 'Kurangi teh & kopi: Minum obat dengan air hangat; hindari sore/malam.',
-          th: 'ลดชาและกาแฟ: กินยาพร้อมน้ำอุ่น หลีกเลี่ยงช่วงบ่ายถึงเย็น'
+          zh: '下午少喝茶、咖啡：吃藥配溫白開水，下午以後別喝含咖啡因飲料以免睡不著。',
+          en: 'Limit tea & coffee: Avoid caffeine in the afternoon/evening so it does not disturb sleep.',
+          vi: 'Hạn chế trà, cà phê: Tránh uống vào buổi chiều tối để không bị mất ngủ.',
+          id: 'Kurangi teh & kopi: Hindari sore/malam hari agar tidak mengganggu tidur.',
+          th: 'ลดชาและกาแฟ: หลีกเลี่ยงช่วงบ่ายถึงเย็นเพื่อไม่ให้รบกวนการนอนหลับ'
+        }
+      },
+      {
+        key: 'caffeine_gi', tier: 'amber',
+        guard: (ctx) => ctx.isPpi,
+        re: /咖啡|濃茶|辛辣|甜食|spicy|coffee|strong tea|đồ cay|pedas|ของเผ็ด/i,
+        i18n: {
+          zh: '少吃辛辣、甜食與咖啡濃茶：減少胃酸刺激，讓胃藥效果更好。',
+          en: 'Limit spicy/sweet foods, coffee & strong tea: Helps reduce stomach acid irritation.',
+          vi: 'Hạn chế đồ cay, ngọt, cà phê, trà đặc: Giúp giảm kích thích axit dạ dày.',
+          id: 'Kurangi makanan pedas, manis, kopi & teh kental: Agar asam lambung tidak mudah naik.',
+          th: 'ลดของเผ็ด ของหวาน กาแฟ และชาเข้ม: ช่วยลดการกระตุ้นกรดในกระเพาะอาหาร'
+        }
+      },
+      {
+        key: 'caffeine_heart', tier: 'amber',
+        guard: (ctx) => ctx.isBetaBlockerOrTheo,
+        re: /濃茶|咖啡|coffee|strong tea|cà phê|trà đặc|kopi|teh|กาแฟ|ชาเข้ม/i,
+        i18n: {
+          zh: '少喝濃茶與咖啡：避免過量咖啡因引起心悸或影響心跳血壓穩定。',
+          en: 'Limit strong tea & coffee: Too much caffeine may cause fast heartbeat or jitteriness.',
+          vi: 'Hạn chế trà đặc, cà phê: Tránh gây hồi hộp hoặc làm nhịp tim không ổn định.',
+          id: 'Batasi kopi & teh kental: Kafein berlebih dapat memicu jantung berdebar.',
+          th: 'ลดชาเข้มและกาแฟ: หลีกเลี่ยงคาเฟอีนมากเกินไปซึ่งอาจทำให้ใจสั่น'
         }
       },
       {
@@ -9427,8 +9711,10 @@ ${JSON.stringify(items)}
         }
       },
       {
+        // v52 修正：不抓軟便藥的腹絞痛/拉肚子！
         key: 'take_with_meal', tier: 'amber',
-        re: /隨餐或飯後|飯後吃.*傷胃|飯後吃.*保護胃|飯後吃.*刺激胃|胃脹或拉肚子|輕微腹瀉|腹絞痛或拉肚子|早上飯後吃|take with or right after meals|after meals to protect|uống.*sau bữa ăn|setelah makan|กินหลังอาหาร/i,
+        guard: (ctx) => !ctx.isLaxative,
+        re: /隨餐或飯後|飯後吃.*傷胃|飯後吃.*保護胃|飯後吃.*刺激胃|胃脹或拉肚子|早上飯後吃|take with or right after meals|after meals to protect|uống.*sau bữa ăn|setelah makan|กินหลังอาหาร/i,
         i18n: {
           zh: '飯後吃較不傷胃：隨餐或飯後配水吃，比較不會胃脹、胃痛或拉肚子。',
           en: 'Take with/after meals: Helps prevent stomach irritation, bloating, or loose stools.',
@@ -9449,14 +9735,16 @@ ${JSON.stringify(items)}
         }
       },
       {
-        key: 'inhaler_rinse', tier: 'amber',
-        re: /清水漱口|吸完.*漱口|嘴巴發炎長白斑|抽菸|二手菸|聲音沙啞|rinse mouth|mouth thrush|smoking|súc miệng|hút thuốc|berkumur|merokok|กลั้วปาก|สูบบุหรี่/i,
+        // v52 修正：僅限含吸入性類固醇 (ICS) 才提示漱口防白斑！
+        key: 'inhaler_ics_rinse', tier: 'amber',
+        guard: (ctx) => ctx.isIcs,
+        re: /清水漱口|吸完.*漱口|嘴巴.*白斑|rinse mouth|mouth thrush|súc miệng|berkumur|กลั้วปาก/i,
         i18n: {
-          zh: '吸完藥馬上漱口：吸入後用清水漱口並吐掉，避免嘴巴長白斑；請遠離菸害。',
-          en: 'Rinse after inhaling: Rinse mouth with water and spit out after each use; avoid smoking.',
-          vi: 'Súc miệng sau khi hít: Súc miệng bằng nước sạch và nhổ bỏ ngay sau khi hít; tránh khói thuốc.',
-          id: 'Kumur setelah inhaler: Berkumur air dan buang setiap selesai menghirup; hindari asap rokok.',
-          th: 'กลั้วปากหลังพ่นยา: บ้วนปากด้วยน้ำเปล่าแล้วบ้วนทิ้งทันทีหลังพ่น และเลี่ยงควันบุหรี่'
+          zh: '吸完類固醇務必漱口：每次吸完請立刻用清水漱口並吐掉，避免嘴巴長白斑或聲音沙啞。',
+          en: 'Rinse after steroid inhaler: Rinse mouth with water and spit out after each use to prevent mouth thrush.',
+          vi: 'Súc miệng sau khi hít steroid: Súc miệng bằng nước sạch và nhổ bỏ ngay để tránh nấm miệng.',
+          id: 'Kumur setelah inhaler steroid: Berkumur air dan buang setelah menghirup untuk cegah sariawan jamur.',
+          th: 'กลั้วปากหลังพ่นสเตียรอยด์: บ้วนปากด้วยน้ำเปล่าแล้วบ้วนทิ้งทันทีหลังพ่นเพื่อป้องกันเชื้อราในปาก'
         }
       },
       {
@@ -9471,51 +9759,118 @@ ${JSON.stringify(items)}
         }
       },
       {
-        key: 'nsaid_no_double', tier: 'amber',
-        re: /不要重複吃.*止痛|勿同時吃多種.*感冒|傷胃.*影響腎臟|never double up|do not double up|không uống trùng|jangan minum.*ganda|ห้ามกินยาแก้ปวดซ้ำ|อย่ากินซ้ำซ้อน/i,
+        // v52 修正：乙醯胺酚（傷肝）與 NSAID（傷胃傷腎）分開，不混在一起！
+        key: 'acetaminophen_no_double', tier: 'amber',
+        guard: (ctx) => ctx.isAcetaminophen,
+        re: /含乙醯胺酚|過量可能傷肝|containing acetaminophen|harm the liver|chứa paracetamol|mengandung parasetamol|พาราเซตามอล/i,
         i18n: {
-          zh: '止痛感冒藥別重複吃：不要同時混吃不同家的止痛藥或感冒藥，以免過量傷肝傷胃傷腎。',
-          en: 'Do not double up pain/cold pills: Never mix multiple pain or cold medicines—it harms liver/stomach/kidneys.',
-          vi: 'Không uống trùng thuốc đau/cảm: Không dùng chung nhiều loại giảm đau/cảm để tránh hại gan thận.',
-          id: 'Jangan gabung obat nyeri/flu: Hindari minum obat nyeri/flu ganda agar tidak merusak hati/ginjal.',
-          th: 'อย่ากินยาแก้ปวด/แก้หวัดซ้ำซ้อน: ห้ามกินหลายชนิดพร้อมกันเพราะอาจเป็นอันตรายต่อตับ กระเพาะ และไต'
+          zh: '退燒止痛藥別重複吃：勿同時混吃多種含乙醯胺酚的感冒藥或止痛藥，以免過量傷肝。',
+          en: 'Do not double up acetaminophen: Avoid combining multiple cold or fever pills containing acetaminophen to protect your liver.',
+          vi: 'Không uống trùng paracetamol: Tránh dùng nhiều thuốc cảm/giảm đau cùng lúc để bảo vệ gan.',
+          id: 'Jangan gabung parasetamol: Hindari minum obat flu/demam ganda agar tidak merusak hati.',
+          th: 'อย่ากินยาพาราเซตามอลซ้ำซ้อน: ระวังอย่ากินร่วมกับยาแก้หวัดอื่นที่มีตัวยาเดียวกันเพื่อปกป้องตับ'
+        }
+      },
+      {
+        key: 'nsaid_no_double', tier: 'amber',
+        guard: (ctx) => ctx.isNsaid,
+        re: /不要重複吃.*止痛|傷胃.*影響腎臟|never double up|không uống trùng.*giảm đau|jangan minum.*nyeri ganda|ห้ามกินยาแก้ปวดซ้ำ/i,
+        i18n: {
+          zh: '消炎止痛藥別重複吃：勿同時吃不同家的消炎止痛藥，以免傷胃、傷腎或讓血壓升高。',
+          en: 'Do not double up painkillers: Never combine multiple NSAIDs—it harms your stomach and kidneys.',
+          vi: 'Không uống trùng thuốc giảm đau: Không dùng nhiều thuốc kháng viêm cùng lúc để bảo vệ dạ dày, thận.',
+          id: 'Jangan gabung obat nyeri: Hindari minum beberapa obat radang/nyeri sekaligus agar aman bagi lambung & ginjal.',
+          th: 'อย่ากินยาแก้ปวดอักเสบซ้ำซ้อน: ห้ามกินหลายชนิดพร้อมกันเพราะอาจกัดกระเพาะและมีผลต่อไต'
         }
       },
       {
         key: 'statin_muscle', tier: 'amber',
+        guard: (ctx) => ctx.isStatinAny,
         re: /肌肉痠痛|紅麴|muscle ache|red yeast rice|đau mỏi cơ|men gạo đỏ|nyeri.*otot|angkak|ปวดเมื่อยกล้ามเนื้อ|ข้าวยีสต์แดง/i,
         i18n: {
-          zh: '留意肌肉痠痛：若出現不明原因全身肌肉痠痛無力請回診；別併吃紅麴保健品。',
-          en: 'Watch for muscle pain: Tell your doctor if unusual muscle ache/weakness occurs; avoid red yeast rice.',
-          vi: 'Chú ý đau cơ: Báo bác sĩ nếu đau mỏi cơ bất thường; tránh dùng thêm men gạo đỏ.',
-          id: 'Pantau nyeri otot: Lapor dokter bila otot nyeri/lemas tanpa sebab; hindari angkak.',
-          th: 'สังเกตปวดกล้ามเนื้อ: หากปวดเมื่อยกล้ามเนื้อผิดปกติให้แจ้งแพทย์ และเลี่ยงข้าวยีสต์แดง'
+          zh: '別併吃紅麴、留意肌肉痠痛：請勿併服紅麴保健品；若出現不明原因肌肉痠痛無力請回診。',
+          en: 'Avoid red yeast rice & watch muscles: Do not add red yeast rice; tell your doctor if muscle ache/weakness occurs.',
+          vi: 'Tránh men gạo đỏ & chú ý đau cơ: Không dùng thêm men gạo đỏ; báo bác sĩ nếu đau mỏi cơ.',
+          id: 'Hindari angkak & pantau otot: Jangan tambah suplemen angkak; lapor dokter bila otot nyeri/lemas.',
+          th: 'เลี่ยงข้าวยีสต์แดงและสังเกตกล้ามเนื้อ: งดอาหารเสริมข้าวยีสต์แดง หากปวดกล้ามเนื้อผิดปกติให้แจ้งแพทย์'
         }
       },
       {
-        key: 'diet_salt_sugar', tier: 'amber',
-        re: /少鹽|高鹽|清淡|低鈉鹽|含糖飲料|少吃油炸|生病吃不下|low-salt|sugary drinks|less salt|ăn nhạt|đồ uống ngọt|kurangi garam|minuman manis|ลดเค็ม|เครื่องดื่มรสหวาน/i,
+        // v52 修正：把低鈉鹽、生病停藥、少油少糖徹底拆成 3 個獨立規則！
+        key: 'diet_low_salt_k', tier: 'amber',
+        guard: (ctx) => ctx.isRasOrK,
+        re: /低鈉鹽|高鉀|salt substitutes|muối ít natri|garam rendah natrium|เกลือโซเดียมต่ำ/i,
         i18n: {
-          zh: '飲食少鹽少糖：少喝甜飲與油炸，別用「低鈉鹽」；生病吃不下先問醫師。',
-          en: 'Eat less salt & sugar: Limit sweet drinks/fried food; avoid low-sodium salt substitutes.',
-          vi: 'Ăn nhạt, ít đường: Giảm nước ngọt, đồ chiên; tránh muối ít natri (nhiều kali).',
-          id: 'Kurangi garam & gula: Batasi minuman manis/gorengan; hindari garam rendah natrium.',
-          th: 'ลดเค็มลดหวาน: เลี่ยงน้ำหวาน ของทอด และเกลือโซเดียมต่ำ'
+          zh: '清淡少鹽、別用「低鈉鹽」：低鈉鹽含鉀較高，併用此類血壓藥容易讓血鉀過高。',
+          en: 'Eat less salt, avoid low-sodium salt: Potassium-rich salt substitutes can raise blood potassium too high.',
+          vi: 'Ăn nhạt, tránh muối ít natri: Muối ít natri chứa nhiều kali, không phù hợp khi dùng thuốc này.',
+          id: 'Kurangi garam, hindari garam rendah natrium: Garam pengganti tinggi kalium dapat menaikkan kalium darah.',
+          th: 'ลดเค็มและงดเกลือโซเดียมต่ำ: เกลือโซเดียมต่ำมีโพแทสเซียมสูง อาจทำให้โพแทสเซียมในเลือดสูงเกินไป'
         }
       },
       {
-        key: 'mild_edema_side', tier: 'amber',
-        re: /腳踝輕微水腫|臉部微熱|手腳微腫|臉腫|局部微癢|心悸.*手抖.*怕熱|ankle swelling|facial warmth|phù nhẹ cổ chân|bengkak ringan|ข้อเท้าบวมเล็กน้อย/i,
+        key: 'sick_day_rule', tier: 'amber',
+        guard: (ctx) => ctx.isSglt2 || ctx.isMetformin,
+        re: /生病吃不下|sick and cannot eat|khi ốm không ăn|sakit dan tidak bisa makan|ป่วยกินอาหารไม่ได้/i,
         i18n: {
-          zh: '留意輕微水腫或不適：腳踝微腫、臉微熱或局部微癢多半輕微，若變嚴重請告知醫師。',
-          en: 'Mild side effects: Slight ankle swelling or warmth may happen; tell your doctor if it worsens.',
-          vi: 'Phản ứng nhẹ: Có thể hơi phù cổ chân hoặc nóng mặt; báo bác sĩ nếu nặng hơn.',
-          id: 'Reaksi ringan: Bengkak ringan di kaki atau wajah hangat bisa terjadi; lapor dokter bila memburuk.',
-          th: 'อาการเล็กน้อยที่อาจพบ: ข้อเท้าบวมหรือหน้าร้อนเล็กน้อย หากอาการมากขึ้นให้แจ้งแพทย์'
+          zh: '生病吃不下先問醫師：若發燒、嚴重拉肚子或吃不下飯，請先詢問醫師是否暫停這顆血糖藥。',
+          en: 'Sick-day rule: Ask your doctor whether to pause this diabetes medicine if you are sick, vomiting, or cannot eat.',
+          vi: 'Khi ốm không ăn được: Hỏi bác sĩ xem có cần tạm ngừng thuốc tiểu đường này khi ốm nặng không.',
+          id: 'Saat sakit tidak bisa makan: Tanya dokter apakah obat diabetes ini perlu dijeda sementara.',
+          th: 'หากป่วยกินอาหารไม่ได้: ควรถามแพทย์ว่าควรหยุดยาเบาหวานชนิดนี้ชั่วคราวหรือไม่'
+        }
+      },
+      {
+        key: 'metformin_contrast', tier: 'amber',
+        guard: (ctx) => ctx.isMetformin,
+        re: /顯影劑|contrast scan|chụp cản quang|pemeriksaan kontras|ฉีดสี/i,
+        i18n: {
+          zh: '打顯影劑檢查先告知：若要做電腦斷層等需打顯影劑的檢查，請先告訴醫師有吃 Metformin。',
+          en: 'Tell doctor before dye scans: Inform your doctor you take Metformin before any contrast-dye imaging.',
+          vi: 'Báo bác sĩ trước khi chụp cản quang: Hãy nói với bác sĩ bạn đang uống Metformin trước khi tiêm thuốc cản quang.',
+          id: 'Beri tahu sebelum tes kontras: Informasikan ke dokter Anda minum Metformin sebelum pemeriksaan kontras.',
+          th: 'แจ้งแพทย์ก่อนฉีดสีตรวจร่างกาย: แจ้งแพทย์ว่าใช้ยา Metformin อยู่ก่อนเข้ารับการตรวจที่ต้องฉีดสี'
+        }
+      },
+      {
+        key: 'ccb_edema', tier: 'amber',
+        guard: (ctx) => ctx.isCcb,
+        re: /腳踝輕微水腫|臉部微熱|ankle swelling|facial warmth|phù nhẹ cổ chân|bengkak ringan|ข้อเท้าบวมเล็กน้อย/i,
+        i18n: {
+          zh: '留意腳踝微腫或臉微熱：這類降壓藥偶爾會讓腳踝微腫或臉微熱，若越來越腫請告訴醫師。',
+          en: 'Mild ankle swelling or warmth: Tell your doctor if ankle swelling becomes bothersome.',
+          vi: 'Phù nhẹ cổ chân hoặc nóng mặt: Báo bác sĩ nếu tình trạng sưng phù tăng thêm.',
+          id: 'Bengkak ringan di pergelangan kaki: Lapor dokter bila bengkak makin terasa.',
+          th: 'ข้อเท้าบวมหรือหน้าร้อนเล็กน้อย: หากบวมมากขึ้นให้แจ้งแพทย์'
+        }
+      },
+      {
+        key: 'steroid_edema', tier: 'amber',
+        guard: (ctx) => ctx.isSteroid,
+        re: /血糖血壓升高|臉腫|watch blood sugar\/BP|đường huyết, huyết áp|gula & tensi|น้ำตาลและความดัน/i,
+        i18n: {
+          zh: '長期使用留意血糖血壓：類固醇長期吃可能讓血糖、血壓上升或臉微腫，請定期追蹤。',
+          en: 'Watch blood sugar & BP: Long-term steroid use may raise blood sugar/BP or cause puffiness.',
+          vi: 'Theo dõi đường huyết, huyết áp: Dùng steroid lâu dài có thể làm tăng đường huyết hoặc huyết áp.',
+          id: 'Pantau gula & tensi: Pemakaian steroid lama dapat menaikkan gula darah atau tekanan darah.',
+          th: 'ติดตามน้ำตาลและความดัน: การใช้สเตียรอยด์ต่อเนื่องอาจทำให้น้ำตาลหรือความดันสูงขึ้น'
+        }
+      },
+      {
+        key: 'cold_fever_followup', tier: 'amber',
+        guard: (ctx) => ctx.isColdCough,
+        re: /超過一週未改善|發高燒請回診|last over 1 week|quá 1 tuần không đỡ|>1 minggu tidak membaik|เกิน 1 สัปดาห์ไม่ดีขึ้น/i,
+        i18n: {
+          zh: '久咳或發高燒請回診：若感冒症狀超過一週沒好或發高燒，請回診讓醫師重新評估。',
+          en: 'See doctor if not improving: Return to your doctor if cough/cold lasts over 1 week or high fever develops.',
+          vi: 'Tái khám nếu không đỡ: Đi khám lại nếu triệu chứng cảm kéo dài hơn 1 tuần hoặc sốt cao.',
+          id: 'Kontrol jika tidak membaik: Ke dokter bila gejala flu >1 minggu tidak reda atau demam tinggi.',
+          th: 'พบแพทย์หากอาการไม่ดีขึ้น: หากไอ/หวัดเกิน 1 สัปดาห์ไม่ดีขึ้นหรือมีไข้สูงให้กลับไปพบแพทย์'
         }
       },
       {
         key: 'calcium_longterm_ppi', tier: 'amber',
+        guard: (ctx) => ctx.isPpi,
         re: /長期吃可能影響鈣質|lower calcium\/vitamin|giảm hấp thu canxi|penyerapan kalsium|ลดการดูดซึมแคลเซียม/i,
         i18n: {
           zh: '胃藥勿長期一直吃：症狀改善後可與醫師討論減量，長期吃較易影響鈣質吸收。',
@@ -9539,25 +9894,51 @@ ${JSON.stringify(items)}
         }
       },
       {
-        key: 'bg_contrast_care', tier: 'green',
-        re: /量血糖|監測.*血糖|顯影劑|check blood sugar|contrast scan|đo đường huyết|chụp cản quang|cek gula darah|kontras|ตรวจน้ำตาล|ฉีดสี/i,
+        key: 'bg_monitor', tier: 'green',
+        guard: (ctx) => ctx.isDiabetes,
+        re: /量血糖|監測.*血糖|check blood sugar|đo đường huyết|cek gula darah|ตรวจน้ำตาล/i,
         i18n: {
-          zh: '量血糖、做檢查先講：按時量血糖；要打顯影劑做檢查先告訴醫師有吃血糖藥。',
-          en: 'Check blood sugar: Test regularly; tell doctor about diabetes pills before dye scans.',
-          vi: 'Đo đường huyết: Theo dõi đều; báo bác sĩ đang uống thuốc tiểu đường trước khi chụp cản quang.',
-          id: 'Cek gula darah: Pantau rutin; beri tahu dokter sebelum pemeriksaan kontras.',
-          th: 'ตรวจน้ำตาล: ตรวจสม่ำเสมอ และแจ้งแพทย์ก่อนตรวจร่างกายที่ต้องฉีดสี'
+          zh: '定期量血糖：按時量血糖並記錄，回診帶給醫師參考。',
+          en: 'Check blood sugar regularly: Log your readings and bring them to your doctor.',
+          vi: 'Đo đường huyết đều đặn: Ghi lại kết quả để bác sĩ xem khi tái khám.',
+          id: 'Cek gula darah rutin: Catat hasil pemeriksaan untuk ditunjukkan ke dokter.',
+          th: 'ตรวจน้ำตาลสม่ำเสมอ: จดบันทึกค่าน้ำตาลแล้วนำไปให้แพทย์ดูวันนัด'
         }
       },
       {
-        key: 'hydration_hygiene', tier: 'green',
-        re: /多喝白開水|多喝溫開水|多喝溫水|私密處|尿量變多|不要憋尿|多吃高纖|drink plenty of water|drink warm water|more urination|private area|uống nhiều nước|đi tiểu nhiều|vùng kín|minum banyak air|sering buang air|ดื่มน้ำเปล่า|ดื่มน้ำอุ่น|ปัสสาวะบ่อย|จุดซ่อนเร้น/i,
+        // v52 修正：SGLT2i 的私密處清潔與一般喝水徹底分家！
+        key: 'sglt2_hygiene', tier: 'green',
+        guard: (ctx) => ctx.isSglt2,
+        re: /私密處|尿量變多|不要憋尿|more urination|private area|đi tiểu nhiều|vùng kín|sering buang air|ปัสสาวะบ่อย|จุดซ่อนเร้น/i,
         i18n: {
-          zh: '白天多喝水不憋尿：多喝溫白開水、多吃蔬果，並保持私密處乾爽清潔。',
-          en: 'Drink water & stay clean: Drink plenty of warm water in daytime, eat veggies/fruit, and keep private areas dry.',
-          vi: 'Uống nhiều nước, không nhịn tiểu: Uống đủ nước ấm ban ngày, ăn rau quả và giữ vùng kín sạch khô.',
-          id: 'Banyak minum & jaga bersih: Minum air hangat cukup di siang hari, makan sayur/buah, jaga area intim kering.',
-          th: 'ดื่มน้ำอุ่นให้เพียงพอ: ดื่มน้ำมาก ๆ ตอนกลางวัน กินผักผลไม้ ไม่กลั้นปัสสาวะ และรักษาความสะอาด'
+          zh: '白天多喝水、注意私密處清潔：用藥會讓尿變多，白天多喝白開水不憋尿，並保持私密處乾爽清潔。',
+          en: 'Drink water & stay clean: This pill increases urination—drink plenty of water in daytime and keep private areas clean and dry.',
+          vi: 'Uống nhiều nước & giữ vệ sinh: Thuốc làm tiểu nhiều—uống đủ nước ban ngày, không nhịn tiểu và giữ vùng kín sạch khô.',
+          id: 'Banyak minum & jaga area intim: Obat ini bikin sering berkemih—minum cukup air siang hari dan jaga area intim bersih kering.',
+          th: 'ดื่มน้ำมาก ๆ และรักษาความสะอาด: ยานี้ทำให้ปัสสาวะบ่อย ควรดื่มน้ำตอนกลางวัน ไม่กลั้นปัสสาวะ และดูแลความสะอาดจุดซ่อนเร้น'
+        }
+      },
+      {
+        key: 'hydration_general', tier: 'green',
+        guard: (ctx) => !ctx.isSglt2,
+        re: /多喝白開水|多喝溫開水|多喝溫水|幫助化痰|排尿酸|drink plenty of water|drink warm water|uống nhiều nước|minum banyak air|ดื่มน้ำเปล่า|ดื่มน้ำอุ่น/i,
+        i18n: {
+          zh: '白天多喝溫開水：多喝溫白開水幫助身體代謝、化痰或排便順暢。',
+          en: 'Drink plenty of warm water: Helps thin phlegm, flush uric acid, or ease bowel movements.',
+          vi: 'Uống nhiều nước ấm ban ngày: Giúp long đờm, thải axit uric hoặc giảm táo bón.',
+          id: 'Perbanyak minum air hangat: Membantu mengencerkan dahak, buang asam urat, atau melancarkan BAB.',
+          th: 'ดื่มน้ำอุ่นให้เพียงพอ: ช่วยละลายเสมหะ ขับกรดยูริก หรือช่วยให้ขับถ่ายคล่องขึ้น'
+        }
+      },
+      {
+        key: 'diet_low_oil_sugar', tier: 'green',
+        re: /少吃油炸|油炸肥肉|含糖飲料|少鹽少糖|飲食少鹽|均衡飲食|fried\/fatty|sugary|đồ chiên|đồ uống ngọt|gorengan|minuman manis|ของทอด|เครื่องดื่มรสหวาน/i,
+        i18n: {
+          zh: '飲食清淡少油少糖：少吃油炸肥肉、甜食與含糖飲料，幫助穩定血壓血糖與血脂。',
+          en: 'Eat light, less oil & sugar: Limit fried/fatty foods, sweets, and sugary drinks.',
+          vi: 'Ăn thanh đạm ít dầu đường: Hạn chế đồ chiên béo, đồ ngọt và nước có đường.',
+          id: 'Makan sehat rendah minyak & gula: Kurangi gorengan, makanan berlemak, dan minuman manis.',
+          th: 'รับประทานอาหารจืด ลดมันลดหวาน: เลี่ยงของทอด ของมัน ขนมหวาน และน้ำหวาน'
         }
       },
       {
@@ -9580,6 +9961,17 @@ ${JSON.stringify(items)}
           vi: 'Chống nắng khi ra ngoài: Đội mũ, che ô hoặc bôi kem chống nắng khi ra nắng.',
           id: 'Lindungi dari matahari: Pakai topi, payung, atau tabir surya saat keluar rumah.',
           th: 'ป้องกันแดดเมื่อออกนอกบ้าน: สวมหมวก กางร่ม หรือทาครีมกันแดดเมื่อออกแดดจัด'
+        }
+      },
+      {
+        key: 'avoid_smoking', tier: 'green',
+        re: /抽菸|二手菸|smoking|hút thuốc|merokok|สูบบุหรี่/i,
+        i18n: {
+          zh: '遠離菸害：避免抽菸與二手菸，保護呼吸道與肺部健康。',
+          en: 'Avoid smoking: Stay away from tobacco and secondhand smoke to protect your lungs.',
+          vi: 'Tránh khói thuốc: Không hút thuốc và tránh khói thuốc thụ động để bảo vệ phổi.',
+          id: 'Hindari asap rokok: Jauhi rokok dan asap rokok untuk melindungi paru-paru.',
+          th: 'หลีกเลี่ยงควันบุหรี่: งดสูบบุหรี่และเลี่ยงควันบุหรี่เพื่อปกป้องปอด'
         }
       },
       {
@@ -9606,24 +9998,48 @@ ${JSON.stringify(items)}
       },
       {
         key: 'eye_drop_care', tier: 'green',
-        re: /瓶口別碰到眼睛|間隔\s*5\s*分鐘|短暫微刺|視線微模糊|dropper tip|wait 5 minutes between|đầu lọ chạm|ujung botol|ปลายขวดโดนตา/i,
+        re: /瓶口別碰到眼睛|間隔\s*5\s*分鐘|dropper tip|wait 5 minutes between|đầu lọ chạm|ujung botol|ปลายขวดโดนตา/i,
         i18n: {
           zh: '點眼藥水小提醒：瓶口別碰到眼睛；若點兩種以上眼藥水，中間請間隔 5 分鐘。',
           en: 'Eye drops tip: Do not touch eye with bottle tip; wait 5 minutes between different eye drops.',
           vi: 'Nhỏ mắt an toàn: Không để đầu lọ chạm mắt; chờ 5 phút giữa các loại thuốc nhỏ mắt.',
           id: 'Tips tetes mata: Jangan sentuhkan ujung botol ke mata; beri jeda 5 menit antar tetes mata.',
-          th: 'วิธีหยอดตา: อย่าให้ปลายขวดโดนตา หากใช้ยาหยอดตาหลายชนิดให้เว้นห่าง 5 นาที'
+          th: 'วิธีหยอดตา: อย่าให้ปลายขวดโดนตา หากใช้ยาหยอดตาหลายชนิดให้เว้นห่างกัน 5 นาที'
         }
       },
       {
-        key: 'exercise_lab', tier: 'green',
-        re: /規律散步|定期抽血|固定排便|2–4\s*週才穩定|按時規律吸入|walk regularly|routine.*blood|đi bộ đều đặn|xét nghiệm.*định kỳ|jalan santai|tes darah rutin|เดินออกกำลังกาย|ตรวจเลือด.*ตามนัด/i,
+        key: 'ssri_onset', tier: 'green',
+        guard: (ctx) => ctx.isSsriSnri,
+        re: /2–4\s*週才穩定|2–4 weeks for full effect|2–4 tuần để ổn định|2–4 minggu untuk hasil|2–4 สัปดาห์จึงเห็นผล/i,
         i18n: {
-          zh: '規律活動與按時追蹤：平常多散步活動，持續按時用藥並定期回醫院抽血追蹤。',
-          en: 'Stay active & keep checkups: Take gentle walks, use medicines steadily, and do routine blood tests.',
-          vi: 'Vận động nhẹ & theo dõi: Đi bộ đều đặn, dùng thuốc đều và làm xét nghiệm đúng hẹn.',
-          id: 'Aktif & cek rutin: Rutin jalan santai, pakai obat teratur, dan cek lab sesuai jadwal.',
-          th: 'ออกกำลังกายเบา ๆ และตรวจตามนัด: เดินเบา ๆ สม่ำเสมอ ใช้ยาต่อเนื่อง และตรวจเลือดตามนัด'
+          zh: '情緒藥需連續吃才見效：通常連續吃 2–4 週會慢慢穩定，請耐心按時服用。',
+          en: 'Give mood medicine time: Usually takes 2–4 weeks of daily use for full benefit.',
+          vi: 'Kiên nhẫn dùng đều: Thường cần 2–4 tuần dùng mỗi ngày để thấy rõ hiệu quả.',
+          id: 'Butuh waktu untuk bekerja: Umumnya perlu 2–4 minggu pemakaian rutin untuk hasil penuh.',
+          th: 'ต้องกินต่อเนื่องจึงเห็นผล: มักใช้เวลา 2–4 สัปดาห์ในการปรับสมดุล ควรกินอย่างสม่ำเสมอ'
+        }
+      },
+      {
+        key: 'bowel_routine', tier: 'green',
+        guard: (ctx) => ctx.isLaxative,
+        re: /固定排便|高纖蔬菜|bowel movement|bathroom routine|đi vệ sinh đúng giờ|jadwal BAB|ฝึกขับถ่าย/i,
+        i18n: {
+          zh: '多吃蔬果與規律排便：搭配高纖蔬果、溫開水與每天散步，幫助順暢排便。',
+          en: 'Fiber & daily walks: Eat high-fiber veggies/fruit and walk daily to help bowel movements.',
+          vi: 'Ăn nhiều chất xơ & đi bộ: Ăn rau quả giàu chất xơ và đi bộ mỗi ngày giúp dễ tiêu.',
+          id: 'Serat & jalan santai: Makan sayur/buah tinggi serat dan jalan kaki rutin agar BAB lancar.',
+          th: 'กินผักผลไม้และเดินออกกำลังกาย: กินอาหารกากใยสูงและเดินสม่ำเสมอช่วยให้ขับถ่ายดีขึ้น'
+        }
+      },
+      {
+        key: 'lab_followup', tier: 'green',
+        re: /定期抽血|抽血檢查|抽血追蹤|routine.*blood|blood tests|xét nghiệm.*định kỳ|tes darah rutin|ตรวจเลือด.*ตามนัด/i,
+        i18n: {
+          zh: '定期抽血追蹤：依醫師安排定期抽血檢查肝腎、血脂或相關指數，掌握用藥安全。',
+          en: 'Routine blood checks: Keep your scheduled blood tests so your doctor can monitor safety.',
+          vi: 'Xét nghiệm máu định kỳ: Làm xét nghiệm theo lịch hẹn để bác sĩ theo dõi độ an toàn.',
+          id: 'Cek darah rutin: Lakukan pemeriksaan darah berkala sesuai jadwal dokter.',
+          th: 'ตรวจเลือดตามนัด: ตรวจเลือดติดตามผลตามที่แพทย์นัดอย่างสม่ำเสมอ'
         }
       }
     ];
@@ -9655,7 +10071,7 @@ ${JSON.stringify(items)}
       return 'amber';
     }
 
-    // 從目前用藥與安全檢核建立「超白話短句＋去重整合＋三級分色」的最終注意事項陣列
+    // 從目前用藥與安全檢核建立「超白話短句＋去重整合＋三級分色」的最終注意事項陣列（v52：Colab 白話庫直通保護 ＋ 藥理綁定防張冠李戴）
     function rxGenerateMergedFinalNotes(lang = 'zh') {
       const meds = medList.filter(m => m.checked);
       if (!meds.length) return [];
@@ -9681,17 +10097,20 @@ ${JSON.stringify(items)}
         });
       };
 
-      const processClause = (rawClause, catIdx = 4) => {
+      const processClause = (rawClause, catIdx = 4, medCtx = null) => {
         const clause = cleanMarkdownTablesToProse(rawClause).replace(/^[\s•・\-–—]+/, '').trim();
         if (!clause || clause.length < 3 || rxIsGarbledClinicalTableText(clause)) return;
         let matchedAny = false;
         for (const th of RX_SEMANTIC_THEMES) {
+          if (th.guard && medCtx && !th.guard(medCtx, clause)) continue;
           if (th.re.test(clause)) {
             addItem(th.tier, th.i18n[lang] || th.i18n.zh, th.key);
             matchedAny = true;
           }
         }
         if (!matchedAny) {
+          // 否定句（例如「此類較不受葡萄柚影響」）不需原封不動印上衛教單
+          if (RX_NEGATION_FOOD_RE.test(clause)) return;
           const tier = rxClassifyTierFallback(clause, catIdx);
           addItem(tier, clause, '');
         }
@@ -9699,7 +10118,31 @@ ${JSON.stringify(items)}
 
       // 1. 掃描每種勾選藥品的注意事項
       meds.forEach(m => {
+        const medCtx = buildMedPharmacologyCtx(m);
         const n = rxNoteState(m, lang);
+        const hasManualOverride = Boolean(n.ok && n.text && n.text.trim());
+
+        // 路徑 A：Colab 官方仿單白話庫直通保護（不經舊版關鍵字改寫桶子，保留精準原文，僅做同義去重！）
+        if (!hasManualOverride && m.counselingEntry && Array.isArray(m.counselingEntry.tips) && m.counselingEntry.tips.length) {
+          m.counselingEntry.tips.forEach(tipObj => {
+            const txt = String(tipObj[lang] || (lang === 'zh' ? tipObj.zh : '') || '').trim();
+            if (txt) {
+              const tTier = ['red', 'amber', 'green'].includes(tipObj.tier) ? tipObj.tier : 'amber';
+              addItem(tTier, txt, '');
+            }
+          });
+          // 同步補上特殊劑型（咀嚼錠／口溶錠／緩釋腸溶／懸液／眼藥水等）操作提示（若尚未提及）
+          const formStr = `${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`;
+          const nonOral = rxDetectNonOralForm(m);
+          if (!nonOral && /咀嚼錠|chewable/i.test(formStr) && !result.some(x => /嚼|chew|nhai|kunyah|เคี้ยว/i.test(x.text))) {
+            addItem('amber', ({ zh: '咀嚼錠吃法：請嚼碎後再配水吞服，不要整顆硬吞。', en: 'Chewable tablet: Chew well before swallowing.', vi: 'Viên nhai: Nhai kỹ trước khi nuốt.', id: 'Tablet kunyah: Kunyah halus sebelum ditelan.', th: 'ยาเม็ดเคี้ยว: เคี้ยวให้ละเอียดก่อนกลืน' })[lang], 'form_chewable');
+          } else if (nonOral === 'liquid' && /懸液|懸浮|懸濁|止咳水|合劑|suspension|mixture/i.test(formStr) && !result.some(x => /搖勻|shake|lắc|kocok|เขย่า/i.test(x.text))) {
+            addItem('amber', ({ zh: '藥水喝前搖勻：每次倒藥前請先搖勻，量準指示毫升數再喝。', en: 'Shake liquid well before measuring each dose.', vi: 'Lắc đều chai thuốc trước khi đong liều.', id: 'Kocok botol sebelum menakar dosis.', th: 'เขย่าขวดให้เข้ากันก่อนตวงยาทุกครั้ง' })[lang], 'form_suspension');
+          }
+          return;
+        }
+
+        // 路徑 B：藥師精選模板與手動編修文字 → 經 v52 藥理綁定合併引擎
         const srcTxt = (n.text && n.text.trim()) ? n.text.trim() : rxBuildCleanDraftText(m, lang);
         if (!srcTxt) return;
         srcTxt.split(/\n+/).forEach(line => {
@@ -9711,39 +10154,11 @@ ${JSON.stringify(items)}
           let catIdx = cats.indexOf(key);
           if (catIdx < 0) catIdx = RX_CATS.zh.indexOf(key);
           const body = (catIdx < 0 ? cleaned : cleaned.slice(pos + 1)).trim();
-          body.split(/[；;]+/).forEach(part => processClause(part, catIdx < 0 ? 4 : catIdx));
+          body.split(/[；;]+/).forEach(part => processClause(part, catIdx < 0 ? 4 : catIdx, medCtx));
         });
       });
 
-      // 2. 進階精簡合併：若同時出現「別喝酒」＋「少喝茶咖啡」，自動合成 1 句更俐落的飲品提醒
-      const alcIdx = result.findIndex(x => x.themeKey === 'avoid_alcohol');
-      const cafIdx = result.findIndex(x => x.themeKey === 'avoid_caffeine');
-      if (alcIdx !== -1 && cafIdx !== -1) {
-        result[alcIdx].text = ({
-          zh: '別喝酒、下午少喝茶咖啡：吃藥請配溫白開水，喝酒會更頭暈傷胃。',
-          en: 'No alcohol; less tea/coffee: Take pills with warm water; avoid alcohol and afternoon caffeine.',
-          vi: 'Không rượu bia, ít trà cà phê: Uống thuốc với nước ấm; tránh rượu và trà/cà phê buổi chiều.',
-          id: 'Tanpa alkohol, kurangi teh/kopi: Minum obat dengan air hangat; hindari alkohol & kopi sore.',
-          th: 'งดเหล้า ลดชาและกาแฟ: กินยาพร้อมน้ำอุ่น หลีกเลี่ยงแอลกอฮอล์และชา/กาแฟช่วงบ่าย'
-        })[lang];
-        result.splice(cafIdx, 1);
-      }
-
-      // 3. 進階精簡合併：若同時出現「量血壓」＋「量血糖／顯影劑」，合併成 1 句日常量測提醒
-      const bpIdx = result.findIndex(x => x.themeKey === 'bp_pulse_daily');
-      const bgIdx = result.findIndex(x => x.themeKey === 'bg_contrast_care');
-      if (bpIdx !== -1 && bgIdx !== -1) {
-        result[bpIdx].text = ({
-          zh: '每天量血壓、血糖：記下來回診給醫師看；若要打顯影劑做檢查先講有吃血糖藥。',
-          en: 'Log blood pressure & sugar: Bring notes to your doctor; mention diabetes pills before dye scans.',
-          vi: 'Đo huyết áp & đường huyết: Ghi lại mang đi khám; báo bác sĩ trước khi chụp cản quang.',
-          id: 'Catat tensi & gula darah: Bawa saat kontrol; beri tahu dokter sebelum tes kontras.',
-          th: 'วัดความดันและน้ำตาล: จดไปให้แพทย์ดู และแจ้งแพทย์ก่อนตรวจฉีดสี'
-        })[lang];
-        result.splice(bgIdx, 1);
-      }
-
-      // 4. 依安全檢核於 🟢 綠色區塊補上白話回診提醒
+      // 2. 依安全檢核於紅／綠區塊補上白話回診提醒（並避免與 lab_followup 重複兩條回診句）
       const egfrVal = parseFloat(document.getElementById('p_egfr')?.value);
       const hasRenalAlert = latestBeersAlerts.some(a => /腎功能/.test(a.tableTag)) || (!isNaN(egfrVal) && egfrVal < 60);
       const hasDupAlert = latestBeersAlerts.some(a => a.level === 'dup');
@@ -9775,7 +10190,7 @@ ${JSON.stringify(items)}
           id: 'Bawa saat kontrol: Tunjukkan semua obat dan ceritakan keluhan Anda pada dokter.',
           th: 'นำใบนี้ไปพบแพทย์: พกถุงยาทั้งหมดไปด้วยเพื่อปรึกษาอาการกับแพทย์'
         })[lang], 'beers_followup');
-      } else {
+      } else if (!seenThemes.has('lab_followup')) {
         addItem('green', ({
           zh: '按時回診：每天照時間吃藥、定期回診，別自己去買成藥混著吃。',
           en: 'Regular checkups: Take pills on time and ask before adding over-the-counter medicines.',
