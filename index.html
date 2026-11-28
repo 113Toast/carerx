@@ -2094,7 +2094,7 @@
             <div>
               <label>年齡（歲）與性別</label>
               <div class="grid-2" style="gap:6px;">
-                <input type="number" id="p_age" value="" min="1" max="120" placeholder="歲（選填）" oninput="syncAutoSheetTitle(); runBeersAndRender();" />
+                <input type="number" id="p_age" value="" min="1" max="120" placeholder="年齡" oninput="syncAutoSheetTitle(); runBeersAndRender();" />
                 <select id="p_sex" onchange="syncAutoSheetTitle(); runBeersAndRender();">
                   <option value="any">不限</option>
                   <option value="F">女性</option>
@@ -3037,7 +3037,7 @@
       if (/\bamiodarone/i.test(s)) return { key: 'amiodarone', ...SPECIAL_ALERT_I18N.amiodarone.zh };
       if (/\bcolchicine/i.test(s)) return { key: 'colchicine', ...SPECIAL_ALERT_I18N.colchicine.zh };
       if (/\blithium/i.test(s)) return { key: 'lithium', ...SPECIAL_ALERT_I18N.lithium.zh };
-      if (/\b(zolpidem|zopiclone|eszopiclone|alprazolam|lorazepam|clonazepam|diazepam|estazolam|brotizolam|flunitrazepam|chlorpheniramine|diphenhydramine|hydroxyzine|cyproheptadine|doxazosin|terazosin|prazosin|tamsulosin|gabapentin|pregabalin|morphine|fentanyl|tramadol|oxycodone|codeine|quetiapine|haloperidol|olanzapine|risperidone|amitriptyline|cyclobenzaprine|chlorzoxazone|methocarbamol)/i.test(s)) {
+      if (/\b(zolpidem|zopiclone|eszopiclone|alprazolam|lorazepam|clonazepam|diazepam|estazolam|brotizolam|flunitrazepam|chlorpheniramine|diphenhydramine|hydroxyzine|cyproheptadine|triprolidine|opium|甘草止咳|brown\s*mixture|doxazosin|terazosin|prazosin|tamsulosin|gabapentin|pregabalin|morphine|fentanyl|tramadol|oxycodone|codeine|quetiapine|haloperidol|olanzapine|risperidone|amitriptyline|cyclobenzaprine|chlorzoxazone|methocarbamol)/i.test(s)) {
         return { key: 'fall', ...SPECIAL_ALERT_I18N.fall.zh };
       }
       if (/\b(glimepiride|gliclazide|glipizide|glibenclamide|glyburide|insulin)/i.test(s)) {
@@ -4009,7 +4009,7 @@
         th: { purpose: 'ลดอาการปวดและอักเสบของข้อหรือร่างกาย', sideEffects: 'อาจกัดกระเพาะ ทำให้ความดันขึ้น หรือมีผลต่อไต', lifestyle: 'เมื่อหายปวดให้ปรึกษาแพทย์เพื่อลดยา ห้ามกินยาแก้ปวดซ้ำซ้อน', diet: 'ต้องรับประทานหลังอาหารทันทีเพื่อป้องกันกระเพาะ และงดแอลกอฮอล์' }
       },
       {
-        key: 'antihistamine', re: /\b(chlorpheniramine|diphenhydramine|hydroxyzine|cyproheptadine|dexchlorpheniramine|meclizine|promethazine)/i,
+        key: 'antihistamine', re: /\b(chlorpheniramine|diphenhydramine|hydroxyzine|cyproheptadine|dexchlorpheniramine|meclizine|promethazine|triprolidine)/i,
         zh: { purpose: '緩解流鼻水、打噴嚏或皮膚過敏發癢', sideEffects: '非常容易想睡覺、口乾、便祕或排尿不順', lifestyle: '吃藥後避免騎車開車，起身動作放慢防跌倒', diet: '多喝溫開水緩解口乾，多吃蔬果防便祕；避免喝酒' },
         en: { purpose: 'Relieves runny nose, sneezing, or itchy skin', sideEffects: 'Strong drowsiness, dry mouth, constipation, or urinary trouble', lifestyle: 'Do not drive after taking; stand up slowly to prevent falls', diet: 'Drink warm water for dry mouth, eat veggies/fruit; avoid alcohol' },
         vi: { purpose: 'Giảm sổ mũi, hắt hơi hoặc ngứa dị ứng da', sideEffects: 'Rất dễ buồn ngủ, khô miệng, táo bón hoặc tiểu khó', lifestyle: 'Tránh lái xe sau khi uống; đứng dậy từ từ phòng té ngã', diet: 'Uống nhiều nước ấm đỡ khô miệng, ăn nhiều rau quả; tránh rượu bia' },
@@ -4087,6 +4087,14 @@
         vi: { purpose: 'Giảm dị ứng mũi, sổ mũi, hắt hơi hoặc ngứa da', sideEffects: 'Ít gặp buồn ngủ nhẹ hoặc khô miệng', lifestyle: 'Ít gây buồn ngủ hơn nhưng vẫn nên theo dõi khi lái xe lần đầu', diet: 'Uống với nước lọc; tránh rượu bia và nước ép trái cây' },
         id: { purpose: 'Meredakan alergi, pilek, bersin, atau gatal kulit', sideEffects: 'Jarang mengantuk ringan atau mulut kering', lifestyle: 'Lebih tidak bikin kantuk, namun tetap waspada saat berkendara', diet: 'Minum dengan air putih; hindari alkohol dan jus buah tertentu' },
         th: { purpose: 'บรรเทาอาการแพ้ น้ำมูกไหล จาม หรือผื่นคัน', sideEffects: 'อาจง่วงซึมเล็กน้อยหรือปากแห้งในบางราย', lifestyle: 'ง่วงน้อยกว่ายารุ่นเก่า แต่ควรสังเกตอาการก่อนขับรถ', diet: 'ดื่มพร้อมน้ำเปล่า หลีกเลี่ยงแอลกอฮอล์และน้ำผลไม้บางชนิด' }
+      },
+      {
+        key: 'opium_cough', re: /\bopium\b|甘草止咳|brown\s*mixture/i,
+        zh: { purpose: '鎮咳、化痰（含微量阿片成分止咳）', sideEffects: '容易想睡覺、頭暈、便祕或口乾', lifestyle: '喝完避免開車或操作危險機械，起身放慢防跌倒；勿長期或自行加量飲用以免依賴', diet: '喝前搖勻量準刻度；絕對不要喝酒，高血壓患者勿過量飲用' },
+        en: { purpose: 'Relieves cough and loosens phlegm (contains opium tincture)', sideEffects: 'Drowsiness, dizziness, constipation, or dry mouth', lifestyle: 'Avoid driving after taking and stand slowly to prevent falls; do not overuse or take long-term', diet: 'Shake well and measure exact mL; avoid alcohol' },
+        vi: { purpose: 'Giảm ho, long đờm (có chứa thuốc phiện liều nhỏ)', sideEffects: 'Dễ buồn ngủ, chóng mặt, táo bón hoặc khô miệng', lifestyle: 'Tránh lái xe sau khi uống, đứng dậy từ từ phòng té ngã; không tự ý uống quá liều hoặc kéo dài', diet: 'Lắc đều và đong đúng mL; tuyệt đối tránh rượu bia' },
+        id: { purpose: 'Meredakan batuk dan mengencerkan dahak (mengandung opium dosis kecil)', sideEffects: 'Mengantuk, pusing, sembelit, atau mulut kering', lifestyle: 'Jangan berkendara setelah minum dan berdiri pelan agar tidak jatuh; jangan dipakai berlebihan', diet: 'Kocok dulu dan takar sesuai mL; hindari alkohol' },
+        th: { purpose: 'บรรเทาอาการไอและขับเสมหะ (มีส่วนผสมของฝิ่นปริมาณน้อย)', sideEffects: 'ง่วงซึม เวียนหัว ท้องผูก หรือปากแห้ง', lifestyle: 'ห้ามขับรถหลังกินยาและลุกช้า ๆ ป้องกันหกล้ม ห้ามใช้เกินขนาดหรือใช้ต่อเนื่องนานเกินไป', diet: 'เขย่าขวดและตวงให้ตรงปริมาณ ห้ามดื่มแอลกอฮอล์' }
       },
       {
         key: 'cough_cold', re: /\b(dextromethorphan|ambroxol|bromhexine|acetylcysteine|carbocisteine|guaifenesin|pseudoephedrine|phenylephrine)/i,
@@ -4651,6 +4659,7 @@
             metaLoaded++;
           } else if (/elder_counseling_db/i.test(fname)) {
             ELDER_COUNSELING_DB = parsed || {};
+            buildElderCounselingIndexes();
           } else if (/appearance_extra/i.test(fname)) {
             if (parsed && parsed.leaf) RX_LEAF_APPEARANCE = parsed.leaf;
             if (parsed && parsed.score) RX_SCORE = parsed.score;
@@ -4737,7 +4746,7 @@
 
     async function addMedFromDb(licenseId, customUsage = '') {
       const statusEl = document.getElementById('dbStatus');
-      const prevStatus = statusEl ? statusEl.textContent : '';
+      _dbLoadingDepth++;
       let detail = null, leaflet = null;
       try {
         if (statusEl) statusEl.textContent = '⏳ 讀取藥品資料...';
@@ -4746,10 +4755,10 @@
         leaflet = loaded.leaflet;
       } catch (err) {
         alert('讀取該藥品分片失敗：' + err.message);
-        if (statusEl) statusEl.textContent = prevStatus;
         return;
       } finally {
-        if (statusEl) statusEl.textContent = prevStatus;
+        _dbLoadingDepth = Math.max(0, _dbLoadingDepth - 1);
+        if (_dbLoadingDepth === 0) refreshDbStatusBadge();
       }
       if (!detail) return;
 
@@ -7891,7 +7900,7 @@ ${JSON.stringify(items)}
       return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    function findTopMatches(name, nhiCode, limit = 5) {
+    function findTopMatches(name, nhiCode, limit = 5, dosageHint = '') {
       if (!drugIndex.length) return [];
 
       // 1. 10 碼健保碼三階段比對
@@ -7941,11 +7950,12 @@ ${JSON.stringify(items)}
       const queryLooksCombo = /\b\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?\s*(?:mg|mcg|ug)?\b/i.test(raw) || /\+|複方|雙效|双|triprolidine.*pseudoephedrine|glycyrrhiza.*opium/i.test(raw);
       const doseNums = Array.from(raw.matchAll(/\b(\d+(?:\.\d+)?)\s*(?:mg|mcg|ug|g|gm|ml|iu|%)\b/gi)).map(m => m[1]);
 
-      const wantSyrup = /\b(?:susp|syrup|solu|sol|liq|bot|mixture)\b|液|糖漿|止咳水/i.test(raw);
-      const wantGranule = /\b(?:granule|powder|pack)\b|顆粒|散/i.test(raw);
-      const wantCap = /\b(?:cap|caps|capsule|capsules)\b|膠囊/i.test(raw);
-      const wantTab = /\b(?:tab|tabs|tablet|tablets|f\.c\.)\b|錠/i.test(raw);
-      const wantPen = /\b(?:pen|flexpen|insulin)\b|易筆|胰島素/i.test(raw);
+      const hintStr = `${raw} ${dosageHint || ''}`;
+      const wantSyrup = /\b(?:susp|syrup|solu|sol|liq|bot|mixture|ml)\b|液|糖漿|止咳水|毫升/i.test(hintStr);
+      const wantGranule = /\b(?:granule|powder|pack)\b|顆粒|散|包/i.test(hintStr);
+      const wantCap = /\b(?:cap|caps|capsule|capsules)\b|膠囊/i.test(hintStr);
+      const wantTab = /\b(?:tab|tabs|tablet|tablets|f\.c\.)\b|錠/i.test(hintStr);
+      const wantPen = /\b(?:pen|flexpen|insulin|iu)\b|易筆|胰島素|單位/i.test(hintStr);
 
       const STOP_WORDS = new Set([
         'tab','tabs','tablet','tablets','cap','caps','capsule','capsules','film','coated','fc',
@@ -8057,8 +8067,9 @@ ${JSON.stringify(items)}
           if (/膠囊|capsule/.test(fullMeta)) sc += 36;
           else if (/錠|tablet/.test(fullMeta)) sc -= 28;
         }
-        if (hasNhi) sc += 15;
-        if (d.has_leaflet) sc += 6;
+        if (hasNhi) sc += 25;
+        if (d.has_leaflet) sc += 8;
+        if (!wantCap && !wantSyrup && !wantGranule && !wantPen && /錠|tablet/.test(fullMeta)) sc += 6;
 
         scored.push({ drug: d, score: sc, reason: reason || '相似比對' });
       }
@@ -8127,7 +8138,8 @@ ${JSON.stringify(items)}
 
           if (isAdjacentGenericCont) {
             const combinedName = `${target.drug_name} / ${cur.drug_name}`.slice(0, 96);
-            const reCands = findTopMatches(combinedName, target.nhi_code || cur.nhi_code, 5);
+            const reHint = [target.dosage_text || '', ...(Array.isArray(target.sigs) ? target.sigs.map(s => `${s.unit || ''} ${s.raw || ''}`) : [])].join(' ');
+            const reCands = findTopMatches(combinedName, target.nhi_code || cur.nhi_code, 5, reHint);
             const reTop = reCands[0] || target.candidates?.[0] || null;
             target.drug_name = combinedName;
             target.candidates = reCands.length ? reCands : target.candidates;
@@ -8163,7 +8175,8 @@ ${JSON.stringify(items)}
       window._lastRxMeta = pMeta;
 
       const rawEnriched = (items || []).map(it => {
-        const candidates = findTopMatches(it.drug_name, it.nhi_code, 5);
+        const rawSigHint = [it.dosage_text || '', ...(Array.isArray(it.sigs) ? it.sigs.map(s => `${s.unit || ''} ${s.raw || ''}`) : [])].join(' ');
+        const candidates = findTopMatches(it.drug_name, it.nhi_code, 5, rawSigHint);
         const top = candidates[0] || null;
         const matchedDrug = top ? top.drug : null;
         // 關鍵修正：比對出資料庫藥品後，立刻依劑型／成分校正單位（例如胰島素自動改為「單位」、不再印「注射 30 顆」！）
@@ -8360,7 +8373,7 @@ ${JSON.stringify(items)}
       const drug = document.getElementById('rep_drug').value.trim() || '（未指定）';
       const desc = document.getElementById('rep_desc').value.trim();
       const contact = document.getElementById('rep_contact').value.trim() || '（未填寫）';
-      const env = `CareRx-v52 | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
+      const env = `CareRx-v53 | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
       return { type, drug, desc, contact, env, plainText: `【類型】${type}\n【藥品】${drug}\n【描述】${desc}\n【聯絡】${contact}\n【環境】${env}` };
     }
 
@@ -8403,6 +8416,55 @@ ${JSON.stringify(items)}
     let RX_SCORE = {};
     let RX_LEAF_APPEARANCE = {};
     let ELDER_COUNSELING_DB = {};
+    let ELDER_COUNSELING_BY_LIC = {};
+    let ELDER_COUNSELING_TOKENS = [];
+    let _dbLoadingDepth = 0;
+
+    function refreshDbStatusBadge() {
+      const stEl = document.getElementById('dbStatus');
+      if (!stEl || _dbLoadingDepth > 0) return;
+      const idxCnt = drugIndex.length;
+      const counCnt = Object.keys(ELDER_COUNSELING_DB || {}).length;
+      if (idxCnt > 0 && counCnt > 0) {
+        stEl.textContent = `✅ ${idxCnt.toLocaleString()} 筆｜${counCnt.toLocaleString()} 組白話`;
+      } else if (idxCnt > 0) {
+        stEl.textContent = `✅ ${idxCnt.toLocaleString()} 筆`;
+      }
+    }
+
+    const COUN_STOP_WORDS = new Set([
+      'ml','mg','mcg','ug','gm','iu','dose','actuation','puff','spirit','tincture','fluidextract',
+      'extract','powder','dried','gel','light','heavy','hydrous','anhydrous','acid','base',
+      'sodium','potassium','calcium','magnesium','aluminum','aluminium','carbonate','bicarbonate',
+      'hydroxide','oxide','chloride','sulfate','sulphate','phosphate','citrate','tartrate',
+      'maleate','fumarate','mesylate','besylate','hcl','hydrochloride','camphorated','camphor'
+    ]);
+
+    function counselingCanonTokens(str) {
+      return Array.from(new Set(
+        String(str || '')
+          .toLowerCase()
+          .replace(/[^a-z]+/g, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter(w => w.length >= 3 && !COUN_STOP_WORDS.has(w))
+      )).sort();
+    }
+
+    function buildElderCounselingIndexes() {
+      ELDER_COUNSELING_BY_LIC = {};
+      ELDER_COUNSELING_TOKENS = [];
+      for (const [gkey, entry] of Object.entries(ELDER_COUNSELING_DB || {})) {
+        if (!entry) continue;
+        const lic = String(entry.source_license || '').trim();
+        if (lic) ELDER_COUNSELING_BY_LIC[lic] = { key: gkey, entry };
+        const [ingPart, formCat = 'oral_solid'] = gkey.split('|');
+        const toks = counselingCanonTokens(ingPart);
+        if (toks.length) {
+          ELDER_COUNSELING_TOKENS.push({ key: gkey, formCat, toks, tokStr: toks.join(' '), entry });
+        }
+      }
+    }
 
     async function loadElderCounselingDb(base) {
       try {
@@ -8411,10 +8473,26 @@ ${JSON.stringify(items)}
         const data = await res.json();
         if (data && typeof data === 'object') {
           ELDER_COUNSELING_DB = data;
-          const cnt = Object.keys(ELDER_COUNSELING_DB).length;
-          const stEl = document.getElementById('dbStatus');
-          if (stEl && cnt > 0 && drugIndex.length > 0) {
-            stEl.textContent = `✅ ${drugIndex.length.toLocaleString()} 筆｜${cnt.toLocaleString()} 組白話`;
+          buildElderCounselingIndexes();
+          refreshDbStatusBadge();
+          // 若在 4G 慢網下使用者已先加入藥品，背景補齊尚未命中白話庫的品項
+          let backfilled = false;
+          for (const m of medList) {
+            if (!m.counselingEntry && (!m.templateKeys || !m.templateKeys.length)) {
+              const hit = rxLookupCounselingDb(m);
+              if (hit && hit.entry) {
+                m.counselingEntry = hit.entry;
+                m.counselingKey = hit.key;
+                if (m.sourceLevel === 'unverified') m.sourceLevel = 'counseling_db';
+                if (!m.purpose && hit.entry.purpose?.zh) m.purpose = hit.entry.purpose.zh;
+                backfilled = true;
+              }
+            }
+          }
+          if (backfilled) {
+            if (typeof syncFinalNotesIfAuto === 'function') syncFinalNotesIfAuto();
+            renderMedEditorList();
+            renderPreview();
           }
         }
       } catch (_) {}
@@ -8422,20 +8500,59 @@ ${JSON.stringify(items)}
 
     function rxLookupCounselingDb(d) {
       if (!ELDER_COUNSELING_DB || !Object.keys(ELDER_COUNSELING_DB).length || !d) return null;
+      const lid = String(d.license_id || d.licenseId || '').trim();
       const rawIngs = Array.isArray(d.ingredients) ? d.ingredients : (d.generic ? splitIngredientsOutsideParens(d.generic) : []);
       const normSet = Array.from(new Set(rawIngs.map(x => normalizeSingleIngredient(x)).filter(x => x && x.length >= 2))).sort();
-      if (!normSet.length) return null;
-      const ingKey = normSet.join(' + ');
       const fakeMed = {
         dosageForm: d.dosage_form || d.dosageForm || '',
         nameZh: d.name_zh || d.nameZh || '',
         nameEn: d.name_en || d.nameEn || ''
       };
       const formCat = (typeof rxDetectNonOralForm === 'function' ? rxDetectNonOralForm(fakeMed) : '') || 'oral_solid';
-      const exactKey = `${ingKey}|${formCat}`;
-      if (ELDER_COUNSELING_DB[exactKey]) return { key: exactKey, entry: ELDER_COUNSELING_DB[exactKey] };
-      if (formCat !== 'oral_solid' && ELDER_COUNSELING_DB[`${ingKey}|oral_solid`]) {
-        return { key: `${ingKey}|oral_solid`, entry: ELDER_COUNSELING_DB[`${ingKey}|oral_solid`] };
+
+      // 第 1 層：精準學名 + 劑型
+      if (normSet.length) {
+        const ingKey = normSet.join(' + ');
+        const exactKey = `${ingKey}|${formCat}`;
+        if (ELDER_COUNSELING_DB[exactKey]) return { key: exactKey, entry: ELDER_COUNSELING_DB[exactKey] };
+      }
+
+      // 第 2 層：同許可證字號直接命中（精準涵蓋艾胃逆服、甘草止咳水等複方）
+      if (lid && ELDER_COUNSELING_BY_LIC[lid]) {
+        return ELDER_COUNSELING_BY_LIC[lid];
+      }
+
+      // 第 3 層：去單位(ml/dose)/去鹽類後標準化詞集精準比對（同劑型優先）
+      const qToks = counselingCanonTokens(rawIngs.join(' '));
+      if (qToks.length) {
+        const qStr = qToks.join(' ');
+        const exactTokSameForm = ELDER_COUNSELING_TOKENS.find(x => x.formCat === formCat && x.tokStr === qStr);
+        if (exactTokSameForm) return { key: exactTokSameForm.key, entry: exactTokSameForm.entry };
+
+        // 第 4 層：複方高重疊子集比對（解決 Algitab 的 sodium bicarbonate 或不同廠牌甘草止咳水細微成分名差異）
+        const qSet = new Set(qToks);
+        let best = null;
+        let bestScore = 0;
+        for (const item of ELDER_COUNSELING_TOKENS) {
+          if (item.formCat !== formCat) continue;
+          let inter = 0;
+          for (const t of item.toks) if (qSet.has(t)) inter++;
+          if (inter === 0) continue;
+          if (qToks.length === 1 && item.toks.length > 1) continue;
+          if (item.toks.length === 1 && qToks.length > 1) continue;
+          const jaccard = inter / (qToks.length + item.toks.length - inter);
+          const coverDb = inter / item.toks.length;
+          if ((jaccard >= 0.65 || (inter >= 2 && coverDb >= 0.85)) && jaccard > bestScore) {
+            bestScore = jaccard;
+            best = item;
+          }
+        }
+        if (best) return { key: best.key, entry: best.entry };
+
+        if (formCat !== 'oral_solid') {
+          const fallbackOral = ELDER_COUNSELING_TOKENS.find(x => x.formCat === 'oral_solid' && x.tokStr === qStr);
+          if (fallbackOral) return { key: fallbackOral.key, entry: fallbackOral.entry };
+        }
       }
       return null;
     }
@@ -9346,7 +9463,7 @@ ${JSON.stringify(items)}
         isColchicine: /\bcolchicine\b/.test(s),
         isAmiodarone: /\bamiodarone\b/.test(s),
         isFexo: /\bfexofenadine\b/.test(s),
-        isSedative: /\b(zolpidem|zopiclone|eszopiclone|alprazolam|lorazepam|clonazepam|diazepam|estazolam|brotizolam|flunitrazepam|chlorpheniramine|diphenhydramine|hydroxyzine|cyproheptadine|dexchlorpheniramine|meclizine|promethazine|gabapentin|pregabalin|quetiapine|haloperidol|olanzapine|risperidone|amitriptyline|cyclobenzaprine|chlorzoxazone|methocarbamol|morphine|fentanyl|tramadol|oxycodone|codeine)\b|\bsedative\b|\bantihistamine\b|\bgaba\b/.test(s),
+        isSedative: /\b(zolpidem|zopiclone|eszopiclone|alprazolam|lorazepam|clonazepam|diazepam|estazolam|brotizolam|flunitrazepam|chlorpheniramine|diphenhydramine|hydroxyzine|cyproheptadine|dexchlorpheniramine|meclizine|promethazine|triprolidine|opium|甘草止咳|gabapentin|pregabalin|quetiapine|haloperidol|olanzapine|risperidone|amitriptyline|cyclobenzaprine|chlorzoxazone|methocarbamol|morphine|fentanyl|tramadol|oxycodone|codeine)\b|\bsedative\b|\bantihistamine\b|\bgaba\b/.test(s),
         isThyroid: /\blevothyroxine\b|\bthyroid\b/.test(s),
         isSteroid: /\b(prednisolone|prednisone|methylprednisolone|dexamethasone|hydrocortisone|betamethasone|fludrocortisone)\b|oral_steroid/.test(s),
         isIcs: /\b(budesonide|fluticasone|beclometasone|beclomethasone|ciclesonide|mometasone|symbicort|seretide|relvar|trelegy|breztri|pulmicort|flixotide|alvesco)\b|inhaler_ics/.test(s),
@@ -9788,7 +9905,7 @@ ${JSON.stringify(items)}
         guard: (ctx) => ctx.isStatinAny,
         re: /肌肉痠痛|紅麴|muscle ache|red yeast rice|đau mỏi cơ|men gạo đỏ|nyeri.*otot|angkak|ปวดเมื่อยกล้ามเนื้อ|ข้าวยีสต์แดง/i,
         i18n: {
-          zh: '別併吃紅麴、留意肌肉痠痛：請勿併服紅麴保健品；若出現不明原因肌肉痠痛無力請回診。',
+          zh: '別併吃紅麴保健品：與降血脂藥併用會增加肌肉痠痛副作用風險。',
           en: 'Avoid red yeast rice & watch muscles: Do not add red yeast rice; tell your doctor if muscle ache/weakness occurs.',
           vi: 'Tránh men gạo đỏ & chú ý đau cơ: Không dùng thêm men gạo đỏ; báo bác sĩ nếu đau mỏi cơ.',
           id: 'Hindari angkak & pantau otot: Jangan tambah suplemen angkak; lapor dokter bila otot nyeri/lemas.',
@@ -9854,6 +9971,39 @@ ${JSON.stringify(items)}
           vi: 'Theo dõi đường huyết, huyết áp: Dùng steroid lâu dài có thể làm tăng đường huyết hoặc huyết áp.',
           id: 'Pantau gula & tensi: Pemakaian steroid lama dapat menaikkan gula darah atau tekanan darah.',
           th: 'ติดตามน้ำตาลและความดัน: การใช้สเตียรอยด์ต่อเนื่องอาจทำให้น้ำตาลหรือความดันสูงขึ้น'
+        }
+      },
+      {
+        key: 'opium_cough_care', tier: 'amber',
+        re: /勿長期或自行加量飲用|高血壓患者勿過量飲用|do not overuse or take long-term|không tự ý uống quá liều|jangan dipakai berlebihan|ห้ามใช้เกินขนาด/i,
+        i18n: {
+          zh: '止咳藥水勿過量或久喝：請照指示毫升數飲用，勿自行加量或長期喝，以免依賴或血壓升高。',
+          en: 'Measure cough syrup accurately: Never overuse or take long-term to avoid dependence.',
+          vi: 'Không uống quá liều siro ho: Đong đúng lượng bác sĩ kê, không tự tăng liều hay dùng kéo dài.',
+          id: 'Jangan minum sirup batuk berlebihan: Takar sesuai anjuran, jangan dipakai jangka panjang.',
+          th: 'ห้ามดื่มยาน้ำแก้ไอเกินขนาด: ตวงตามปริมาณที่สั่ง ห้ามเพิ่มขนาดหรือใช้ต่อเนื่องนานเกินไป'
+        }
+      },
+      {
+        key: 'decongestant_palpitation', tier: 'amber',
+        re: /含緩解鼻塞成分者可能心悸|decongestants may cause fast heartbeat|thuốc thông mũi có thể gây hồi hộp|pelega hidung bisa membuat berdebar|ยาลดคัดจมูกอาจทำให้ใจสั่น/i,
+        i18n: {
+          zh: '留意心悸或睡不著：含緩解鼻塞成分可能讓人心跳較快、口乾或較不易入睡。',
+          en: 'Watch for fast heartbeat/insomnia: Decongestants may cause mild palpitations or trouble sleeping.',
+          vi: 'Lưu ý hồi hộp/khó ngủ: Thuốc thông mũi có thể làm tim đập nhanh nhẹ hoặc khó ngủ.',
+          id: 'Waspada berdebar/sulit tidur: Obat pelega hidung bisa memicu jantung berdebar atau susah tidur.',
+          th: 'ระวังใจสั่นหรือนอนไม่หลับ: ยาลดคัดจมูกอาจทำให้ใจสั่นเล็กน้อยหรือนอนหลับยาก'
+        }
+      },
+      {
+        key: 'mild_drowsy_drive', tier: 'green',
+        re: /少數人輕微嗜睡或口乾|較不易嗜睡，但初次服用|mild drowsiness or dry mouth|check alertness before driving|buồn ngủ nhẹ hoặc khô miệng|mengantuk ringan atau mulut kering|ง่วงซึมเล็กน้อยหรือปากแห้ง/i,
+        i18n: {
+          zh: '初次吃藥留意精神：這類過敏藥較不易嗜睡，但第一次吃仍請確認沒想睡再騎車開車。',
+          en: 'Check alertness first: Less drowsy allergy pill, but confirm you feel alert before driving.',
+          vi: 'Theo dõi khi lái xe: Thuốc dị ứng này ít gây buồn ngủ nhưng lần đầu vẫn nên chú ý khi lái xe.',
+          id: 'Cek kewaspadaan dulu: Lebih tidak bikin kantuk, namun tetap pastikan tidak mengantuk saat berkendara.',
+          th: 'สังเกตอาการก่อนขับรถ: ยาแก้แพ้ชนิดนี้ง่วงน้อยกว่า แต่ควรมั่นใจว่าไม่ง่วงก่อนขับรถ'
         }
       },
       {
