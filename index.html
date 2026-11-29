@@ -2553,6 +2553,141 @@
     let drugFull = {}; // 舊版相容與離線手動載入用
     let medList = []; // 多重用藥清單
     let latestBeersAlerts = [];
+
+    // =========================================================================
+    // 全域藥學正字與繁體譯名淨化器（根絕「胍」誤植為「脈」、簡體字與非台灣譯詞）
+    // =========================================================================
+    const RX_S2T_DIFF = {
+      '疗':'療','泻':'瀉','驱':'驅','辅':'輔','浓':'濃','湿':'濕','痉':'痙','挛':'攣',
+      '胆':'膽','风':'風','过':'過','症':'癥','疡':'瘍','恶':'噁','呕':'嘔','晕':'暈',
+      '肾':'腎','压':'壓','气':'氣','癫':'癲','痫':'癇','结':'結','窦':'竇','肠':'腸',
+      '阴':'陰','疮':'瘡','伤':'傷','疟':'瘧','肿':'腫','贫':'貧','绞':'絞','进':'進',
+      '经':'經','怀':'懷','儿':'兒','医':'醫','药':'藥','护':'護','处':'處','说':'說',
+      '剂':'劑','储':'儲','规':'規','适':'適','动':'動','执':'執','电':'電','网':'網',
+      '邮':'郵','酰':'醯','羟':'羥','碱':'鹼','钙':'鈣','钾':'鉀','钠':'鈉','镁':'鎂',
+      '铁':'鐵','锌':'鋅','铝':'鋁','体':'體','发':'發','头':'頭','脸':'臉','咙':'嚨',
+      '颈':'頸','脚':'腳','肤':'膚','关':'關','节':'節','脑':'腦','阑':'闌','门':'門',
+      '宫':'宮','泪':'淚','脓':'膿','粪':'糞','喷':'噴','温':'溫','视':'視','听':'聽',
+      '触':'觸','觉':'覺','痒':'癢','胀':'脹','红':'紅','热':'熱','颤':'顫','瘫':'癱',
+      '痪':'瘓','杀':'殺','后':'後','轻':'輕','微':'微','眼':'眼','部':'部','缓':'緩',
+      '解':'解','检':'檢','查':'查','型':'型','病':'病','餐':'餐','口':'口','愈':'癒',
+      '合':'合','消':'消','毒':'毒','菌':'菌','控':'控','制':'制','糖':'糖','尿':'尿',
+      '血':'血','散':'散','瞳':'瞳','睫':'睫','状':'狀','肌':'肌','麻':'麻','痹':'痺',
+      '底':'底','暂':'暫','时':'時','疹':'疹','布':'布','等':'等','疾':'疾','干':'乾',
+      '燥':'燥','瘙':'搔','炎':'炎','疲':'疲','劳':'勞','度':'度','急':'急','性':'性',
+      '不':'不','敏':'敏','障':'障','碍':'礙','寒':'寒','感':'感','冒':'冒','引':'引',
+      '起':'起','的':'的','咳':'咳','嗽':'嗽','治':'治','促':'促','皮':'皮','腔':'腔',
+      '作':'作','与':'與','为':'為','无':'無','对':'對','从':'從','来':'來','到':'到',
+      '这':'這','个':'個','们':'們','会':'會','能':'能','可':'可','以':'以','及':'及',
+      '或':'或','并':'並','且':'且','但':'但','因':'因','所':'所','如':'如','果':'果',
+      '若':'若','请':'請','勿':'勿','要':'要','需':'需','应':'應','该':'該','让':'讓',
+      '使':'使','给':'給','吃':'吃','喝':'喝','服':'服','用':'用','涂':'塗','抹':'抹',
+      '滴':'滴','吸':'吸','入':'入','注':'注','射':'射','贴':'貼','塞':'塞','洗':'洗',
+      '漱':'漱','吐':'吐','吞':'吞','咽':'咽','嚼':'嚼','碎':'碎','磨':'磨','粉':'粉',
+      '摇':'搖','匀':'勻','避':'避','免':'免','禁':'禁','止':'止','停':'停','减':'減',
+      '增':'增','加':'加','改':'改','变':'變','调':'調','整':'整','量':'量','次':'次',
+      '天':'天','日':'日','周':'週','月':'月','年':'年','小':'小','分':'分','钟':'鐘',
+      '秒':'秒','早':'早','午':'午','晚':'晚','睡':'睡','饭':'飯','空':'空','腹':'腹',
+      '随':'隨','水':'水','奶':'奶','茶':'茶','咖':'咖','啡':'啡','酒':'酒','烟':'菸',
+      '盐':'鹽','油':'油','脂':'脂','酸':'酸','甜':'甜','苦':'苦','辣':'辣','生':'生',
+      '冷':'冷','凉':'涼','晒':'曬','光':'光','黑':'黑','白':'白','黄':'黃','绿':'綠',
+      '蓝':'藍','紫':'紫','灰':'灰','棕':'棕','褐':'褐','橘':'橘','橙':'橙','透':'透','明':'明'
+    };
+    const RX_CHEM_GUAN_RE = /([二單雙三四五六多聚甲乙丙丁戊己苯氯氟溴碘硝磺胺氨脒醯酰羥羟羧烷烯炔吡啶哌嗪唑噻呋喃吲哚喹啉嘧嘌呤珀])脈/g;
+
+    function sanitizePharmaText(val) {
+      if (typeof val !== 'string' || !val) return val;
+      let s = val
+        .replace(/二甲雙脈/g, '二甲雙胍')
+        .replace(/二甲二脈/g, '二甲雙胍')
+        .replace(/雙脈類/g, '雙胍類')
+        .replace(/氯普珀脈/g, '氯普珀胍')
+        .replace(/磺胺脈/g, '磺胺胍')
+        .replace(RX_CHEM_GUAN_RE, '$1胍');
+      let out = '';
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        out += (RX_S2T_DIFF[ch] || ch);
+      }
+      return out
+        .replace(/癥狀/g, '症狀')
+        .replace(/併發癥/g, '併發症')
+        .replace(/適應癥/g, '適應症')
+        .replace(/禁忌癥/g, '禁忌症')
+        .replace(/後遺癥/g, '後遺症')
+        .replace(/綜合癥/g, '症候群')
+        .replace(/乾燥綜合症/g, '乾燥症候群')
+        .replace(/帕金森氏癥/g, '巴金森氏症')
+        .replace(/帕金森/g, '巴金森')
+        .replace(/氨基酸/g, '胺基酸')
+        .replace(/三酸甘油脂/g, '三酸甘油酯')
+        .replace(/甘油三酯/g, '三酸甘油酯')
+        .replace(/對乙醯氨基酚/g, '乙醯胺酚')
+        .replace(/撲熱息痛/g, '乙醯胺酚')
+        .replace(/阿司匹林/g, '阿斯匹靈')
+        .replace(/青黴素/g, '盤尼西林')
+        .replace(/前列腺/g, '攝護腺')
+        .replace(/精神分裂症/g, '思覺失調症')
+        .replace(/抑鬱症/g, '憂鬱症')
+        .replace(/抑鬱/g, '憂鬱')
+        .replace(/哮喘/g, '氣喘')
+        .replace(/炎症/g, '發炎')
+        .replace(/治癒/g, '治療')
+        .replace(/乙型肝炎/g, 'B型肝炎')
+        .replace(/丙型肝炎/g, 'C型肝炎')
+        .replace(/甲型肝炎/g, 'A型肝炎')
+        .replace(/2型糖尿病/g, '第2型糖尿病')
+        .replace(/1型糖尿病/g, '第1型糖尿病')
+        .replace(/白細胞/g, '白血球')
+        .replace(/紅細胞/g, '紅血球');
+    }
+
+    function sanitizeDrugRecord(rec) {
+      if (!rec || typeof rec !== 'object') return rec;
+      if (typeof rec.name_zh === 'string') rec.name_zh = sanitizePharmaText(rec.name_zh);
+      if (typeof rec.nameZh === 'string') rec.nameZh = sanitizePharmaText(rec.nameZh);
+      if (typeof rec.indication === 'string') rec.indication = sanitizePharmaText(rec.indication);
+      if (typeof rec.leaflet_raw_text === 'string') rec.leaflet_raw_text = sanitizePharmaText(rec.leaflet_raw_text);
+      if (Array.isArray(rec.ingredients)) {
+        rec.ingredients = rec.ingredients.map(x => typeof x === 'string' ? sanitizePharmaText(x) : x);
+      }
+      if (rec.leaflet_sections && typeof rec.leaflet_sections === 'object') {
+        for (const k of Object.keys(rec.leaflet_sections)) {
+          if (typeof rec.leaflet_sections[k] === 'string') {
+            rec.leaflet_sections[k] = sanitizePharmaText(rec.leaflet_sections[k]);
+          }
+        }
+      }
+      return rec;
+    }
+
+    function sanitizeCounselingDbObject(dbObj) {
+      if (!dbObj || typeof dbObj !== 'object') return dbObj;
+      for (const entry of Object.values(dbObj)) {
+        if (!entry || typeof entry !== 'object') continue;
+        if (entry.purpose && typeof entry.purpose === 'object') {
+          if (typeof entry.purpose.zh === 'string') entry.purpose.zh = sanitizePharmaText(entry.purpose.zh);
+          for (const lng of ['en', 'vi', 'id', 'th']) {
+            if (typeof entry.purpose[lng] === 'string') {
+              entry.purpose[lng] = entry.purpose[lng].replace(/[\u4e00-\u9fff]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+            }
+          }
+        }
+        if (Array.isArray(entry.tips)) {
+          for (const t of entry.tips) {
+            if (!t || typeof t !== 'object') continue;
+            if (typeof t.zh === 'string') t.zh = sanitizePharmaText(t.zh);
+            for (const lng of ['en', 'vi', 'id', 'th']) {
+              if (typeof t[lng] === 'string') {
+                t[lng] = t[lng].replace(/[\u4e00-\u9fff]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+              }
+            }
+          }
+        }
+      }
+      return dbObj;
+    }
+
     let currentBeersFilter = 'all';
     let currentPrintLang = 'zh';
     let currentFontSize = 'normal'; // compact | normal | lg | xl
@@ -4529,6 +4664,7 @@
       drugIndex = Array.isArray(arr) ? arr : Object.values(arr || {});
       drugIndexMap = new Map();
       for (const item of drugIndex) {
+        sanitizeDrugRecord(item);
         const lid = String(item.license_id || '').trim();
         if (lid) drugIndexMap.set(lid, item);
       }
@@ -4658,7 +4794,7 @@
             metaCache.set(partNum, parsed);
             metaLoaded++;
           } else if (/elder_counseling_db/i.test(fname)) {
-            ELDER_COUNSELING_DB = parsed || {};
+            ELDER_COUNSELING_DB = sanitizeCounselingDbObject(parsed || {});
             buildElderCounselingIndexes();
           } else if (/appearance_extra/i.test(fname)) {
             if (parsed && parsed.leaf) RX_LEAF_APPEARANCE = parsed.leaf;
@@ -8476,7 +8612,7 @@ ${JSON.stringify(items)}
         if (!res.ok) return;
         const data = await res.json();
         if (data && typeof data === 'object') {
-          ELDER_COUNSELING_DB = data;
+          ELDER_COUNSELING_DB = sanitizeCounselingDbObject(data);
           buildElderCounselingIndexes();
           refreshDbStatusBadge();
           // 若在 4G 慢網下使用者已先加入藥品，背景補齊尚未命中白話庫的品項
@@ -10525,7 +10661,7 @@ ${JSON.stringify(items)}
           text: `You are a clinical pharmacist translating elderly medication precautions into ${langName}.
 Rules:
 1. Keep exact clinical meaning, safety warnings, and conditions—do NOT omit urgent actions or invent dosing.
-2. Use ultra-plain, warm, everyday spoken language for elderly patients (max 1 short sentence per item, <= 22 words / 28 Chinese chars, with a short bold-ready label before a colon).
+2. Use ultra-plain, warm, everyday spoken language for elderly patients (max 1 short sentence per item, <= 22 words / 28 Chinese chars, with a short bold-ready label before a colon). For Traditional Chinese, strictly use Taiwan pharmacy terms (e.g., 二甲雙胍, 胺基酸, 三酸甘油酯, 乙醯胺酚, 攝護腺) and never output Simplified Chinese or OCR typos.
 3. Return strict JSON array: [{"id": "...", "tier": "red|amber|green", "text": "..."}].
 
 Items:
@@ -11000,7 +11136,7 @@ ${sourceText.slice(0, 4000)}`
     };
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return sanitizePharmaText(String(str || '')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
     function escapeAttr(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
