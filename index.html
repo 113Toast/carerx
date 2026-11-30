@@ -2084,7 +2084,10 @@
         <div class="section-box">
           <h3>
             <span><span class="step-num">01</span>病人資料</span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="loadDemoPolypharmacy()">📋 載入高齡範例</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearPatientInfo()" title="清空姓氏、年齡、性別、腎功能與共病勾選">🧹 清空資料</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadDemoPolypharmacy()">📋 載入高齡範例</button>
+            </div>
           </h3>
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
@@ -2174,7 +2177,7 @@
                 </label>
               </div>
               <div id="rxQrVideoWrap" class="rx-qr-video-wrap" style="display:none;">
-                <video id="rxQrVideo" playsinline muted></video>
+                <video id="rxQrVideo" playsinline webkit-playsinline="true" autoplay muted></video>
                 <div class="rx-qr-reticle"></div>
               </div>
               <label style="margin-top:2px;">藥局 USB 2D 條碼槍直接「嗶」這裡（或貼上 QR 內容後按 Enter）：</label>
@@ -2917,6 +2920,7 @@
     }
 
     function setPrintLang(lang, btnEl) {
+      setTimeout(() => translateAllCustomFieldsWithAI(currentPrintLang), 60);
       currentPrintLang = lang || 'zh';
       document.querySelectorAll('#langBar .lang-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
@@ -4017,7 +4021,7 @@
     const ELDERLY_TEMPLATES = [
       {
         key: 'metformin', re: /\b(metformin)/i,
-        zh: { purpose: '幫助穩定血糖，減少糖尿病併發症', sideEffects: '剛吃時可能輕微胃脹或拉肚子（飯後吃可改善）', lifestyle: '按時量血糖；若要做打顯影劑的檢查，請先告訴醫師有吃這顆藥', diet: '隨餐或飯後吃最不傷胃；避免大量喝酒' },
+        zh: { purpose: '幫助穩定血糖，減少糖尿病併發症', sideEffects: '剛吃時可能輕微胃脹或拉肚子（飯後吃可改善）', lifestyle: '按時量血糖；若要做打對比劑的檢查，請先告訴醫師有吃這顆藥', diet: '隨餐或飯後吃最不傷胃；避免大量喝酒' },
         en: { purpose: 'Controls blood sugar for diabetes', sideEffects: 'Mild stomach upset or loose stool at first (better with meals)', lifestyle: 'Check blood sugar regularly; tell doctor before contrast scans', diet: 'Take with or right after meals; avoid heavy alcohol' },
         vi: { purpose: 'Ổn định đường huyết cho bệnh tiểu đường', sideEffects: 'Có thể đầy bụng nhẹ hoặc tiêu chảy lúc đầu (uống sau ăn sẽ đỡ)', lifestyle: 'Đo đường huyết đều đặn; báo bác sĩ trước khi chụp cản quang', diet: 'Uống trong hoặc ngay sau bữa ăn; tránh uống nhiều rượu bia' },
         id: { purpose: 'Menstabilkan gula darah untuk diabetes', sideEffects: 'Mungkin sedikit kembung atau diare di awal (lebih baik setelah makan)', lifestyle: 'Cek gula darah rutin; beri tahu dokter sebelum pemeriksaan kontras', diet: 'Minum saat atau setelah makan; hindari alkohol berlebihan' },
@@ -6624,8 +6628,21 @@ ${JSON.stringify(items)}
     let rxQrNativeFailed = false;
     let rxQrFrameCounter = 0;
 
+    let rxZxingReader = null;
     async function initQrDecoders() {
       await loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js', () => typeof window.jsQR === 'function');
+      // 針對 iOS Safari（不支援原生 BarcodeDetector）額外載入 ZXing 強化密集健保 QR 辨識
+      if (!('BarcodeDetector' in window) || /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        try {
+          await loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', () => Boolean(window.ZXing));
+          if (window.ZXing && !rxZxingReader) {
+            const hints = new Map();
+            hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [window.ZXing.BarcodeFormat.QR_CODE]);
+            hints.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
+            rxZxingReader = new window.ZXing.BrowserQRCodeReader(hints);
+          }
+        } catch (_) {}
+      }
       if (!rxQrNativeDetector && !rxQrNativeFailed && ('BarcodeDetector' in window)) {
         try {
           if (typeof window.BarcodeDetector.getSupportedFormats === 'function') {
@@ -6661,11 +6678,33 @@ ${JSON.stringify(items)}
 
       if (typeof window.jsQR === 'function') {
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const qr = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+        let qr = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+        // iOS 紙本處方箋低對比強化二次偵測
+        if (!qr) {
+          const d = new Uint8ClampedArray(imgData.data);
+          for (let i = 0; i < d.length; i += 4) {
+            const g = (d[i] * 77 + d[i+1] * 150 + d[i+2] * 29) >> 8;
+            const c = g < 115 ? 0 : (g > 175 ? 255 : Math.min(255, Math.max(0, (g - 115) * 4)));
+            d[i] = d[i+1] = d[i+2] = c;
+          }
+          qr = window.jsQR(d, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+        }
         if (qr) {
           const txt = decodeQrBytesBig5Safe(qr);
           if (txt) results.push(txt);
         }
+      }
+      if (!results.length && rxZxingReader && window.ZXing) {
+        try {
+          const lum = new window.ZXing.HTMLCanvasElementLuminanceSource(canvas);
+          const bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(lum));
+          const res = rxZxingReader.reader.decode(bmp);
+          if (res && res.getText && res.getText()) {
+            const rawBytes = res.getRawBytes ? res.getRawBytes() : null;
+            const txt = rawBytes ? decodeQrBytesBig5Safe({ binaryData: rawBytes, data: res.getText() }) : res.getText();
+            if (txt) results.push(txt);
+          }
+        } catch (_) {}
       }
       return results;
     }
@@ -6688,10 +6727,25 @@ ${JSON.stringify(items)}
       try {
         await initQrDecoders();
 
-        rxQrStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-          audio: false
-        });
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        try {
+          rxQrStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: isIOS ? 1280 : 1920 },
+              height: { ideal: isIOS ? 720 : 1080 }
+            },
+            audio: false
+          });
+        } catch (_) {
+          rxQrStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: false
+          });
+        }
+        video.setAttribute('playsinline', 'true');
+        video.setAttribute('webkit-playsinline', 'true');
+        video.muted = true;
 
         try {
           const vTrack = rxQrStream.getVideoTracks()[0];
@@ -8460,6 +8514,24 @@ ${JSON.stringify(items)}
     }
 
     // 載入高齡多重用藥示範案例（一次展示 Beers Table 2, 3, 4, 5, 6 檢核與 2 頁內雙欄卡片排版）
+
+    function clearPatientInfo() {
+      const sur = document.getElementById('p_surname');
+      const age = document.getElementById('p_age');
+      const sex = document.getElementById('p_sex');
+      const egfr = document.getElementById('p_egfr');
+      const crcl = document.getElementById('p_crcl');
+      if (sur) sur.value = '';
+      if (age) age.value = '';
+      if (sex) sex.value = 'any';
+      if (egfr) egfr.value = '';
+      if (crcl) crcl.value = '';
+      document.querySelectorAll('#comorbidityChecks input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+      sheetTitleEditedByUser = false;
+      syncAutoSheetTitle();
+      runBeersAndRender();
+    }
+
     function loadDemoPolypharmacy() {
       document.getElementById('p_surname').value = '陳';
       document.getElementById('p_age').value = '78';
@@ -8725,12 +8797,13 @@ ${JSON.stringify(items)}
     };
 
     const RX_FREQ = {
-      zh:['每日一次','每日兩次','每日三次','每日四次','需要時','每週一次','其他（依處方）'],
-      en:['Once daily','Twice daily','Three times daily','Four times daily','As needed','Once weekly','Other (as prescribed)'],
-      vi:['1 lần/ngày','2 lần/ngày','3 lần/ngày','4 lần/ngày','Khi cần','1 lần/tuần','Khác (theo đơn)'],
-      id:['1 kali sehari','2 kali sehari','3 kali sehari','4 kali sehari','Bila perlu','1 kali seminggu','Lainnya (sesuai resep)'],
-      th:['วันละครั้ง','วันละ 2 ครั้ง','วันละ 3 ครั้ง','วันละ 4 ครั้ง','เมื่อจำเป็น','สัปดาห์ละครั้ง','อื่น ๆ (ตามใบสั่งยา)']
+      zh:['每日一次','每日兩次','每日三次','每日四次','需要時','每週一次','每兩週一次','隔日一次','每三天一次','每週兩次','每週三次','每月一次','其他（自訂）'],
+      en:['Once daily','Twice daily','Three times daily','Four times daily','As needed','Once weekly','Once every 2 weeks','Every other day','Every 3 days','Twice weekly','Three times weekly','Once monthly','Other (custom)'],
+      vi:['1 lần/ngày','2 lần/ngày','3 lần/ngày','4 lần/ngày','Khi cần','1 lần/tuần','2 tuần/lần','Cách ngày 1 lần','3 ngày/lần','2 lần/tuần','3 lần/tuần','1 lần/tháng','Khác (tự nhập)'],
+      id:['1 kali sehari','2 kali sehari','3 kali sehari','4 kali sehari','Bila perlu','1 kali seminggu','Setiap 2 minggu','Selang sehari','Setiap 3 hari','2 kali seminggu','3 kali seminggu','1 kali sebulan','Lainnya (kustom)'],
+      th:['วันละครั้ง','วันละ 2 ครั้ง','วันละ 3 ครั้ง','วันละ 4 ครั้ง','เมื่อจำเป็น','สัปดาห์ละครั้ง','ทุก 2 สัปดาห์','วันเว้นวัน','ทุก 3 วัน','สัปดาห์ละ 2 ครั้ง','สัปดาห์ละ 3 ครั้ง','เดือนละครั้ง','อื่น ๆ (กำหนดเอง)']
     };
+    const RX_SPECIAL_FREQ_KEYS = ['4','5','6','7','8','9','10','11','12'];
 
     const RX_CATS = {
       zh:['飲食','防跌','腎臟','回診','注意','就醫'],
@@ -8755,11 +8828,11 @@ ${JSON.stringify(items)}
     ];
 
     const RX_PURPOSES = {
-      zh:['降血壓','降血糖','降血脂','心臟／護心','預防血栓','免疫調節','情緒／精神','巴金森氏症','退燒止痛','感冒藥','化痰止咳','氣喘／支氣管','過敏／流鼻水','胃藥／護胃','幫助睡眠','神經痛／頭暈','攝護腺／排尿','痛風／降尿酸','抗生素','荷爾蒙／更年期','外用消炎止癢','眼藥水／眼膏','骨質疏鬆','其他'],
-      en:['Lower blood pressure','Lower blood sugar','Lower cholesterol','Heart / chest pain','Prevent blood clots','Immune modulator','Mood / mental health','Parkinson\'s disease','Fever & pain relief','Cold medicine','Cough & phlegm','Asthma / breathing','Allergy / runny nose','Stomach medicine','Help with sleep','Nerve pain / dizziness','Prostate / urination','Gout / uric acid','Antibiotic','Hormone therapy','Topical skin relief','Eye drops / ointment','Osteoporosis','Other'],
-      vi:['Hạ huyết áp','Hạ đường huyết','Hạ mỡ máu','Tim mạch / đau ngực','Ngừa cục máu đông','Điều hòa miễn dịch','Tâm trạng / thần kinh','Bệnh Parkinson','Hạ sốt giảm đau','Thuốc cảm','Giảm ho long đờm','Hen suyễn / hô hấp','Dị ứng / sổ mũi','Thuốc dạ dày','Hỗ trợ giấc ngủ','Đau thần kinh / chóng mặt','Tuyến tiền liệt / tiểu tiện','Gút / axit uric','Kháng sinh','Nội tiết / mãn kinh','Thuốc bôi ngoài da','Thuốc nhỏ / tra mắt','Loãng xương','Khác'],
-      id:['Menurunkan tekanan darah','Menurunkan gula darah','Menurunkan kolesterol','Jantung / nyeri dada','Mencegah bekuan darah','Pengatur imun','Suasana hati / jiwa','Penyakit Parkinson','Demam & pereda nyeri','Obat flu','Batuk & dahak','Asma / pernapasan','Alergi / pilek','Obat lambung','Membantu tidur','Nyeri saraf / pusing','Prostat / berkemih','Asam urat','Antibiotik','Terapi hormon','Obat oles kulit','Tetes / salep mata','Osteoporosis','Lainnya'],
-      th:['ลดความดันโลหิต','ลดน้ำตาลในเลือด','ลดไขมันในเลือด','หัวใจ / เจ็บหน้าอก','ป้องกันลิ่มเลือด','ยาปรับภูมิคุ้มกัน','อารมณ์ / จิตเวช','โรคพาร์กินสัน','ลดไข้แก้ปวด','ยาแก้หวัด','แก้ไอละลายเสมหะ','หอบหืด / หลอดลม','แก้แพ้ / น้ำมูกไหล','ยารักษาโรคกระเพาะ','ช่วยให้นอนหลับ','ปวดปลายประสาท / เวียนหัว','ต่อมลูกหมาก / ปัสสาวะ','โรคเกาต์ / ลดกรดยูริก','ยาปฏิชีวนะ','ฮอร์โมน / วัยทอง','ยาทาภายนอก','ยาหยอด / ป้ายตา','โรคกระดูกพรุน','อื่น ๆ']
+      zh:['降血壓','降血糖','降血脂','心臟／護心','預防血栓','免疫調節','情緒／精神','巴金森氏症','退燒止痛','感冒藥','化痰止咳','氣喘／支氣管','過敏／流鼻水','胃藥／護胃','幫助睡眠','神經痛','頭暈','攝護腺／排尿','痛風／降尿酸','抗生素','荷爾蒙','外用消炎止癢','骨質疏鬆','其他'],
+      en:['Lower blood pressure','Lower blood sugar','Lower cholesterol','Heart / chest pain','Prevent blood clots','Immune modulator','Mood / mental health','Parkinson\'s disease','Fever & pain relief','Cold medicine','Cough & phlegm','Asthma / breathing','Allergy / runny nose','Stomach medicine','Help with sleep','Nerve pain','Dizziness / vertigo','Prostate / urination','Gout / uric acid','Antibiotic','Hormone therapy','Topical skin relief','Osteoporosis','Other'],
+      vi:['Hạ huyết áp','Hạ đường huyết','Hạ mỡ máu','Tim mạch / đau ngực','Ngừa cục máu đông','Điều hòa miễn dịch','Tâm trạng / thần kinh','Bệnh Parkinson','Hạ sốt giảm đau','Thuốc cảm','Giảm ho long đờm','Hen suyễn / hô hấp','Dị ứng / sổ mũi','Thuốc dạ dày','Hỗ trợ giấc ngủ','Đau thần kinh','Chóng mặt','Tuyến tiền liệt / tiểu tiện','Gút / axit uric','Kháng sinh','Nội tiết tố','Thuốc bôi ngoài da','Loãng xương','Khác'],
+      id:['Menurunkan tekanan darah','Menurunkan gula darah','Menurunkan kolesterol','Jantung / nyeri dada','Mencegah bekuan darah','Pengatur imun','Suasana hati / jiwa','Penyakit Parkinson','Demam & pereda nyeri','Obat flu','Batuk & dahak','Asma / pernapasan','Alergi / pilek','Obat lambung','Membantu tidur','Nyeri saraf','Pusing / vertigo','Prostat / berkemih','Asam urat','Antibiotik','Hormon','Obat oles kulit','Osteoporosis','Lainnya'],
+      th:['ลดความดันโลหิต','ลดน้ำตาลในเลือด','ลดไขมันในเลือด','หัวใจ / เจ็บหน้าอก','ป้องกันลิ่มเลือด','ยาปรับภูมิคุ้มกัน','อารมณ์ / จิตเวช','โรคพาร์กินสัน','ลดไข้แก้ปวด','ยาแก้หวัด','แก้ไอละลายเสมหะ','หอบหืด / หลอดลม','แก้แพ้ / น้ำมูกไหล','ยารักษาโรคกระเพาะ','ช่วยให้นอนหลับ','ปวดปลายประสาท','เวียนศีรษะ','ต่อมลูกหมาก / ปัสสาวะ','โรคเกาต์ / ลดกรดยูริก','ยาปฏิชีวนะ','ฮอร์โมน','ยาทาภายนอก','โรคกระดูกพรุน','อื่น ๆ']
     };
 
     const RX_CUSTOM_PURPOSE_I18N = {
@@ -9305,7 +9378,7 @@ ${JSON.stringify(items)}
       if (/nitroglycerin|glytrin|nitrolingual|nitrostat|isosorbide|硝基甘油|硝化甘油|心絞痛|digoxin|amiodarone/i.test(s)) return '心臟／護心';
       if (/selegiline|eldepryl|levodopa|carbidopa|benserazide|pramipexole|ropinirole|rotigotine|rasagiline|entacapone|amantadine|trihexyphenidyl|biperiden|巴金森|帕金森/i.test(s)) return '巴金森氏症';
       if (/quetiapine|q-pine|olanzapine|risperidone|aripiprazole|haloperidol|clozapine|paliperidone|amisulpride|sulpiride|escitalopram|citalopram|sertraline|fluoxetine|paroxetine|duloxetine|venlafaxine|mirtazapine|trazodone|bupropion|lithium|思覺失調|憂鬱|雙極性/i.test(s)) return '情緒／精神';
-      if (/premarin|conjugated\s*estrogen|estradiol|estriol|progesterone|普力馬林|雌激素|荷爾蒙|更年期/i.test(s)) return '荷爾蒙／更年期';
+      if (/premarin|conjugated\s*estrogen|estradiol|estriol|progesterone|普力馬林|雌激素|荷爾蒙|更年期/i.test(s)) return '荷爾蒙';
       if (/鼻噴|鼻用|nasal\s*spray/i.test(s)) return '過敏／流鼻水';
       if (/salbutamol|albuterol|budesonide|fluticasone|tiotropium|formoterol|salmeterol|vilanterol|umeclidinium|ipratropium|氣喘|支氣管|肺阻塞|吸入/i.test(s)) return '氣喘／支氣管';
       if (/血壓|amlodipine|losartan|valsartan|irbesartan|telmisartan|olmesartan|nifedipine|enalapril|ramipril|lisinopril|bisoprolol|carvedilol|atenolol|propranolol/i.test(s)) return '降血壓';
@@ -9314,14 +9387,14 @@ ${JSON.stringify(items)}
       if (/血塊|血栓|中風|warfarin|apixaban|rivaroxaban|dabigatran|edoxaban|aspirin|clopidogrel|ticagrelor/i.test(s)) return '預防血栓';
       if (/胃酸|胃潰瘍|胃食道|omeprazole|esomeprazole|lansoprazole|pantoprazole|rabeprazole|famotidine|alginic/i.test(s)) return '胃藥／護胃';
       if (/入睡|安眠|失眠|鎮靜|zolpidem|zopiclone|eszopiclone|alprazolam|lorazepam|clonazepam|estazolam|brotizolam/i.test(s)) return '幫助睡眠';
-      if (/神經痛|麻木|癲癇|pregabalin|gabapentin|levetiracetam|lamotrigine|valproate|carbamazepine/i.test(s)) return '神經痛／頭暈';
+      if (/頭暈|眩暈|betahistine|diphenidol|meclizine|cinnarizine|flunarizine/i.test(s)) return '頭暈';
+      if (/神經痛|麻木|癲癇|pregabalin|gabapentin|levetiracetam|lamotrigine|valproate|carbamazepine/i.test(s)) return '神經痛';
       if (/攝護腺|排尿|tamsulosin|silodosin|doxazosin|terazosin/i.test(s)) return '攝護腺／排尿';
       if (/痛風|尿酸|allopurinol|febuxostat|colchicine|benzbromarone/i.test(s)) return '痛風／降尿酸';
       if (/抗生素|amoxicillin|cephalexin|cefuroxime|levofloxacin|ciprofloxacin|azithromycin|clarithromycin/i.test(s)) return '抗生素';
       if (/感冒|綜合感冒|流鼻水|鼻炎|鼻噴|chlorpheniramine|cetirizine|loratadine|fexofenadine|pseudoephedrine|triprolidine/i.test(s)) return '過敏／流鼻水';
       if (/止咳|化痰|dextromethorphan|ambroxol|bromhexine|acetylcysteine|guaifenesin|opium|甘草止咳/i.test(s)) return '化痰止咳';
       if (/退燒|止痛|發炎|關節|acetaminophen|paracetamol|diclofenac|ibuprofen|naproxen|celecoxib|etoricoxib|meloxicam|tramadol/i.test(s)) return '退燒止痛';
-      if (/眼用|點眼|眼藥|眼膏/i.test(s)) return '眼藥水／眼膏';
       if (/骨質|alendronate|risedronate/i.test(s)) return '骨質疏鬆';
       if (/軟膏|乳膏|凝膠|外用|貼布|藥膠布/i.test(s) && !/陰道|vaginal|rivastigmine|fentanyl|nitroglycerin|estradiol/i.test(s)) return '外用消炎止癢';
       return '';
@@ -9367,6 +9440,126 @@ ${JSON.stringify(items)}
       return wrap('<path d="M12 21c4.5-3.2 8-6.6 8-10.8A4.8 4.8 0 0 0 12 7a4.8 4.8 0 0 0-8 3.2C4 14.4 7.5 17.8 12 21z" fill="currentColor" fill-opacity="0.14"/><path d="M9.5 12.5l1.8 1.8 3.5-3.8"/>');
     }
 
+
+    // 台灣常見姓氏羅馬拼音對照表（純離線）
+    const TW_SURNAME_ROMAN = {
+      '陳':'Chen','林':'Lin','黃':'Huang','張':'Chang','李':'Lee','王':'Wang','吳':'Wu','劉':'Liu','蔡':'Tsai','楊':'Yang',
+      '許':'Hsu','鄭':'Cheng','謝':'Hsieh','郭':'Kuo','洪':'Hung','邱':'Chiu','曾':'Tseng','廖':'Liao','賴':'Lai','徐':'Hsu',
+      '周':'Chou','葉':'Yeh','蘇':'Su','莊':'Chuang','呂':'Lu','江':'Chiang','何':'Ho','蕭':'Hsiao','羅':'Lo','高':'Kao',
+      '潘':'Pan','簡':'Chien','朱':'Chu','鍾':'Chung','彭':'Peng','游':'Yu','詹':'Chan','胡':'Hu','施':'Shih','沈':'Shen',
+      '余':'Yu','盧':'Lu','梁':'Liang','趙':'Chao','顏':'Yen','柯':'Ko','翁':'Weng','魏':'Wei','孫':'Sun','戴':'Tai',
+      '范':'Fan','宋':'Sung','方':'Fang','鄧':'Teng','杜':'Tu','傅':'Fu','侯':'Hou','曹':'Tsao','薛':'Hsueh','丁':'Ting',
+      '卓':'Cho','馬':'Ma','阮':'Yuan','董':'Tung','唐':'Tang','溫':'Wen','藍':'Lan','蔣':'Chiang','石':'Shih','古':'Ku',
+      '紀':'Chi','姚':'Yao','連':'Lien','馮':'Feng','歐':'Ou','程':'Cheng','湯':'Tang','田':'Tien','康':'Kang','姜':'Chiang',
+      '汪':'Wang','白':'Pai','鄒':'Tsou','尤':'Yu','巫':'Wu','韓':'Han','龔':'Kung','嚴':'Yen','袁':'Yuan','黎':'Li',
+      '金':'Chin','童':'Tung','陸':'Lu','夏':'Hsia','柳':'Liu','涂':'Tu','邵':'Shao','錢':'Chien','韋':'Wei','鍾離':'Chungli',
+      '司徒':'Szeto','歐陽':'Ouyang','諸葛':'Chuko','上官':'Shangkuan'
+    };
+
+    function romanizeSurname(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^[A-Za-z0-9\s.'-]+$/.test(s)) return s;
+      const cleaned = s.replace(/(?:爺爺|奶奶|阿公|阿嬤|阿伯|阿姨|伯伯|婆婆|先生|女士|小姐|長輩|同學|小朋友)$/, '').trim();
+      if (TW_SURNAME_ROMAN[cleaned]) return TW_SURNAME_ROMAN[cleaned];
+      if (cleaned.length >= 2 && TW_SURNAME_ROMAN[cleaned.slice(0, 2)]) return TW_SURNAME_ROMAN[cleaned.slice(0, 2)];
+      if (cleaned.length >= 1 && TW_SURNAME_ROMAN[cleaned[0]]) return TW_SURNAME_ROMAN[cleaned[0]];
+      return cleaned || s;
+    }
+
+    function translateOrgName(orgRaw, lang) {
+      const s = String(orgRaw || '').trim();
+      if (!s || lang === 'zh') return s;
+      if (s === '藥劑部高齡用藥照護') return (LANG_LABELS[lang] && LANG_LABELS[lang].defaultOrg) || 'Pharmacy Geriatric Care';
+      const cache = rxCustomTransCache[lang] || {};
+      if (cache[s]) return cache[s];
+      // 離線常見醫療院所／藥局關鍵字替換
+      const dict = {
+        en: [['高齡用藥照護','Geriatric Care'],['社區藥局','Community Pharmacy'],['藥劑部','Pharmacy Dept.'],['藥劑科','Pharmacy Dept.'],['藥局','Pharmacy'],['診所','Clinic'],['醫院','Hospital'],['衛生所','Health Center']],
+        vi: [['高齡用藥照護','Chăm sóc người cao tuổi'],['社區藥局','Nhà thuốc cộng đồng'],['藥劑部','Khoa Dược'],['藥劑科','Khoa Dược'],['藥局','Nhà thuốc'],['診所','Phòng khám'],['醫院','Bệnh viện'],['衛生所','Trạm y tế']],
+        id: [['高齡用藥照護','Perawatan Lansia'],['社區藥局','Apotek Komunitas'],['藥劑部','Bagian Farmasi'],['藥劑科','Bagian Farmasi'],['藥局','Apotek'],['診所','Klinik'],['醫院','Rumah Sakit'],['衛生所','Puskesmas']],
+        th: [['高齡用藥照護','การดูแลผู้สูงอายุ'],['社區藥局','ร้านยาชุมชน'],['藥劑部','ฝ่ายเภสัชกรรม'],['藥劑科','แผนกเภสัชกรรม'],['藥局','ร้านยา'],['診所','คลินิก'],['醫院','โรงพยาบาล'],['衛生所','สถานีอนามัย']]
+      };
+      let out = s;
+      for (const [zhK, trV] of (dict[lang] || dict.en)) {
+        if (out.includes(zhK)) out = out.replace(new RegExp(zhK, 'g'), ' ' + trV + ' ');
+      }
+      return out.replace(/\s+/g, ' ').trim();
+    }
+
+    const rxCustomTransCache = { en: {}, vi: {}, id: {}, th: {} };
+
+    function translateCustomField(text, lang) {
+      const s = String(text || '').trim();
+      if (!s || lang === 'zh') return s;
+      if (rxCustomTransCache[lang] && rxCustomTransCache[lang][s]) return rxCustomTransCache[lang][s];
+      if (typeof RX_CUSTOM_PURPOSE_I18N !== 'undefined' && RX_CUSTOM_PURPOSE_I18N[s] && RX_CUSTOM_PURPOSE_I18N[s][lang]) {
+        return RX_CUSTOM_PURPOSE_I18N[s][lang];
+      }
+      if (typeof RX_EXTRA_I18N !== 'undefined' && RX_EXTRA_I18N[s] && RX_EXTRA_I18N[s][lang]) {
+        return RX_EXTRA_I18N[s][lang];
+      }
+      // 離線常見自訂頻次／單位快速對照
+      const common = {
+        '每兩週一次': { en:'Once every 2 weeks', vi:'2 tuần/lần', id:'Setiap 2 minggu', th:'ทุก 2 สัปดาห์' },
+        '隔日一次': { en:'Every other day', vi:'Cách ngày 1 lần', id:'Selang sehari', th:'วันเว้นวัน' },
+        '每週兩次': { en:'Twice weekly', vi:'2 lần/tuần', id:'2 kali seminggu', th:'สัปดาห์ละ 2 ครั้ง' },
+        '每週三次': { en:'Three times weekly', vi:'3 lần/tuần', id:'3 kali seminggu', th:'สัปดาห์ละ 3 ครั้ง' },
+        '每月一次': { en:'Once monthly', vi:'1 lần/tháng', id:'1 kali sebulan', th:'เดือนละครั้ง' },
+        '包': { en:'packet(s)', vi:'gói', id:'bungkus', th:'ซอง' },
+        '支': { en:'tube(s)', vi:'tuýp', id:'tube', th:'หลอด' },
+        '瓶': { en:'bottle(s)', vi:'chai', id:'botol', th:'ขวด' },
+        '滴': { en:'drop(s)', vi:'giọt', id:'tetes', th:'หยด' },
+        '噴': { en:'puff(s)', vi:'nhát xịt', id:'semprot', th:'พ่น' },
+        '貼': { en:'patch(es)', vi:'miếng dán', id:'koyo', th:'แผ่น' }
+      };
+      if (common[s] && common[s][lang]) return common[s][lang];
+      return s;
+    }
+
+    async function translateAllCustomFieldsWithAI(lang) {
+      if (!lang || lang === 'zh') return;
+      const apiKey = (document.getElementById('geminiKey')?.value || localStorage.getItem('carerx_gemini_key') || '').trim();
+      if (!apiKey) return;
+      const toTranslate = new Set();
+      const orgRaw = (document.getElementById('f_orgName')?.value || '').trim();
+      if (orgRaw && orgRaw !== '藥劑部高齡用藥照護' && /[\u4e00-\u9fff]/.test(orgRaw) && !rxCustomTransCache[lang][orgRaw]) {
+        toTranslate.add(orgRaw);
+      }
+      for (const m of medList) {
+        const r = rxState(m);
+        for (const v of [r.customPurpose, r.customUnit, r.customFreq, m.appearance]) {
+          const s = String(v || '').trim();
+          if (s && /[\u4e00-\u9fff]/.test(s) && translateCustomField(s, lang) === s) {
+            toTranslate.add(s);
+          }
+        }
+      }
+      if (!toTranslate.size) return;
+      const items = Array.from(toTranslate);
+      const langNames = { en: 'English', vi: 'Vietnamese', id: 'Indonesian', th: 'Thai' };
+      try {
+        const prompt = `Translate the following Traditional Chinese pharmacy/medication short phrases into natural ${langNames[lang] || 'English'} for elderly patients. Return ONLY a valid JSON object mapping each original Chinese string to its translation.\n${JSON.stringify(items)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1 } })
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const mJson = rawTxt.match(/\{[\s\S]*\}/);
+        if (mJson) {
+          const parsed = JSON.parse(mJson[0]);
+          for (const [k, v] of Object.entries(parsed)) {
+            if (typeof v === 'string' && v.trim()) rxCustomTransCache[lang][k] = v.trim();
+          }
+          renderPreview();
+        }
+      } catch (_) {}
+    }
+
     // 依姓氏、年齡、性別自動產生貼心稱謂標題
     function buildAutoPatientTitle(lang = 'zh') {
       const rawSur = (document.getElementById('p_surname')?.value || '').trim();
@@ -9388,25 +9581,26 @@ ${JSON.stringify(items)}
         }
         return `${salutation}的用藥衛教單`;
       }
+      const romSur = romanizeSurname(rawSur);
       if (lang === 'en') {
         const prefix = isSenior
           ? (sex === 'F' ? 'Grandma ' : (sex === 'M' ? 'Grandpa ' : ''))
           : (sex === 'F' ? 'Ms. ' : (sex === 'M' ? 'Mr. ' : ''));
-        return `${prefix}${rawSur}'s Safe Medication Guide`;
+        return `${prefix}${romSur}'s Safe Medication Guide`;
       }
       if (lang === 'vi') {
         const prefix = sex === 'F' ? 'Bà ' : (sex === 'M' ? 'Ông ' : '');
-        return `Hướng dẫn dùng thuốc – ${prefix}${rawSur}`;
+        return `Hướng dẫn dùng thuốc – ${prefix}${romSur}`;
       }
       if (lang === 'id') {
         const prefix = sex === 'F' ? 'Ibu ' : (sex === 'M' ? 'Bapak ' : '');
-        return `Panduan Minum Obat – ${prefix}${rawSur}`;
+        return `Panduan Minum Obat – ${prefix}${romSur}`;
       }
       if (lang === 'th') {
         const prefix = isSenior
           ? (sex === 'F' ? 'คุณยาย ' : (sex === 'M' ? 'คุณตา ' : 'คุณ '))
           : 'คุณ ';
-        return `คู่มือการใช้ยา – ${prefix}${rawSur}`;
+        return `คู่มือการใช้ยา – ${prefix}${romSur}`;
       }
       return L.defaultTitle;
     }
@@ -10090,9 +10284,9 @@ ${JSON.stringify(items)}
       {
         key: 'metformin_contrast', tier: 'amber',
         guard: (ctx) => ctx.isMetformin,
-        re: /顯影劑|contrast scan|chụp cản quang|pemeriksaan kontras|ฉีดสี/i,
+        re: /對比劑|contrast scan|chụp cản quang|pemeriksaan kontras|ฉีดสี/i,
         i18n: {
-          zh: '打顯影劑檢查先告知：若要做電腦斷層等需打顯影劑的檢查，請先告訴醫師有吃 Metformin。',
+          zh: '打對比劑檢查先告知：若要做電腦斷層等需打對比劑的檢查，請先告訴醫師有吃 Metformin。',
           en: 'Tell doctor before dye scans: Inform your doctor you take Metformin before any contrast-dye imaging.',
           vi: 'Báo bác sĩ trước khi chụp cản quang: Hãy nói với bác sĩ bạn đang uống Metformin trước khi tiêm thuốc cản quang.',
           id: 'Beri tahu sebelum tes kontras: Informasikan ke dokter Anda minum Metformin sebelum pemeriksaan kontras.',
@@ -10487,11 +10681,11 @@ ${JSON.stringify(items)}
 
       if (hasRenalAlert) {
         addItem('green', ({
-          zh: '回診確認腎臟劑量：下次看診帶這張單子，請醫師確認顆數是否適合您的腎臟。',
-          en: 'Kidney check at next visit: Bring this guide so your doctor can check kidney-safe doses.',
-          vi: 'Kiểm tra liều theo thận: Mang tờ này khi tái khám để bác sĩ xem liều phù hợp cho thận.',
-          id: 'Cek dosis ginjal: Bawa lembar ini saat kontrol untuk memastikan dosis aman bagi ginjal.',
-          th: 'เช็กขนาดยาตามค่าไต: นำใบนี้ไปให้แพทย์ดูวันนัดเพื่อปรับยาให้เหมาะกับไต'
+          zh: '回診確認用藥劑量：下次看診帶這張單子，與醫師確認是否有需要用藥調整。',
+          en: 'Medication check at next visit: Bring this guide to confirm with your doctor if any dose adjustment is needed.',
+          vi: 'Kiểm tra thuốc khi tái khám: Mang tờ này để trao đổi với bác sĩ xem có cần điều chỉnh thuốc không.',
+          id: 'Cek obat saat kontrol: Bawa lembar ini untuk memastikan dengan dokter apakah perlu penyesuaian obat.',
+          th: 'เช็กขนาดยาวันนัด: นำใบนี้ไปปรึกษาแพทย์ว่าจำเป็นต้องปรับขนาดยาหรือไม่'
         })[lang], 'renal_followup');
       } else if (hasBeersAvoid) {
         addItem('green', ({
@@ -10737,16 +10931,15 @@ ${JSON.stringify(payload)}`
         const cp = String(r.customPurpose || '').trim();
         if (!cp) return '';
         if (lang === 'zh') return cp;
-        if (RX_CUSTOM_PURPOSE_I18N[cp] && RX_CUSTOM_PURPOSE_I18N[cp][lang]) return RX_CUSTOM_PURPOSE_I18N[cp][lang];
-        return cp;
+        return translateCustomField(cp, lang);
       }
       return i >= 0 ? (RX_PURPOSES[lang][i] || RX_PURPOSES.zh[i]) : '';
     }
     function rxUnit(r, a, units) {
-      return a.unit === 'other' ? (r.customUnit || '') : (units[a.unit] || '');
+      return a.unit === 'other' ? translateCustomField(r.customUnit || '', currentPrintLang || 'zh') : (units[a.unit] || '');
     }
     function rxFrequency(r, lang) {
-      return r.freq === '6' ? (r.customFreq || '') : (RX_FREQ[lang][Number(r.freq)] || '');
+      return r.freq === '12' ? translateCustomField(r.customFreq || '', lang) : (RX_FREQ[lang][Number(r.freq)] || '');
     }
 
     function rxEditor(m) {
@@ -10775,7 +10968,7 @@ ${JSON.stringify(payload)}`
           return `<button type="button" class="rx-chip ${on ? 'on' : ''}" aria-pressed="${on}" onclick="rxToggleSlot('${id}',${i})">${rxSlotIconSvg(i)}<span>${t}</span></button>`;
         }).join('')}</div>
         <div class="rx-frequency"><label>頻次</label>${rxPick(RX_FREQ.zh.map((x, i) => [i, x]), r.freq, `rxSet('${id}','freq',this.value)`)}</div>
-        ${r.freq === '6' ? rxCustomInput(id, 'customFreq', r.customFreq, '自行輸入頻次') : ''}
+        ${r.freq === '12' ? rxCustomInput(id, 'customFreq', r.customFreq, '自行輸入頻次（例：每週一三五）') : ''}
         ${isNonOral ? `<div class="rx-nonoral-box"><label>非口服藥使用方式／塗抹或注射部位（直接顯示於時間表）</label><input type="text" value="${escapeAttr(a.extra || '')}" placeholder="例：薄塗於患處、左眼點1滴、腹部皮下注射..." oninput="rxCommonExtra('${id}',this.value)"></div>` : ''}
         <details ${r.rows.length > 1 && r.rows.some(x => x.qty !== a.qty) ? 'open' : ''}>
           <summary>進階：各時段個別劑量或補充說明</summary>
@@ -10813,7 +11006,7 @@ ${JSON.stringify(payload)}`
         r.rows.push({ slot, qty: base.qty || '1', unit: base.unit || 'tablet', extra: base.extra || '' });
         r.rows.sort((a, b) => Number(a.slot) - Number(b.slot));
       }
-      if (r.rows.every(a => a.slot !== '') && r.rows.length >= 1 && r.rows.length <= 4 && !['4','5','6'].includes(r.freq)) {
+      if (r.rows.every(a => a.slot !== '') && r.rows.length >= 1 && r.rows.length <= 4 && !RX_SPECIAL_FREQ_KEYS.includes(r.freq)) {
         r.freq = String(r.rows.length - 1);
       }
       renderMedEditorList();
@@ -10886,7 +11079,21 @@ ${sourceText.slice(0, 4000)}`
       for (const tier of ['red', 'amber', 'green']) {
         const items = active.filter(x => x.tier === tier);
         if (!items.length) continue;
-        const heading = (RX_TIER_META[tier] && RX_TIER_META[tier][lang]) || RX_TIER_META[tier].zh;
+        let heading = (RX_TIER_META[tier] && RX_TIER_META[tier][lang]) || RX_TIER_META[tier].zh;
+        if (tier === 'red') {
+          const redAll = items.map(it => String(it.text || '')).join(' ');
+          const hasFall = /防跌|跌倒|頭暈|起身|嗜睡|昏倒|fall|dizz|drows|chống ngã|té ngã|cegah jatuh|pusing|หกล้ม|เวียน/i.test(redAll);
+          const hasUrgent = /急救|救護車|立刻就醫|立即就醫|急診|胸痛|舌下|致命|緊急|urgent|emergency|ambulance|chest pain|cấp cứu|darurat|UGD|ฉุกเฉิน|รถพยาบาล/i.test(redAll);
+          const redHeadings = {
+            zh: { both: '特別小心（防跌・急救）', fall: '特別小心（防跌）', urgent: '特別小心（急救）', none: '特別小心' },
+            en: { both: 'Stay Safe (Falls · Urgent)', fall: 'Stay Safe (Falls)', urgent: 'Stay Safe (Urgent)', none: 'Stay Safe' },
+            vi: { both: 'Cần đặc biệt cẩn thận (Chống ngã · Cấp cứu)', fall: 'Cần đặc biệt cẩn thận (Chống ngã)', urgent: 'Cần đặc biệt cẩn thận (Cấp cứu)', none: 'Cần đặc biệt cẩn thận' },
+            id: { both: 'Penting & Waspada (Cegah Jatuh · Darurat)', fall: 'Penting & Waspada (Cegah Jatuh)', urgent: 'Penting & Waspada (Darurat)', none: 'Penting & Waspada' },
+            th: { both: 'ระวังเป็นพิเศษ (หกล้ม・ฉุกเฉิน)', fall: 'ระวังเป็นพิเศษ (หกล้ม)', urgent: 'ระวังเป็นพิเศษ (ฉุกเฉิน)', none: 'ระวังเป็นพิเศษ' }
+          };
+          const rk = (hasFall && hasUrgent) ? 'both' : (hasFall ? 'fall' : (hasUrgent ? 'urgent' : 'none'));
+          heading = (redHeadings[lang] && redHeadings[lang][rk]) || redHeadings.zh[rk];
+        }
         cards.push(`<div class="rx-tier-card tier-${tier}" data-block="tip">
           <div class="rx-tier-title">${rxTierIconSvg(tier)}<span>${esc(heading)}</span></div>
           <ul class="rx-tier-list">${items.map(it => {
@@ -10929,7 +11136,7 @@ ${sourceText.slice(0, 4000)}`
       const followUpTxt = (document.getElementById('f_followUpSummary')?.value || '').trim();
 
       const orgRaw = (document.getElementById('f_orgName')?.value || '').trim();
-      const org = (lang === 'zh' || (orgRaw && orgRaw !== '藥劑部高齡用藥照護')) ? orgRaw : L.defaultOrg;
+      const org = (lang === 'zh') ? orgRaw : (orgRaw ? translateOrgName(orgRaw, lang) : L.defaultOrg);
 
       const titleRaw = (document.getElementById('f_sheetTitle')?.value || '').trim();
       const title = sheetTitleEditedByUser
@@ -10984,7 +11191,7 @@ ${sourceText.slice(0, 4000)}`
         const name = lang === 'zh' ? [m.nameZh, m.nameEn].filter(Boolean).join(' ') : (m.nameEn || m.generic || m.nameZh);
         const titleTxt = esc(name || m.generic || String(i + 1));
         const purpose = showPurpose ? rxPurpose(r, lang) : '';
-        const freqTxt = ['4', '5', '6'].includes(r.freq) ? rxFrequency(r, lang) : '';
+        const freqTxt = RX_SPECIAL_FREQ_KEYS.includes(r.freq) ? rxFrequency(r, lang) : '';
         const activeRows = (r.rows && r.rows.length) ? r.rows : [{ slot: '1', qty: '1', unit: 'tablet', extra: '' }];
 
         activeRows.forEach(a => {
