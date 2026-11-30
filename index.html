@@ -1809,7 +1809,23 @@
   .rx-mode-tab.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
   .rx-mode-pane { display: none; }
   .rx-mode-pane.active { display: block; }
-  .rx-free-badge {
+  .renal-auto-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  input.renal-is-auto {
+    background: #fffbeb !important;
+    border-color: #f59e0b !important;
+  }
+    .rx-free-badge {
     display: inline-block;
     font-size: 10.5px;
     font-weight: 800;
@@ -2097,8 +2113,8 @@
             <div>
               <label>年齡（歲）與性別</label>
               <div class="grid-2" style="gap:6px;">
-                <input type="number" id="p_age" value="" min="1" max="120" placeholder="年齡" oninput="syncAutoSheetTitle(); runBeersAndRender();" />
-                <select id="p_sex" onchange="syncAutoSheetTitle(); runBeersAndRender();">
+                <input type="number" id="p_age" value="" min="1" max="120" placeholder="年齡" oninput="syncAutoSheetTitle(); onRenalInput('age');" />
+                <select id="p_sex" onchange="syncAutoSheetTitle(); onRenalInput('sex');">
                   <option value="any">不限</option>
                   <option value="F">女性</option>
                   <option value="M">男性</option>
@@ -2108,12 +2124,12 @@
           </div>
           <div class="grid-2">
             <div>
-              <label title="預估腎絲球過濾率 (mL/min/1.73m²)">eGFR <span style="font-weight:400; font-size:10.5px;">(mL/min)</span></label>
-              <input type="number" id="p_egfr" placeholder="例如 45（選填）" min="1" max="200" oninput="runBeersAndRender()" />
+              <label title="預估腎絲球過濾率 (mL/min/1.73m²)">eGFR <span style="font-weight:400; font-size:10.5px;">(mL/min)</span><span id="p_egfr_auto_tag" class="renal-auto-badge" style="display:none;"></span></label>
+              <input type="number" id="p_egfr" placeholder="例如 45（選填）" min="1" max="200" oninput="onRenalInput('egfr')" />
             </div>
             <div>
-              <label title="肌酸酐清除率 (mL/min)">CrCl <span style="font-weight:400; font-size:10.5px;">(mL/min)</span></label>
-              <input type="number" id="p_crcl" placeholder="選填" min="1" max="200" oninput="runBeersAndRender()" />
+              <label title="肌酸酐清除率 (mL/min)">CrCl <span style="font-weight:400; font-size:10.5px;">(mL/min)</span><span id="p_crcl_auto_tag" class="renal-auto-badge" style="display:none;"></span></label>
+              <input type="number" id="p_crcl" placeholder="選填" min="1" max="200" oninput="onRenalInput('crcl')" />
             </div>
           </div>
 
@@ -3394,6 +3410,162 @@
     function formatGenericDisplayName(normKey) {
       if (!normKey) return '';
       return normKey.split(' ').map(w => w ? (w[0].toUpperCase() + w.slice(1)) : '').join(' ');
+    }
+
+    // =========================================================================
+    // eGFR (CKD-EPI 2021) ↔ CrCl (Cockcroft-Gault) 自動雙向換算
+    // =========================================================================
+    function _ckdEpi2021FromScr(scr, age, sex) {
+      if (!(scr > 0) || !(age > 0)) return null;
+      const calcOne = (isF) => {
+        const kappa = isF ? 0.7 : 0.9;
+        const alpha = isF ? -0.241 : -0.302;
+        const sexF = isF ? 1.012 : 1.0;
+        const ratio = scr / kappa;
+        return 142 * Math.pow(Math.min(ratio, 1), alpha) * Math.pow(Math.max(ratio, 1), -1.200) * Math.pow(0.9938, age) * sexF;
+      };
+      if (sex === 'F') return calcOne(true);
+      if (sex === 'M') return calcOne(false);
+      return (calcOne(true) + calcOne(false)) / 2;
+    }
+
+    function _scrFromCkdEpi2021(egfr, age, sex) {
+      if (!(egfr > 0) || !(age > 0)) return null;
+      const invOne = (isF) => {
+        const kappa = isF ? 0.7 : 0.9;
+        const alpha = isF ? -0.241 : -0.302;
+        const sexF = isF ? 1.012 : 1.0;
+        const c = 142 * Math.pow(0.9938, age) * sexF;
+        if (egfr >= c) return kappa * Math.pow(egfr / c, 1 / alpha);
+        return kappa * Math.pow(egfr / c, -1 / 1.200);
+      };
+      if (sex === 'F') return invOne(true);
+      if (sex === 'M') return invOne(false);
+      return (invOne(true) + invOne(false)) / 2;
+    }
+
+    function _defaultWeightBySex(sex) {
+      return sex === 'F' ? 55 : (sex === 'M' ? 65 : 60);
+    }
+
+    function estimateCrclFromEgfr(egfr, age, sex) {
+      if (!(egfr > 0)) return null;
+      if (!(age > 0) || age >= 135) return { value: Math.round(egfr), mode: 'approx' };
+      const scr = _scrFromCkdEpi2021(egfr, age, sex);
+      if (!(scr > 0)) return { value: Math.round(egfr), mode: 'approx' };
+      const wt = _defaultWeightBySex(sex);
+      const sexFactor = sex === 'F' ? 0.85 : (sex === 'M' ? 1.0 : 0.925);
+      const crcl = ((140 - age) * wt / (72 * scr)) * sexFactor;
+      const clamped = Math.max(1, Math.min(200, Math.round(crcl)));
+      return { value: clamped, mode: 'formula', wt };
+    }
+
+    function estimateEgfrFromCrcl(crcl, age, sex) {
+      if (!(crcl > 0)) return null;
+      if (!(age > 0) || age >= 135) return { value: Math.round(crcl), mode: 'approx' };
+      const wt = _defaultWeightBySex(sex);
+      const sexFactor = sex === 'F' ? 0.85 : (sex === 'M' ? 1.0 : 0.925);
+      const scr = ((140 - age) * wt / (72 * crcl)) * sexFactor;
+      if (!(scr > 0)) return { value: Math.round(crcl), mode: 'approx' };
+      const egfr = _ckdEpi2021FromScr(scr, age, sex);
+      const clamped = Math.max(1, Math.min(200, Math.round(egfr)));
+      return { value: clamped, mode: 'formula', wt };
+    }
+
+    function setRenalAutoBadge(field, isAuto, detailTitle = '') {
+      const inp = document.getElementById(field === 'egfr' ? 'p_egfr' : 'p_crcl');
+      const tag = document.getElementById(field === 'egfr' ? 'p_egfr_auto_tag' : 'p_crcl_auto_tag');
+      if (!inp || !tag) return;
+      inp.dataset.auto = isAuto ? '1' : '0';
+      inp.classList.toggle('renal-is-auto', Boolean(isAuto));
+      if (isAuto) {
+        tag.textContent = '自動換算';
+        tag.title = detailTitle || '由另一項腎功能指標自動換算';
+        tag.style.display = 'inline-block';
+      } else {
+        tag.style.display = 'none';
+        tag.textContent = '';
+      }
+    }
+
+    function onRenalInput(source) {
+      const egfrEl = document.getElementById('p_egfr');
+      const crclEl = document.getElementById('p_crcl');
+      if (!egfrEl || !crclEl) { runBeersAndRender(); return; }
+
+      const age = parseFloat(document.getElementById('p_age')?.value) || 0;
+      const sex = document.getElementById('p_sex')?.value || 'any';
+
+      if (source === 'egfr') {
+        setRenalAutoBadge('egfr', false);
+        const rawE = egfrEl.value.trim();
+        const valE = parseFloat(rawE);
+        const crclIsAutoOrEmpty = !crclEl.value.trim() || crclEl.dataset.auto === '1';
+        if (!rawE || isNaN(valE) || valE <= 0) {
+          if (crclEl.dataset.auto === '1') {
+            crclEl.value = '';
+            setRenalAutoBadge('crcl', false);
+          }
+        } else if (crclIsAutoOrEmpty) {
+          const est = estimateCrclFromEgfr(valE, age, sex);
+          if (est) {
+            crclEl.value = String(est.value);
+            const tip = est.mode === 'formula'
+              ? `依 eGFR (${valE})、年齡與性別以 CKD-EPI 2021 反推 SCr 再套用 Cockcroft-Gault 估算（預設體重 ${est.wt} kg）`
+              : `未填年齡，暫以 eGFR (${valE}) 近似帶入`;
+            setRenalAutoBadge('crcl', true, tip);
+          }
+        }
+      } else if (source === 'crcl') {
+        setRenalAutoBadge('crcl', false);
+        const rawC = crclEl.value.trim();
+        const valC = parseFloat(rawC);
+        const egfrIsAutoOrEmpty = !egfrEl.value.trim() || egfrEl.dataset.auto === '1';
+        if (!rawC || isNaN(valC) || valC <= 0) {
+          if (egfrEl.dataset.auto === '1') {
+            egfrEl.value = '';
+            setRenalAutoBadge('egfr', false);
+          }
+        } else if (egfrIsAutoOrEmpty) {
+          const est = estimateEgfrFromCrcl(valC, age, sex);
+          if (est) {
+            egfrEl.value = String(est.value);
+            const tip = est.mode === 'formula'
+              ? `依 CrCl (${valC})、年齡與性別以 Cockcroft-Gault 反推 SCr 再套用 CKD-EPI 2021 估算（預設體重 ${est.wt} kg）`
+              : `未填年齡，暫以 CrCl (${valC}) 近似帶入`;
+            setRenalAutoBadge('egfr', true, tip);
+          }
+        }
+      } else if (source === 'age' || source === 'sex') {
+        // 若有一欄是自動換算出來的，年齡或性別變更時同步重算
+        if (crclEl.dataset.auto === '1' && egfrEl.value.trim()) {
+          const valE = parseFloat(egfrEl.value);
+          if (!isNaN(valE) && valE > 0) {
+            const est = estimateCrclFromEgfr(valE, age, sex);
+            if (est) {
+              crclEl.value = String(est.value);
+              const tip = est.mode === 'formula'
+                ? `依 eGFR (${valE})、年齡與性別以 CKD-EPI 2021 反推 SCr 再套用 Cockcroft-Gault 估算（預設體重 ${est.wt} kg）`
+                : `未填年齡，暫以 eGFR (${valE}) 近似帶入`;
+              setRenalAutoBadge('crcl', true, tip);
+            }
+          }
+        } else if (egfrEl.dataset.auto === '1' && crclEl.value.trim()) {
+          const valC = parseFloat(crclEl.value);
+          if (!isNaN(valC) && valC > 0) {
+            const est = estimateEgfrFromCrcl(valC, age, sex);
+            if (est) {
+              egfrEl.value = String(est.value);
+              const tip = est.mode === 'formula'
+                ? `依 CrCl (${valC})、年齡與性別以 Cockcroft-Gault 反推 SCr 再套用 CKD-EPI 2021 估算（預設體重 ${est.wt} kg）`
+                : `未填年齡，暫以 CrCl (${valC}) 近似帶入`;
+              setRenalAutoBadge('egfr', true, tip);
+            }
+          }
+        }
+      }
+
+      runBeersAndRender();
     }
 
     function runBeersCriteria2023() {
@@ -6471,8 +6643,12 @@ ${JSON.stringify(items)}
 
       for (const tok of headerSlice) {
         if (!tok) continue;
-        if (isTaiwanId(tok)) {
-          if (!meta.sex) meta.sex = tok[1] === '1' ? 'M' : (tok[1] === '2' ? 'F' : '');
+        if (isTaiwanId(tok) || /^[A-Z][1289][0-9*＊X○ＯO●□]{8}$/i.test(tok)) {
+          if (!meta.sex) meta.sex = (tok[1] === '1' || tok[1] === '8') ? 'M' : ((tok[1] === '2' || tok[1] === '9') ? 'F' : '');
+          continue;
+        }
+        if (!meta.sex && /^(?:M|F|男|女|男性|女性)$/i.test(tok)) {
+          meta.sex = /^(?:M|男)/i.test(tok) ? 'M' : 'F';
           continue;
         }
         if (!meta.age && /^[01]\d{6}$/.test(tok)) {
@@ -6485,7 +6661,7 @@ ${JSON.stringify(items)}
           }
           continue;
         }
-        if (!meta.surname && /^[\u4e00-\u9fff]{2,4}$/.test(tok) && !/醫院|診所|藥局|門診|健保/.test(tok)) {
+        if (!meta.surname && /^[\u4e00-\u9fff][\u4e00-\u9fff○ＯO*＊X●□]{1,3}$/.test(tok) && !/醫院|診所|藥局|門診|健保|處方|科$|部$/.test(tok)) {
           meta.surname = tok[0];
         }
       }
@@ -8526,6 +8702,8 @@ ${JSON.stringify(items)}
       if (sex) sex.value = 'any';
       if (egfr) egfr.value = '';
       if (crcl) crcl.value = '';
+      setRenalAutoBadge('egfr', false);
+      setRenalAutoBadge('crcl', false);
       document.querySelectorAll('#comorbidityChecks input[type="checkbox"]').forEach(cb => { cb.checked = false; });
       sheetTitleEditedByUser = false;
       syncAutoSheetTitle();
@@ -8538,6 +8716,8 @@ ${JSON.stringify(items)}
       document.getElementById('p_sex').value = 'F';
       document.getElementById('p_egfr').value = '42';
       document.getElementById('p_crcl').value = '38';
+      setRenalAutoBadge('egfr', false);
+      setRenalAutoBadge('crcl', false);
       document.querySelectorAll('#comorbidityChecks input').forEach(cb => {
         cb.checked = (cb.value === 'falls');
       });
@@ -9493,11 +9673,42 @@ ${JSON.stringify(items)}
       const s = String(text || '').trim();
       if (!s || lang === 'zh') return s;
       if (rxCustomTransCache[lang] && rxCustomTransCache[lang][s]) return rxCustomTransCache[lang][s];
+      if (typeof RX_PURPOSES !== 'undefined' && Array.isArray(RX_PURPOSES.zh)) {
+        const pIdx = RX_PURPOSES.zh.indexOf(s);
+        if (pIdx >= 0 && RX_PURPOSES[lang] && RX_PURPOSES[lang][pIdx]) {
+          return RX_PURPOSES[lang][pIdx];
+        }
+      }
       if (typeof RX_CUSTOM_PURPOSE_I18N !== 'undefined' && RX_CUSTOM_PURPOSE_I18N[s] && RX_CUSTOM_PURPOSE_I18N[s][lang]) {
         return RX_CUSTOM_PURPOSE_I18N[s][lang];
       }
       if (typeof RX_EXTRA_I18N !== 'undefined' && RX_EXTRA_I18N[s] && RX_EXTRA_I18N[s][lang]) {
         return RX_EXTRA_I18N[s][lang];
+      }
+      // 離線星期頻次規則（例：每週一三五、每周二、四、六）
+      const wkMatch = s.match(/^每[週周]\s*([一二三四五六日天、,，\s]+)$/);
+      if (wkMatch) {
+        const dayMap = {
+          en: { '一':'Mon','二':'Tue','三':'Wed','四':'Thu','五':'Fri','六':'Sat','日':'Sun','天':'Sun' },
+          vi: { '一':'Thứ 2','二':'Thứ 3','三':'Thứ 4','四':'Thứ 5','五':'Thứ 6','六':'Thứ 7','日':'CN','天':'CN' },
+          id: { '一':'Sen','二':'Sel','三':'Rab','四':'Kam','五':'Jum','六':'Sab','日':'Min','天':'Min' },
+          th: { '一':'จ.','二':'อ.','三':'พ.','四':'พฤ.','五':'ศ.','六':'ส.','日':'อา.','天':'อา.' }
+        };
+        const prefixMap = { en:'Every ', vi:'Hàng tuần: ', id:'Setiap ', th:'ทุกวัน ' };
+        const chars = wkMatch[1].replace(/[、,，\s]+/g, '').split('');
+        const mapped = chars.map(c => (dayMap[lang] && dayMap[lang][c]) || '').filter(Boolean);
+        if (mapped.length) return (prefixMap[lang] || '') + mapped.join(', ');
+      }
+      const everyDayMatch = s.match(/^每(?:隔)?\s*(\d+)\s*[天日](?:一次)?$/);
+      if (everyDayMatch) {
+        const n = everyDayMatch[1];
+        const tpl = {
+          en: `Every ${n} days`,
+          vi: `Cách ${n} ngày 1 lần`,
+          id: `Setiap ${n} hari`,
+          th: `ทุก ${n} วัน`
+        };
+        if (tpl[lang]) return tpl[lang];
       }
       // 離線常見自訂頻次／單位快速對照
       const common = {
@@ -9519,7 +9730,7 @@ ${JSON.stringify(items)}
 
     async function translateAllCustomFieldsWithAI(lang) {
       if (!lang || lang === 'zh') return;
-      const apiKey = (document.getElementById('geminiKey')?.value || localStorage.getItem('carerx_gemini_key') || '').trim();
+      const apiKey = (document.getElementById('apiKeyInput')?.value || localStorage.getItem('gemini_api_key') || '').trim();
       if (!apiKey) return;
       const toTranslate = new Set();
       const orgRaw = (document.getElementById('f_orgName')?.value || '').trim();
@@ -9540,18 +9751,8 @@ ${JSON.stringify(items)}
       const langNames = { en: 'English', vi: 'Vietnamese', id: 'Indonesian', th: 'Thai' };
       try {
         const prompt = `Translate the following Traditional Chinese pharmacy/medication short phrases into natural ${langNames[lang] || 'English'} for elderly patients. Return ONLY a valid JSON object mapping each original Chinese string to its translation.\n${JSON.stringify(items)}`;
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1 } })
-        });
-        if (!resp.ok) return;
-        const data = await resp.json();
-        const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const mJson = rawTxt.match(/\{[\s\S]*\}/);
-        if (mJson) {
-          const parsed = JSON.parse(mJson[0]);
+        const parsed = await callGeminiAPI([{ text: prompt }], { timeoutMs: 12000, totalBudgetMs: 20000 });
+        if (parsed && typeof parsed === 'object') {
           for (const [k, v] of Object.entries(parsed)) {
             if (typeof v === 'string' && v.trim()) rxCustomTransCache[lang][k] = v.trim();
           }
@@ -11083,15 +11284,53 @@ ${sourceText.slice(0, 4000)}`
         if (tier === 'red') {
           const redAll = items.map(it => String(it.text || '')).join(' ');
           const hasFall = /防跌|跌倒|頭暈|起身|嗜睡|昏倒|fall|dizz|drows|chống ngã|té ngã|cegah jatuh|pusing|หกล้ม|เวียน/i.test(redAll);
-          const hasUrgent = /急救|救護車|立刻就醫|立即就醫|急診|胸痛|舌下|致命|緊急|urgent|emergency|ambulance|chest pain|cấp cứu|darurat|UGD|ฉุกเฉิน|รถพยาบาล/i.test(redAll);
+          const hasEmergency = /急救|救護車|急診|胸痛|舌下|緊急|emergency|ambulance|chest pain|cấp cứu|darurat|UGD|ฉุกเฉิน|รถพยาบาล/i.test(redAll);
+          const hasSeekCare = /立刻就醫|立即就醫|馬上就醫|就醫|致命|seek.*care|see doctor|đi khám ngay|ke dokter|รีบพบแพทย์/i.test(redAll);
           const redHeadings = {
-            zh: { both: '特別小心（防跌・急救）', fall: '特別小心（防跌）', urgent: '特別小心（急救）', none: '特別小心' },
-            en: { both: 'Stay Safe (Falls · Urgent)', fall: 'Stay Safe (Falls)', urgent: 'Stay Safe (Urgent)', none: 'Stay Safe' },
-            vi: { both: 'Cần đặc biệt cẩn thận (Chống ngã · Cấp cứu)', fall: 'Cần đặc biệt cẩn thận (Chống ngã)', urgent: 'Cần đặc biệt cẩn thận (Cấp cứu)', none: 'Cần đặc biệt cẩn thận' },
-            id: { both: 'Penting & Waspada (Cegah Jatuh · Darurat)', fall: 'Penting & Waspada (Cegah Jatuh)', urgent: 'Penting & Waspada (Darurat)', none: 'Penting & Waspada' },
-            th: { both: 'ระวังเป็นพิเศษ (หกล้ม・ฉุกเฉิน)', fall: 'ระวังเป็นพิเศษ (หกล้ม)', urgent: 'ระวังเป็นพิเศษ (ฉุกเฉิน)', none: 'ระวังเป็นพิเศษ' }
+            zh: {
+              fall_emg: '特別小心（防跌・急救）',
+              fall_care: '特別小心（防跌・就醫警訊）',
+              fall: '特別小心（防跌）',
+              emg: '特別小心（急救）',
+              care: '特別小心（就醫警訊）',
+              none: '特別小心'
+            },
+            en: {
+              fall_emg: 'Stay Safe (Falls · Emergency)',
+              fall_care: 'Stay Safe (Falls · Warning Signs)',
+              fall: 'Stay Safe (Falls)',
+              emg: 'Stay Safe (Emergency)',
+              care: 'Stay Safe (Warning Signs)',
+              none: 'Stay Safe'
+            },
+            vi: {
+              fall_emg: 'Cần đặc biệt cẩn thận (Chống ngã · Cấp cứu)',
+              fall_care: 'Cần đặc biệt cẩn thận (Chống ngã · Dấu hiệu đi khám)',
+              fall: 'Cần đặc biệt cẩn thận (Chống ngã)',
+              emg: 'Cần đặc biệt cẩn thận (Cấp cứu)',
+              care: 'Cần đặc biệt cẩn thận (Dấu hiệu đi khám)',
+              none: 'Cần đặc biệt cẩn thận'
+            },
+            id: {
+              fall_emg: 'Penting & Waspada (Cegah Jatuh · Darurat)',
+              fall_care: 'Penting & Waspada (Cegah Jatuh · Tanda Bahaya)',
+              fall: 'Penting & Waspada (Cegah Jatuh)',
+              emg: 'Penting & Waspada (Darurat)',
+              care: 'Penting & Waspada (Tanda Bahaya)',
+              none: 'Penting & Waspada'
+            },
+            th: {
+              fall_emg: 'ระวังเป็นพิเศษ (หกล้ม・ฉุกเฉิน)',
+              fall_care: 'ระวังเป็นพิเศษ (หกล้ม・อาการที่ต้องพบแพทย์)',
+              fall: 'ระวังเป็นพิเศษ (หกล้ม)',
+              emg: 'ระวังเป็นพิเศษ (ฉุกเฉิน)',
+              care: 'ระวังเป็นพิเศษ (อาการที่ต้องพบแพทย์)',
+              none: 'ระวังเป็นพิเศษ'
+            }
           };
-          const rk = (hasFall && hasUrgent) ? 'both' : (hasFall ? 'fall' : (hasUrgent ? 'urgent' : 'none'));
+          const rk = hasFall
+            ? (hasEmergency ? 'fall_emg' : (hasSeekCare ? 'fall_care' : 'fall'))
+            : (hasEmergency ? 'emg' : (hasSeekCare ? 'care' : 'none'));
           heading = (redHeadings[lang] && redHeadings[lang][rk]) || redHeadings.zh[rk];
         }
         cards.push(`<div class="rx-tier-card tier-${tier}" data-block="tip">
