@@ -3413,6 +3413,90 @@
     }
 
     // =========================================================================
+    // 1C. 腎功能劑量調整規則庫（依團隊核對表 70 品項：僅顯示 ⛔ 避免／禁用 或 ⚠️ 需調整）
+    // =========================================================================
+    const RENAL_DOSING_RULES = [
+      // 降血糖藥 (R001–R012)
+      { id: 'R001', name: 'Metformin', re: /\bmetformin\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 45 },
+      { id: 'R002', name: 'Empagliflozin', re: /\bempagliflozin\b/i, metric: 'egfr', avoidBelow: 20, adjustBelow: 30 },
+      { id: 'R003', name: 'Dapagliflozin', re: /\bdapagliflozin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 25 },
+      { id: 'R004', name: 'Canagliflozin', re: /\bcanagliflozin\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 60 },
+      { id: 'R005', name: 'Sitagliptin', re: /\bsitagliptin\b/i, metric: 'egfr', avoidBelow: null, adjustBelow: 45 },
+      { id: 'R006', name: 'Vildagliptin', re: /\bvildagliptin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 50 },
+      { id: 'R007', name: 'Saxagliptin', re: /\bsaxagliptin\b/i, metric: 'egfr', avoidBelow: null, adjustBelow: 45 },
+      { id: 'R008', name: 'Alogliptin', re: /\balogliptin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R009', name: 'Glibenclamide', re: /\b(glibenclamide|glyburide)\b/i, metric: 'egfr', avoidBelow: 60, adjustBelow: 60 },
+      { id: 'R010', name: 'Glimepiride', re: /\bglimepiride\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R011', name: 'Gliclazide', re: /\bgliclazide\b/i, metric: 'egfr', avoidBelow: 30, adjustBelow: 30 },
+      { id: 'R012', name: 'Acarbose', re: /\bacarbose\b/i, metric: 'crcl', avoidBelow: 25, adjustBelow: 25 },
+      // 抗凝血藥 (R013–R018)
+      { id: 'R013', name: 'Dabigatran', re: /\bdabigatran\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 50 },
+      { id: 'R014', name: 'Rivaroxaban', re: /\brivaroxaban\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 50 },
+      { id: 'R015', name: 'Apixaban', re: /\bapixaban\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 50 },
+      { id: 'R016', name: 'Edoxaban', re: /\bedoxaban\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 50, avoidAbove: 95 },
+      { id: 'R017', name: 'Enoxaparin', re: /\benoxaparin\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 30 },
+      { id: 'R018', name: 'Fondaparinux', re: /\bfondaparinux\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 50 },
+      // 心血管與降血脂 (R019–R030)
+      { id: 'R019', name: 'Digoxin', re: /\bdigoxin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R020', name: 'Spironolactone', re: /\bspironolactone\b/i, metric: 'egfr', avoidBelow: 30, adjustBelow: 50 },
+      { id: 'R021', name: 'Eplerenone', re: /\beplerenone\b/i, metric: 'crcl', avoidBelow: 50, adjustBelow: 50 },
+      { id: 'R022', name: 'Amiloride', re: /\b(amiloride|triamterene)\b/i, metric: 'crcl', avoidBelow: 10, adjustBelow: 50 },
+      { id: 'R023', name: 'Atenolol', re: /\batenolol\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R024', name: 'Bisoprolol', re: /\bbisoprolol\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 40 },
+      { id: 'R025', name: 'Sotalol', re: /\bsotalol\b/i, metric: 'crcl', avoidBelow: 10, adjustBelow: 60 },
+      { id: 'R026', name: 'Rosuvastatin', re: /\brosuvastatin\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 30 },
+      { id: 'R027', name: 'Fenofibrate', re: /\bfenofibrate\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 60 },
+      { id: 'R028', name: 'Enalapril', re: /\benalapril\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R029', name: 'Lisinopril', re: /\blisinopril\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R030', name: 'Hydrochlorothiazide', re: /\bhydrochlorothiazide\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 30 },
+      // 痛風與骨骼 (R031–R036)
+      { id: 'R031', name: 'Allopurinol', re: /\ballopurinol\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R032', name: 'Colchicine', re: /\bcolchicine\b/i, metric: 'crcl', avoidBelow: 10, adjustBelow: 50 },
+      { id: 'R033', name: 'Febuxostat', re: /\bfebuxostat\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 30 },
+      { id: 'R034', name: 'Benzbromarone', re: /\bbenzbromarone\b/i, metric: 'crcl', avoidBelow: 20, adjustBelow: 20 },
+      { id: 'R035', name: 'Alendronate', re: /\balendronate\b/i, metric: 'crcl', avoidBelow: 35, adjustBelow: 35 },
+      { id: 'R036', name: 'Risedronate', re: /\brisedronate\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 30 },
+      { id: 'R036B', name: 'Probenecid', re: /\bprobenecid\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 30 },
+      // 神經與止痛 (R037–R049)
+      { id: 'R037', name: 'Gabapentin', re: /\bgabapentin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R038', name: 'Pregabalin', re: /\bpregabalin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R039', name: 'NSAIDs', classKey: 'nonCox2Nsaid', metric: 'crcl', avoidBelow: 30, adjustBelow: 60, systemicOnly: true },
+      { id: 'R040', name: 'COX-2 抑制劑', classKey: 'cox2Inhibitor', metric: 'crcl', avoidBelow: 30, adjustBelow: 30, systemicOnly: true },
+      { id: 'R041', name: 'Tramadol', re: /\btramadol\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 30 },
+      { id: 'R042', name: 'Morphine', re: /\bmorphine\b/i, metric: 'crcl', avoidBelow: 10, adjustBelow: 50 },
+      { id: 'R043', name: 'Codeine', re: /\bcodeine\b/i, metric: 'crcl', avoidBelow: 10, adjustBelow: 50 },
+      { id: 'R044', name: 'Baclofen', re: /\bbaclofen\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 50 },
+      { id: 'R045', name: 'Lithium', re: /\blithium\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 60 },
+      { id: 'R046', name: 'Duloxetine', re: /\bduloxetine\b/i, metric: 'egfr', avoidBelow: 30, adjustBelow: 30 },
+      { id: 'R047', name: 'Levetiracetam', re: /\blevetiracetam\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 80 },
+      { id: 'R048', name: 'Memantine', re: /\bmemantine\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R049', name: 'Pramipexole', re: /\bpramipexole\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 50 },
+      // 抗感染藥 (R050–R062)
+      { id: 'R050', name: 'Levofloxacin', re: /\blevofloxacin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 50 },
+      { id: 'R051', name: 'Ciprofloxacin', re: /\bciprofloxacin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 50 },
+      { id: 'R052', name: 'Amoxicillin / Clavulanate', re: /\b(amoxicillin|clavulanate|augmentin|curam)\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R053', name: 'Cephalexin', re: /\bcephalexin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R054', name: 'Cefuroxime', re: /\bcefuroxime\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R055', name: 'TMP-SMX', re: /\b(sulfamethoxazole|trimethoprim|co-trimoxazole|baktar)\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 30 },
+      { id: 'R056', name: 'Nitrofurantoin', re: /\bnitrofurantoin\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 60 },
+      { id: 'R057', name: 'Clarithromycin', re: /\bclarithromycin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R058', name: 'Oseltamivir', re: /\boseltamivir\b/i, metric: 'crcl', avoidBelow: 10, adjustBelow: 60 },
+      { id: 'R059', name: 'Acyclovir', re: /\bacyclovir\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 25 },
+      { id: 'R060', name: 'Valacyclovir', re: /\bvalacyclovir\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 50 },
+      { id: 'R061', name: 'Fluconazole', re: /\bfluconazole\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 50 },
+      { id: 'R062', name: 'Terbinafine', re: /\bterbinafine\b/i, metric: 'crcl', avoidBelow: 50, adjustBelow: 50, systemicOnly: true },
+      // 腸胃與泌尿 (R063–R067)
+      { id: 'R063', name: 'Famotidine', re: /\bfamotidine\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R064', name: 'Cimetidine', re: /\bcimetidine\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R065', name: 'Metoclopramide', re: /\bmetoclopramide\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      { id: 'R066', name: 'Solifenacin', re: /\bsolifenacin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
+      { id: 'R067', name: 'Tolterodine', re: /\btolterodine\b/i, metric: 'crcl', avoidBelow: 10, adjustBelow: 30 },
+      // 其他高警訊 (R068, R070; R069 KCl 核對後無特別建議)
+      { id: 'R068', name: 'Methotrexate', re: /\bmethotrexate\b/i, metric: 'egfr', avoidBelow: 20, adjustBelow: 50 },
+      { id: 'R070', name: 'Amantadine', re: /\bamantadine\b/i, metric: 'crcl', avoidBelow: 15, adjustBelow: 60 }
+    ];
+
+    // =========================================================================
     // eGFR (CKD-EPI 2021) ↔ CrCl (Cockcroft-Gault) 自動雙向換算
     // =========================================================================
     function _ckdEpi2021FromScr(scr, age, sex) {
@@ -3585,7 +3669,7 @@
       );
 
       const alerts = [];
-      medList.forEach(m => { m.beersLevel = 'none'; m.beersTags = []; m.hasDuplicate = false; });
+      medList.forEach(m => { m.beersLevel = 'none'; m.beersTags = []; m.hasDuplicate = false; m.renalStatus = 'ok'; });
 
       const addAlert = (level, tableTag, title, detail, advice, medIds = []) => {
         alerts.push({ level, tableTag, title, detail, advice, medIds });
@@ -3843,61 +3927,29 @@
           addAlert('caution', 'Table 4 謹慎（2023 新增）', `${label}（SGLT2 抑制劑）`, '高齡者（特別是女性用藥第一個月）泌尿生殖道感染與正常血糖酮酸中毒風險增加。', '衛教多喝水、注意私密處清潔及觀察噁心喘促等酮酸中毒警訊。', [m.id]);
         }
 
-        // ---------------- TABLE 6: 腎功能調整／避免 ----------------
-        if (/\bbaclofen/i.test(txt) && egfrForBaclofen !== null && egfrForBaclofen < 60) {
-          addAlert('avoid', 'Table 6 腎功能', `${label}（Baclofen，eGFR ${egfrForBaclofen} < 60）`, '2023 新增：高齡腎功能不全者使用 Baclofen 發生腦病變與意識改變風險顯著升高。', 'eGFR < 60 mL/min 應避免使用；若無法避免需用最低有效劑量並嚴密監測意識狀態。', [m.id]);
-        }
-        if (renalForCrcl !== null) {
-          if (/\bciprofloxacin/i.test(txt) && renalForCrcl < 30) {
-            addAlert('caution', 'Table 6 腎功能', `${label}（${renalSourceLabel} < 30）`, '中樞神經不良反應（抽搐、意識混亂）及肌腱斷裂風險上升。', '需依腎功能調降劑量。', [m.id]);
-          }
-          if (/\bnitrofurantoin/i.test(txt) && renalForCrcl < 30) {
-            addAlert('avoid', 'Table 6 腎功能', `${label}（${renalSourceLabel} < 30）`, '腎功能低下時尿中濃度不足且肺/肝/神經毒性風險高。', 'CrCl < 30 mL/min 應避免使用。', [m.id]);
-          }
-          if (/\b(sulfamethoxazole|trimethoprim|baktar)/i.test(txt) && renalForCrcl < 30) {
-            addAlert(renalForCrcl < 15 ? 'avoid' : 'caution', 'Table 6 腎功能', `${label}（${renalSourceLabel} < 30）`, '增加腎功能惡化與高血鉀風險（併用 ACEI/ARB 風險更高）。', 'CrCl 15–29 需減量；CrCl < 15 mL/min 應避免使用。', [m.id]);
-          }
-          if (/\b(amiloride|spironolactone|triamterene)/i.test(txt) && renalForCrcl < 30) {
-            addAlert('avoid', 'Table 6 腎功能', `${label}（保鉀利尿劑，${renalSourceLabel} < 30）`, '高血鉀（及低血鈉）風險顯著上升。', 'CrCl < 30 mL/min 應避免使用。', [m.id]);
-          }
-          if (/\bdabigatran/i.test(txt) && renalForCrcl < 30) {
-            addAlert('avoid', 'Table 6 腎功能', `${label}（Dabigatran，${renalSourceLabel} < 30）`, '缺乏安全與療效證據，出血風險高。', 'CrCl < 30 mL/min 應避免使用。', [m.id]);
-          }
-          if (/\bedoxaban/i.test(txt) && (renalForCrcl < 15 || renalForCrcl > 95 || (renalForCrcl >= 15 && renalForCrcl <= 50))) {
-            addAlert(renalForCrcl < 15 || renalForCrcl > 95 ? 'avoid' : 'caution', 'Table 6 腎功能', `${label}（Edoxaban，${renalSourceLabel}）`, '腎功能過低（<15）增加出血、過高（>95）療效下降。', 'CrCl 15–50 需減量；CrCl < 15 或 > 95 mL/min 應避免使用。', [m.id]);
-          }
-          if (/\brivaroxaban/i.test(txt) && renalForCrcl < 50) {
-            addAlert(renalForCrcl < 15 ? 'avoid' : 'caution', 'Table 6 腎功能', `${label}（Rivaroxaban，${renalSourceLabel} < 50）`, '腎功能下降會導致藥物蓄積與出血風險上升。', 'CrCl 15–50 需依適應症減量；CrCl < 15 mL/min 應避免使用。', [m.id]);
-          }
-          if (/\benoxaparin/i.test(txt) && renalForCrcl < 30) {
-            addAlert('caution', 'Table 6 腎功能', `${label}（Enoxaparin，${renalSourceLabel} < 30）`, '出血風險上升。', 'CrCl < 30 mL/min 需調降劑量。', [m.id]);
-          }
-          if (/\bfondaparinux/i.test(txt) && renalForCrcl < 30) {
-            addAlert('avoid', 'Table 6 腎功能', `${label}（Fondaparinux，${renalSourceLabel} < 30）`, '出血風險顯著上升。', 'CrCl < 30 mL/min 應避免使用。', [m.id]);
-          }
-          if (/\bduloxetine/i.test(txt) && renalForCrcl < 30) {
-            addAlert('avoid', 'Table 6 腎功能', `${label}（Duloxetine，${renalSourceLabel} < 30）`, '噁心、腹瀉等腸胃道不良反應增加。', 'CrCl < 30 mL/min 應避免使用。', [m.id]);
-          }
-          if (/\b(gabapentin|pregabalin)/i.test(txt) && renalForCrcl < 60) {
-            addAlert('caution', 'Table 6 腎功能', `${label}（${renalSourceLabel} < 60）`, '易引起嗜睡、頭暈與中樞神經副作用。', 'CrCl < 60 mL/min 需依腎功能調降劑量。', [m.id]);
-          }
-          if (/\blevetiracetam/i.test(txt) && renalForCrcl < 80) {
-            addAlert('caution', 'Table 6 腎功能', `${label}（Levetiracetam，${renalSourceLabel} < 80）`, '中樞神經不良反應風險上升。', 'CrCl < 80 mL/min 需依腎功能調降劑量。', [m.id]);
-          }
-          if (!isLocal && (hasAnyKw(txt, DRUG_CLASSES.nonCox2Nsaid) || hasAnyKw(txt, DRUG_CLASSES.cox2Inhibitor)) && renalForCrcl < 30) {
-            addAlert('avoid', 'Table 6 腎功能', `${label}（NSAIDs，${renalSourceLabel} < 30）`, '可能導致急性腎損傷及腎功能進一步惡化。', 'CrCl < 30 mL/min 應避免使用所有口服/注射 NSAIDs 與 COX-2 抑制劑。', [m.id]);
-          }
-          if (/\btramadol/i.test(txt) && renalForCrcl < 30) {
-            addAlert('avoid', 'Table 6 腎功能', `${label}（Tramadol，${renalSourceLabel} < 30）`, '中樞神經毒性與嗜睡風險增加。', '速放錠需減量；緩釋劑型應避免使用。', [m.id]);
-          }
-          if (hasAnyKw(txt, DRUG_CLASSES.h2ra) && renalForCrcl < 50) {
-            addAlert('caution', 'Table 6 腎功能', `${label}（H2 阻斷劑，${renalSourceLabel} < 50）`, '高齡腎功能不佳時易引起意識狀態改變。', 'CrCl < 50 mL/min 需調降劑量。', [m.id]);
-          }
-          if (/\bcolchicine/i.test(txt) && renalForCrcl < 30) {
-            addAlert('caution', 'Table 6 腎功能', `${label}（Colchicine，${renalSourceLabel} < 30）`, '腸胃道、神經肌肉及骨髓抑制毒性風險增加。', '需調降劑量並嚴密監測副作用。', [m.id]);
-          }
-          if (/\bprobenecid/i.test(txt) && renalForCrcl < 30) {
-            addAlert('avoid', 'Table 6 腎功能', `${label}（Probenecid，${renalSourceLabel} < 30）`, '腎功能低下時失去排尿酸療效。', 'CrCl < 30 mL/min 應避免使用。', [m.id]);
+        // ---------------- 腎功能評估（70 品項規則庫：⛔ 避免／禁用 ｜ ⚠️ 需調整） ----------------
+        if (renalForCrcl !== null || egfrForBaclofen !== null) {
+          for (const rule of RENAL_DOSING_RULES) {
+            if (rule.systemicOnly && isLocal) continue;
+            const matched = rule.classKey
+              ? hasAnyKw(txt, DRUG_CLASSES[rule.classKey])
+              : rule.re.test(txt);
+            if (!matched) continue;
+            const val = (rule.metric === 'egfr')
+              ? (egfrForBaclofen !== null ? egfrForBaclofen : renalForCrcl)
+              : (renalForCrcl !== null ? renalForCrcl : egfrForBaclofen);
+            if (val === null) continue;
+            const mLbl = (rule.metric === 'egfr' && hasEgfr) ? `eGFR ${val}` : (hasCrcl ? `CrCl ${val}` : `eGFR ${val}`);
+            const isAvoid = (rule.avoidBelow != null && val < rule.avoidBelow) || (rule.avoidAbove != null && val > rule.avoidAbove);
+            const isAdjust = !isAvoid && (rule.adjustBelow != null && val < rule.adjustBelow);
+            if (isAvoid) {
+              m.renalStatus = 'avoid';
+              addAlert('avoid', '⛔ 腎功能：避免／禁用', `${label}（${mLbl}）`, '', '', [m.id]);
+            } else if (isAdjust) {
+              if (m.renalStatus !== 'avoid') m.renalStatus = 'adjust';
+              addAlert('caution', '⚠️ 腎功能：需調整', `${label}（${mLbl}）`, '', '', [m.id]);
+            }
+            break;
           }
         }
       }
@@ -4043,11 +4095,13 @@
 
       container.innerHTML = listToShow.map(a => {
         const tagClass = a.level === 'dup' ? 'dup' : (a.tableTag.includes('Table 5') ? 'ddi' : (a.tableTag.includes('Table 6') ? 'renal' : a.level));
+        const detailHtml = a.detail ? `<div style="margin-top:3px; color:#374151;">• 說明：${escapeHtml(a.detail)}</div>` : '';
+        const adviceHtml = a.advice ? `<div style="color:var(--primary-dark); font-weight:600;">• 藥師建議：${escapeHtml(a.advice)}</div>` : '';
         return `
           <div class="beers-alert ${a.level}">
             <div><span class="beers-tag ${tagClass}">${escapeHtml(a.tableTag)}</span><strong>${escapeHtml(a.title)}</strong></div>
-            <div style="margin-top:3px; color:#374151;">• 說明：${escapeHtml(a.detail)}</div>
-            <div style="color:var(--primary-dark); font-weight:600;">• 藥師建議：${escapeHtml(a.advice)}</div>
+            ${detailHtml}
+            ${adviceHtml}
           </div>
         `;
       }).join('');
@@ -5282,10 +5336,13 @@
         const st = getMedSafetyStatus(m);
         const comboHtml = m.isCombo ? '<span class="combo-badge">⚠️ 複方</span>' : '';
         const dupBadgeHtml = m.hasDuplicate ? '<span class="beers-tag dup" style="font-size:10px; margin-right:0;">重複用藥</span>' : '';
-        const otherTags = (m.beersTags || []).filter(t => t !== '重複用藥');
-        const tagHtml = otherTags.length
+        const renalBadgeHtml = m.renalStatus === 'avoid'
+          ? '<span class="beers-tag avoid" style="font-size:10px; margin-right:0;">⛔ 避免／禁用</span>'
+          : (m.renalStatus === 'adjust' ? '<span class="beers-tag caution" style="font-size:10px; margin-right:0;">⚠️ 需調整</span>' : '');
+        const otherTags = (m.beersTags || []).filter(t => t !== '重複用藥' && !t.includes('腎功能：'));
+        const tagHtml = renalBadgeHtml + (otherTags.length
           ? otherTags.map(t => `<span class="beers-tag ${m.beersLevel === 'avoid' ? 'avoid' : 'caution'}" style="font-size:10px; margin-right:0;">${escapeHtml(t)}</span>`).join('')
-          : '';
+          : '');
         const tfdaWebUrl = (m.licenseId && !m.licenseId.startsWith('NHI-'))
           ? `https://mcp.fda.gov.tw/im_detail_1/${encodeURIComponent(m.licenseId.trim())}`
           : '';
