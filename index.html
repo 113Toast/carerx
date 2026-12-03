@@ -2116,6 +2116,8 @@
 .rx-edit-v2 .rx-other-time{display:flex;flex-direction:column;gap:6px;align-self:flex-end}
 .rx-edit-v2 .rx-other-time-input{width:220px;padding:7px 8px;font-size:14px}
 .rx-appearance-hint{margin-top:6px;font-size:12px;color:#8A5A00;background:#FFF8E6;border:1px solid #EBCF8F;border-radius:6px;padding:5px 8px}
+.sheet-footer .sheet-disclaimer{font-weight:700!important;color:#000!important}
+@media print{.sheet-footer .sheet-disclaimer{font-weight:700!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -10571,7 +10573,7 @@ ${sourceText.slice(0, 4000)}`
         }
       }
 
-      const makeFooter = (pNum, pTotal) => `<footer class="sheet-footer"><span>${esc(T[23])}</span>${pTotal > 1 ? `<span class="page-num-pill">第 ${pNum} / ${pTotal} 頁</span>` : ''}</footer>`;
+      const makeFooter = (pNum, pTotal) => `<footer class="sheet-footer"><span class="sheet-disclaimer">${esc(T[23])}</span>${pTotal > 1 ? `<span class="page-num-pill">第 ${pNum} / ${pTotal} 頁</span>` : ''}</footer>`;
 
       const sizeCls = currentFontSize === 'compact' ? 'rx-small'
         : currentFontSize === 'lg' ? 'rx-large'
