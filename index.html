@@ -2118,6 +2118,8 @@
 .rx-appearance-hint{margin-top:6px;font-size:12px;color:#8A5A00;background:#FFF8E6;border:1px solid #EBCF8F;border-radius:6px;padding:5px 8px}
 .sheet-footer .sheet-disclaimer{font-weight:700!important;color:#000!important}
 @media print{.sheet-footer .sheet-disclaimer{font-weight:700!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.rx-care{font-weight:600}
+.rx-med-tag{font-weight:700;margin-right:2px}
 </style>
 </head>
 <body>
@@ -2315,7 +2317,7 @@
           </h3>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
             <span id="beersCountBadge" style="font-size:12px; font-weight:700; color:var(--text-muted);">尚未加入藥品</span>
-            <span style="font-size:11px; color:var(--text-muted);">警示預設僅供藥師檢核，不會直接印給長輩</span>
+            <span style="font-size:11px; color:var(--text-muted);">警示會轉成白話，逐藥點名印在衛教單（回診提醒、時間表、注意事項）</span>
           </div>
           <div id="beersFilterBar" class="alert-filter-bar" style="display:none;">
             <button type="button" class="filter-chip active" data-filter="all" onclick="setBeersFilter('all', this)">全部</button>
@@ -4119,6 +4121,108 @@
 
     let followUpEditedByUser = false;
 
+    // =========================================================================
+    // 逐藥照護重點：把左側安全檢核結果轉成指名藥品的白話行動
+    // （供 ① 藥師貼心回診提醒、② 時間表藥名下方、③ 重要注意事項的藥名標籤共用）
+    // =========================================================================
+    const RX_CARE = {
+      sglt2: {
+        re: /SGLT2|酮酸/i,
+        short: { zh: '多喝水、注意私密處清潔', en: 'Drink water; keep private area clean', vi: 'Uống nhiều nước; giữ vệ sinh vùng kín', id: 'Banyak minum; jaga kebersihan area kelamin', th: 'ดื่มน้ำมาก ๆ รักษาความสะอาดจุดซ่อนเร้น' },
+        full: { zh: '平時多喝水、注意私密處清潔以防感染；若出現莫名噁心嘔吐、腹痛、呼吸喘或極度疲倦（酮酸中毒警訊），請立即就醫', en: 'Drink enough water and keep the genital area clean to prevent infection; if you have unexplained nausea, vomiting, stomach pain, fast breathing or extreme tiredness (signs of ketoacidosis), seek medical care right away', vi: 'Uống đủ nước và giữ vệ sinh vùng kín để tránh nhiễm trùng; nếu buồn nôn, nôn, đau bụng, thở nhanh hoặc rất mệt không rõ lý do (dấu hiệu nhiễm toan ceton), hãy đi khám ngay', id: 'Cukup minum air dan jaga kebersihan area kelamin agar tidak infeksi; bila mual, muntah, sakit perut, napas cepat, atau sangat lelah tanpa sebab (tanda ketoasidosis), segera ke dokter', th: 'ดื่มน้ำให้เพียงพอและรักษาความสะอาดจุดซ่อนเร้นเพื่อป้องกันการติดเชื้อ หากคลื่นไส้ อาเจียน ปวดท้อง หายใจหอบ หรืออ่อนเพลียมากโดยไม่ทราบสาเหตุ (สัญญาณภาวะเลือดเป็นกรดจากคีโตน) ให้รีบพบแพทย์ทันที' }
+      },
+      hypo: {
+        re: /低血糖|Sulfonylurea|磺醯|胰島素|insulin/i,
+        short: { zh: '隨身帶糖果、防低血糖', en: 'Carry candy for low sugar', vi: 'Mang theo kẹo phòng hạ đường huyết', id: 'Bawa permen untuk gula darah rendah', th: 'พกลูกอมป้องกันน้ำตาลต่ำ' },
+        full: { zh: '可能造成低血糖：出門隨身帶糖果；若手抖、冒冷汗、心悸先吃糖，若意識不清請立即就醫', en: 'May cause low blood sugar: carry candy; if shaky, sweaty or your heart races, eat sugar first; if confused or very drowsy, seek emergency care', vi: 'Có thể gây hạ đường huyết: mang theo kẹo; nếu run tay, vã mồ hôi, tim đập nhanh hãy ăn đường trước; nếu lơ mơ hãy đi cấp cứu ngay', id: 'Bisa menurunkan gula darah: bawa permen; bila gemetar, berkeringat dingin, atau jantung berdebar, makan gula dulu; bila bingung atau tidak sadar, segera ke UGD', th: 'อาจทำให้น้ำตาลในเลือดต่ำ: พกลูกอมติดตัว หากมือสั่น เหงื่อออก ใจสั่น ให้กินน้ำตาลก่อน หากซึมหรือสับสนให้รีบไปโรงพยาบาลทันที' }
+      },
+      bleed: {
+        re: /出血|Warfarin|Aspirin|Rivaroxaban|Apixaban|Dabigatran|Edoxaban|NSAID|抗凝血|抗血小板|clopidogrel|prasugrel|ticagrelor/i,
+        short: { zh: '留意出血、黑便', en: 'Watch for bleeding, black stools', vi: 'Chú ý chảy máu, phân đen', id: 'Waspadai perdarahan, BAB hitam', th: 'ระวังเลือดออก ถ่ายดำ' },
+        full: { zh: '容易出血：留意牙齦流血、大片瘀青；若解黑便、吐血或突然劇烈頭痛，請立即就醫', en: 'Raises bleeding risk: watch for gum bleeding or large bruises; if you have black stools, vomit blood or a sudden severe headache, seek care right away', vi: 'Dễ chảy máu: chú ý chảy máu nướu, vết bầm lớn; nếu đi phân đen, nôn ra máu hoặc đau đầu dữ dội đột ngột, hãy đi khám ngay', id: 'Mudah berdarah: waspadai gusi berdarah atau memar besar; bila BAB hitam, muntah darah, atau sakit kepala hebat mendadak, segera ke dokter', th: 'เลือดออกง่าย: สังเกตเลือดออกตามไรฟันหรือรอยช้ำใหญ่ หากถ่ายดำ อาเจียนเป็นเลือด หรือปวดศีรษะรุนแรงทันที ให้รีบพบแพทย์' }
+      },
+      sodium: {
+        re: /低血鈉|SIADH/i,
+        short: { zh: '定期抽血驗鈉', en: 'Regular sodium blood tests', vi: 'Xét nghiệm natri định kỳ', id: 'Cek natrium darah rutin', th: 'ตรวจโซเดียมในเลือดสม่ำเสมอ' },
+        full: { zh: '可能讓血鈉變低：回診時請抽血檢查；若頭暈、噁心、變得糊塗或抽筋，請盡快就醫', en: 'May lower blood sodium: have blood tests at checkups; if dizzy, nauseous, confused or having cramps, see a doctor soon', vi: 'Có thể làm giảm natri máu: xét nghiệm máu khi tái khám; nếu chóng mặt, buồn nôn, lú lẫn hoặc chuột rút, hãy đi khám sớm', id: 'Bisa menurunkan natrium darah: periksa darah saat kontrol; bila pusing, mual, bingung, atau kram, segera ke dokter', th: 'อาจทำให้โซเดียมในเลือดต่ำ: ตรวจเลือดเมื่อมาตามนัด หากเวียนศีรษะ คลื่นไส้ สับสน หรือเป็นตะคริว ให้รีบพบแพทย์' }
+      },
+      potassium: {
+        re: /高血鉀/,
+        short: { zh: '定期抽血驗鉀、勿自行用低鈉鹽', en: 'Check potassium; avoid salt substitutes', vi: 'Xét nghiệm kali; không tự dùng muối ít natri', id: 'Cek kalium; hindari garam rendah natrium', th: 'ตรวจโพแทสเซียม เลี่ยงเกลือโซเดียมต่ำ' },
+        full: { zh: '可能讓血鉀變高：請定期抽血檢查，不要自行改用低鈉鹽（含鉀）；若心跳不規則或全身無力，請立即就醫', en: 'May raise blood potassium: have regular blood tests and do not use salt substitutes (they contain potassium); if your heartbeat is irregular or you feel very weak, seek care right away', vi: 'Có thể làm tăng kali máu: xét nghiệm máu định kỳ, không tự dùng muối ít natri (có kali); nếu tim đập không đều hoặc yếu toàn thân, hãy đi khám ngay', id: 'Bisa menaikkan kalium darah: periksa darah rutin dan jangan memakai garam rendah natrium (mengandung kalium); bila detak jantung tidak teratur atau sangat lemas, segera ke dokter', th: 'อาจทำให้โพแทสเซียมในเลือดสูง: ตรวจเลือดสม่ำเสมอ อย่าใช้เกลือโซเดียมต่ำ (มีโพแทสเซียม) หากใจเต้นผิดจังหวะหรืออ่อนแรงมากให้รีบพบแพทย์' }
+      },
+      antichol: {
+        re: /抗膽鹼/,
+        short: { zh: '留意便秘、解尿困難', en: 'Watch for constipation, trouble urinating', vi: 'Chú ý táo bón, khó tiểu', id: 'Waspadai sembelit, sulit BAK', th: 'ระวังท้องผูก ปัสสาวะลำบาก' },
+        full: { zh: '可能口乾、便秘、解尿困難或變得糊塗；若尿不出來或突然意識混亂，請盡快就醫', en: 'May cause dry mouth, constipation, trouble urinating or confusion; if you cannot pass urine or suddenly become confused, see a doctor soon', vi: 'Có thể gây khô miệng, táo bón, khó tiểu hoặc lú lẫn; nếu bí tiểu hoặc đột nhiên lú lẫn, hãy đi khám sớm', id: 'Bisa menyebabkan mulut kering, sembelit, sulit BAK, atau bingung; bila tidak bisa BAK atau tiba-tiba bingung, segera ke dokter', th: 'อาจทำให้ปากแห้ง ท้องผูก ปัสสาวะลำบาก หรือสับสน หากปัสสาวะไม่ออกหรือสับสนทันที ให้รีบพบแพทย์' }
+      },
+      fall: {
+        re: /跌倒|中樞|安眠|鎮靜|譫妄|Benzodiazepine|Z-drug|抗精神|抗組織胺/i,
+        short: { zh: '起身放慢、防跌倒', en: 'Get up slowly; prevent falls', vi: 'Đứng dậy từ từ, phòng té ngã', id: 'Bangun pelan-pelan, cegah jatuh', th: 'ลุกช้า ๆ ป้องกันหกล้ม' },
+        full: { zh: '容易頭暈想睡：起身動作放慢、夜間開小夜燈防跌倒；若跌倒撞到頭或意識不清，請立即就醫', en: 'May cause dizziness or sleepiness: get up slowly and use a night light to prevent falls; if you fall and hit your head or become confused, seek care right away', vi: 'Dễ chóng mặt, buồn ngủ: đứng dậy từ từ, bật đèn ngủ ban đêm để tránh té ngã; nếu té đập đầu hoặc lơ mơ, hãy đi khám ngay', id: 'Bisa membuat pusing atau mengantuk: bangun pelan-pelan dan nyalakan lampu malam agar tidak jatuh; bila jatuh dan kepala terbentur atau bingung, segera ke dokter', th: 'อาจทำให้เวียนศีรษะหรือง่วง: ลุกช้า ๆ และเปิดไฟกลางคืนเพื่อป้องกันหกล้ม หากหกล้มศีรษะกระแทกหรือซึมลง ให้รีบพบแพทย์' }
+      },
+      renal: {
+        short: { zh: '劑量依腎功能，回診確認', en: 'Dose depends on kidneys; confirm at checkup', vi: 'Liều theo chức năng thận; hỏi khi tái khám', id: 'Dosis sesuai fungsi ginjal; tanyakan saat kontrol', th: 'ขนาดยาขึ้นกับไต ถามแพทย์ตอนนัด' },
+        full: { zh: '劑量要配合腎功能：請定期抽血檢查腎功能，回診時和醫師確認劑量', en: 'The dose must match your kidney function: have regular kidney blood tests and confirm the dose with your doctor', vi: 'Liều phải phù hợp chức năng thận: xét nghiệm thận định kỳ và hỏi bác sĩ về liều khi tái khám', id: 'Dosis harus sesuai fungsi ginjal: periksa fungsi ginjal rutin dan pastikan dosis dengan dokter saat kontrol', th: 'ขนาดยาต้องเหมาะกับการทำงานของไต: ตรวจเลือดดูไตสม่ำเสมอและยืนยันขนาดยากับแพทย์ตอนนัด' }
+      },
+      dup: {
+        short: { zh: '與{X}成分相同，先問藥師', en: 'Same ingredient as {X}—ask pharmacist', vi: 'Trùng hoạt chất với {X}—hỏi dược sĩ', id: 'Sama kandungan dengan {X}—tanya apoteker', th: 'ตัวยาซ้ำกับ {X} ถามเภสัชกร' },
+        full: { zh: '和{X}含有相同成分，請把藥都拿給藥師確認，不要重複吃', en: 'Contains the same ingredient as {X}—show them to your pharmacist and do not take both', vi: 'Có cùng hoạt chất với {X}—hãy đưa cho dược sĩ xem, không uống trùng', id: 'Kandungannya sama dengan {X}—tunjukkan ke apoteker, jangan diminum bersamaan', th: 'มีตัวยาเหมือนกับ {X} กรุณานำยาให้เภสัชกรตรวจ อย่ากินซ้ำ' }
+      },
+      general: {
+        short: { zh: '有不舒服請回診', en: 'See your doctor if unwell', vi: 'Đi khám nếu khó chịu', id: 'Ke dokter bila tidak enak badan', th: 'หากไม่สบายให้พบแพทย์' },
+        full: { zh: '高齡者使用要多留意，若有任何不舒服請盡快回診', en: 'Needs extra care in older adults; see your doctor soon if you feel unwell', vi: 'Người cao tuổi cần chú ý hơn; nếu thấy khó chịu hãy tái khám sớm', id: 'Lansia perlu lebih waspada; segera kontrol bila merasa tidak enak badan', th: 'ผู้สูงอายุควรระวังเป็นพิเศษ หากรู้สึกไม่สบายให้รีบพบแพทย์' }
+      }
+    };
+    const RX_CARE_ORDER = ['sglt2', 'hypo', 'bleed', 'sodium', 'potassium', 'antichol', 'fall', 'renal', 'dup', 'general'];
+
+    // 衛教單上用的簡短藥名：「釋多糖持續性藥效膜衣錠 10/1000 毫克」→「釋多糖」
+    function rxShortName(m, lang = 'zh') {
+      if (lang === 'zh') {
+        const raw = String(m.nameZh || m.nameEn || m.generic || '').trim();
+        let n = raw.replace(/\s*[0-9０-９].*$/, '').replace(/[（(].*$/, '').trim();
+        n = n.replace(/(持續性藥效|持續性|緩釋|長效|控釋)?(膜衣|糖衣|腸溶|腸衣|口溶|咀嚼|舌下|發泡)?(錠|膠囊|顆粒|散劑?|內服液|口服液|液劑?|糖漿|注射液|注射劑|軟膏|乳膏|凝膠|貼片|眼藥水|點眼液|吸入劑|噴劑)$/, '').trim();
+        return n || raw;
+      }
+      const raw = String(m.nameEn || m.generic || m.nameZh || '').trim();
+      const n = raw.replace(/\s*[0-9].*$/, '').replace(/\b(F\.?\s?C\.?|FILM[- ]COATED|EXTENDED[- ]RELEASE|PROLONGED[- ]RELEASE|SUSTAINED[- ]RELEASE|TABLETS?|TABS?|CAPSULES?|CAPS?|XR|SR|ER|CR)\b\.?/gi, '').replace(/["'“”]/g, '').replace(/\s+/g, ' ').trim();
+      return n || raw;
+    }
+
+    // 某顆藥的照護類別（依左側檢核結果）；回傳 { cats: [...], dupWith: [藥名] }
+    function rxMedCare(m, lang = 'zh') {
+      const cats = new Set();
+      const dupWith = new Set();
+      (latestBeersAlerts || []).forEach(a => {
+        if (!(a.medIds || []).includes(m.id)) return;
+        if (a.level === 'dup') {
+          cats.add('dup');
+          a.medIds.filter(id => id !== m.id).forEach(id => { const o = medList.find(x => x.id === id); if (o) dupWith.add(rxShortName(o, lang)); });
+          return;
+        }
+        if (/腎功能/.test(a.tableTag)) { cats.add('renal'); return; }
+        const txt = `${a.tableTag} ${a.title} ${a.detail}`;
+        let hit = false;
+        for (const k of RX_CARE_ORDER) {
+          const c = RX_CARE[k];
+          if (c.re && c.re.test(txt)) { cats.add(k); hit = true; }
+        }
+        if (!hit && (a.level === 'avoid' || a.level === 'caution')) cats.add('general');
+      });
+      if (cats.size > 1) cats.delete('general');
+      return { cats: RX_CARE_ORDER.filter(k => cats.has(k)), dupWith: Array.from(dupWith) };
+    }
+
+    function rxCareText(info, kind, lang = 'zh', max = 9) {
+      const L = RX_CARE.general[kind][lang] ? lang : 'zh';
+      const q = L === 'zh' ? ['「', '」'] : ['"', '"'];
+      return info.cats.slice(0, max).map(k => {
+        let t = RX_CARE[k][kind][L];
+        if (k === 'dup') t = t.replace('{X}', info.dupWith.map(n => q[0] + n + q[1]).join(L === 'zh' ? '、' : ', ') || (L === 'zh' ? '其他藥' : 'another medicine'));
+        return t;
+      });
+    }
+
     function buildAutoGentleFollowUp(lang = 'zh') {
       const i18n = {
         safe: {
@@ -4183,6 +4287,34 @@
 
       const lg = i18n.safe[lang] ? lang : 'zh';
       if (!latestBeersAlerts.length) return i18n.safe[lg];
+
+      // ① 逐藥點名：同樣建議的藥合併成一行
+      const groupsMap = new Map();
+      const checkedMeds = medList.filter(m => m.checked !== false);
+      const medLabel = m => {
+        const purpose = rxPurpose(rxState(m), lg);
+        return lg === 'zh' ? `${purpose || ''}「${rxShortName(m, lg)}」` : `${rxShortName(m, lg)}${purpose ? ` (${purpose})` : ''}`;
+      };
+      // 英文等語言：第二句以後首字小寫（接在分號後）
+      const joinAdvice = arr => arr.map((t, i) => (i > 0 && lg !== 'zh' && lg !== 'th') ? t.charAt(0).toLowerCase() + t.slice(1) : t).join(i18n.sep[lg]);
+      checkedMeds.forEach(m => {
+        const info = rxMedCare(m, lg);
+        info.cats = info.cats.filter(k => k !== 'dup');   // 重複用藥另外整組寫一行
+        if (!info.cats.length) return;
+        const advice = joinAdvice(rxCareText(info, 'full', lg));
+        if (!groupsMap.has(advice)) groupsMap.set(advice, []);
+        groupsMap.get(advice).push(medLabel(m));
+      });
+      const DUP_GROUP = { zh: '這幾種含有相同成分，請把藥都拿給藥師確認，不要重複吃', en: 'These contain the same ingredient—show them to your pharmacist and do not take them together', vi: 'Các thuốc này có cùng hoạt chất—hãy đưa cho dược sĩ xem, không uống trùng', id: 'Obat-obat ini kandungannya sama—tunjukkan ke apoteker, jangan diminum bersamaan', th: 'ยาเหล่านี้มีตัวยาเหมือนกัน กรุณานำให้เภสัชกรตรวจ อย่ากินซ้ำ' };
+      const dupLines = [];
+      latestBeersAlerts.filter(a => a.level === 'dup').forEach(a => {
+        const ms = (a.medIds || []).map(id => checkedMeds.find(x => x.id === id)).filter(Boolean);
+        if (ms.length >= 2) dupLines.push(`${ms.map(medLabel).join(lg === 'zh' ? '、' : ', ')}${lg === 'zh' ? '：' : ': '}${DUP_GROUP[lg] || DUP_GROUP.zh}${i18n.endDot[lg].trim()}`);
+      });
+      if (groupsMap.size || dupLines.length) {
+        const lines = Array.from(groupsMap.entries()).map(([advice, names]) => `${names.join(lg === 'zh' ? '、' : ', ')}${lg === 'zh' ? '：' : ': '}${advice}${i18n.endDot[lg].trim()}`).concat(Array.from(new Set(dupLines)));
+        return `${lines.join('\n')}\n${i18n.closing[lg]}`;
+      }
 
       const keys = [];
       const addKey = k => { if (!keys.includes(k)) keys.push(k); };
@@ -9819,17 +9951,21 @@ ${JSON.stringify(items)}
 
       const result = [];
       const seenThemes = new Set();
-      const addItem = (tier, text, themeKey = '') => {
+      const addItem = (tier, text, themeKey = '', medNames = []) => {
         const clean = cleanMarkdownTablesToProse(text).replace(/\s+/g, ' ').trim();
         if (!clean || rxIsGarbledClinicalTableText(clean)) return;
         if (lang !== 'zh' && /[\u4e00-\u9fff]/.test(clean)) return;
+        const names = (Array.isArray(medNames) ? medNames : [medNames]).filter(Boolean);
+        const mergeNames = it => { names.forEach(n => { if (!it.meds.includes(n)) it.meds.push(n); }); };
         if (themeKey) {
-          if (seenThemes.has(themeKey)) return;
+          if (seenThemes.has(themeKey)) { const it = result.find(x => x.themeKey === themeKey); if (it) mergeNames(it); return; }
           seenThemes.add(themeKey);
         } else {
-          if (result.some(x => rxIsNearDuplicate(x.text, clean))) return;
+          const dupIt = result.find(x => rxIsNearDuplicate(x.text, clean));
+          if (dupIt) { mergeNames(dupIt); return; }
         }
         result.push({
+          meds: names.slice(),
           id: 'fn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + '_' + result.length,
           tier,
           text: clean,
@@ -9838,14 +9974,14 @@ ${JSON.stringify(items)}
         });
       };
 
-      const processClause = (rawClause, catIdx = 4, medCtx = null) => {
+      const processClause = (rawClause, catIdx = 4, medCtx = null, medName = '') => {
         const clause = cleanMarkdownTablesToProse(rawClause).replace(/^[\s•・\-–—]+/, '').trim();
         if (!clause || clause.length < 3 || rxIsGarbledClinicalTableText(clause)) return;
         let matchedAny = false;
         for (const th of RX_SEMANTIC_THEMES) {
           if (th.guard && medCtx && !th.guard(medCtx, clause)) continue;
           if (th.re.test(clause)) {
-            addItem(th.tier, th.i18n[lang] || th.i18n.zh, th.key);
+            addItem(th.tier, th.i18n[lang] || th.i18n.zh, th.key, medName);
             matchedAny = true;
           }
         }
@@ -9853,13 +9989,14 @@ ${JSON.stringify(items)}
           // 否定句（例如「此類較不受葡萄柚影響」）不需原封不動印上衛教單
           if (RX_NEGATION_FOOD_RE.test(clause)) return;
           const tier = rxClassifyTierFallback(clause, catIdx);
-          addItem(tier, clause, '');
+          addItem(tier, clause, '', medName);
         }
       };
 
       // 1. 掃描每種勾選藥品的注意事項
       meds.forEach(m => {
         const medCtx = buildMedPharmacologyCtx(m);
+        const medName = rxShortName(m, lang);
         const n = rxNoteState(m, lang);
         const hasManualOverride = Boolean(n.ok && n.text && n.text.trim());
 
@@ -9869,7 +10006,7 @@ ${JSON.stringify(items)}
             const txt = String(tipObj[lang] || (lang === 'zh' ? tipObj.zh : '') || '').trim();
             if (txt) {
               const tTier = ['red', 'amber', 'green'].includes(tipObj.tier) ? tipObj.tier : 'amber';
-              addItem(tTier, txt, '');
+              addItem(tTier, txt, '', medName);
             }
           });
           // 同步補上特殊劑型（咀嚼錠／口溶錠／緩釋腸溶／懸液／眼藥水等）操作提示（若尚未提及）
@@ -9895,7 +10032,7 @@ ${JSON.stringify(items)}
           let catIdx = cats.indexOf(key);
           if (catIdx < 0) catIdx = RX_CATS.zh.indexOf(key);
           const body = (catIdx < 0 ? cleaned : cleaned.slice(pos + 1)).trim();
-          body.split(/[；;]+/).forEach(part => processClause(part, catIdx < 0 ? 4 : catIdx, medCtx));
+          body.split(/[；;]+/).forEach(part => processClause(part, catIdx < 0 ? 4 : catIdx, medCtx, medName));
         });
       });
 
@@ -9905,6 +10042,7 @@ ${JSON.stringify(items)}
       const hasDupAlert = latestBeersAlerts.some(a => a.level === 'dup');
       const hasBeersAvoid = latestBeersAlerts.some(a => a.level === 'avoid');
 
+      const namesWhere = fn => meds.filter(fn).map(m => rxShortName(m, lang));
       if (hasDupAlert) {
         addItem('red', ({
           zh: '核對重複藥品：藥袋裡有相同成分的藥，請全部帶給醫師或藥師確認別吃重了。',
@@ -9912,7 +10050,7 @@ ${JSON.stringify(items)}
           vi: 'Kiểm tra thuốc trùng: Mang tất cả túi thuốc cho bác sĩ/dược sĩ xem tránh uống trùng.',
           id: 'Cek obat ganda: Bawa semua obat ke dokter/apoteker agar tidak diminum ganda.',
           th: 'ตรวจยาซ้ำซ้อน: นำซองยาทั้งหมดให้แพทย์หรือเภสัชกรเช็กเพื่อไม่ให้กินซ้ำ'
-        })[lang], 'dup_check');
+        })[lang], 'dup_check', namesWhere(m => m.hasDuplicate));
       }
 
       if (hasRenalAlert) {
@@ -9922,7 +10060,7 @@ ${JSON.stringify(items)}
           vi: 'Kiểm tra thuốc khi tái khám: Mang tờ này để trao đổi với bác sĩ xem có cần điều chỉnh thuốc không.',
           id: 'Cek obat saat kontrol: Bawa lembar ini untuk memastikan dengan dokter apakah perlu penyesuaian obat.',
           th: 'เช็กขนาดยาวันนัด: นำใบนี้ไปปรึกษาแพทย์ว่าจำเป็นต้องปรับขนาดยาหรือไม่'
-        })[lang], 'renal_followup');
+        })[lang], 'renal_followup', namesWhere(m => m.renalStatus && m.renalStatus !== 'ok'));
       } else if (hasBeersAvoid) {
         addItem('green', ({
           zh: '回診帶這張單子：下次看診把所有藥袋一起帶來，和醫師討論吃得習不習慣。',
@@ -10198,6 +10336,8 @@ ${JSON.stringify(payload)}`
       if (expSlots.size && [...expSlots].sort().join() !== [...gotSlots].sort().join()) issues.push('時段');
       if (RX_PRN_RE.test(u) !== (rxMode(r) === 'prn')) issues.push(RX_PRN_RE.test(u) ? '處方有「需要時」' : '處方沒有「需要時」');
       const dm = u.match(/(半|[0-9]+(?:\.[0-9]+)?)\s*(單位|IU|unit|顆|錠|粒|包|滴|噴|貼|支|毫升|mL|次)/i);
+      // 處方原文沒寫時段、用量、需要時（例如「依醫師指示按時服用」）→ 沒有東西可以比對，不能說「一致」
+      if (!expSlots.size && !dm && !RX_PRN_RE.test(u)) return { issues: [], unknown: true };
       if (dm) {
         const q = dm[1] === '半' ? 0.5 : parseFloat(dm[1]);
         if (r.rows.some(x => x.qty !== '' && parseFloat(x.qty) !== q)) issues.push('用量');
@@ -10241,7 +10381,9 @@ ${JSON.stringify(payload)}`
       const usageLine = m.usage
         ? `<div class="rx-src"><span class="rx-src-k">處方</span><span>${escapeHtml(m.usage)}</span></div>
            <div class="rx-src"><span class="rx-src-k">解讀</span><span>${escapeHtml(rxSummaryZh(m))}</span>
-             ${chk ? (chk.issues.length
+             ${chk ? (chk.unknown
+               ? '<span class="rx-chk warn">處方沒寫時間與用量，請藥師確認</span>'
+               : chk.issues.length
                ? `<span class="rx-chk warn">與處方不同：${escapeHtml(chk.issues.join('、'))}</span>`
                : '<span class="rx-chk ok">✓ 與處方一致</span>') : ''}
              <button type="button" class="rx-link" onclick="rxReapplyUsage('${id}')">依處方重帶</button></div>`
@@ -10503,10 +10645,11 @@ ${sourceText.slice(0, 4000)}`
           <ul class="rx-tier-list">${items.map(it => {
           const t = it.text.trim();
           const idx = t.search(/[:：]/);
+          const tag = (it.meds && it.meds.length) ? `<span class="rx-med-tag">【${esc(it.meds.join(lang === 'zh' ? '、' : ', '))}】</span>` : '';
           if (idx > 0 && idx <= 18) {
-            return `<li><strong class="rx-kw">${esc(t.slice(0, idx + 1))}</strong>${esc(t.slice(idx + 1).trim())}</li>`;
+            return `<li>${tag}<strong class="rx-kw">${esc(t.slice(0, idx + 1))}</strong>${esc(t.slice(idx + 1).trim())}</li>`;
           }
-          return `<li>${esc(t)}</li>`;
+          return `<li>${tag}${esc(t)}</li>`;
         }).join('')}</ul>
         </div>`);
       }
@@ -10596,6 +10739,7 @@ ${sourceText.slice(0, 4000)}`
         const titleTxt = esc(name || m.generic || String(i + 1));
         const purpose = showPurpose ? rxPurpose(r, lang) : '';
         const freqTxt = RX_SPECIAL_FREQ_KEYS.includes(r.freq) ? rxFrequency(r, lang) : '';
+        const medCareCache = rxMedCare(m, lang);
         const activeRows = (r.rows && r.rows.length) ? r.rows : [{ slot: '1', qty: '1', unit: 'tablet', extra: '' }];
 
         activeRows.forEach(a => {
@@ -10605,7 +10749,9 @@ ${sourceText.slice(0, 4000)}`
           const qtyTxt = a.qty ? esc(a.qty) : '1';
           const unitTxt = esc(rxUnit(r, a, units) || units.tablet);
           const extraTr = a.extra ? translateExtraPhrase(a.extra, lang) : '';
-          const extraLine = [freqTxt ? esc(freqTxt) : '', extraTr ? esc(extraTr) : ''].filter(Boolean).join(' · ');
+          const careShort = rxCareText(medCareCache, 'short', lang, 2).join(lang === 'zh' ? '、' : '; ');
+          const extraLine = [freqTxt ? esc(freqTxt) : '', extraTr ? esc(extraTr) : ''].filter(Boolean).join(' · ')
+            + (careShort ? `<span class="rx-care">${extraTr || freqTxt ? '｜' : ''}${esc(careShort)}</span>` : '');
           groups[slotIdx].push(`<div class="rx-line">${icon}<span class="rx-med-text"><b class="rx-dose">${look}${qtyTxt} ${unitTxt}</b>${purpose ? `<span class="rx-purpose-badge">${esc(purpose)}</span>` : ''}<span class="rx-med-name">${titleTxt}</span>${extraLine ? '<span class="rx-extra">' + extraLine + '</span>' : ''}</span></div>`);
         });
       });
