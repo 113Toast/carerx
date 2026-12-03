@@ -1785,10 +1785,10 @@
 
 
 
-  /* v47 三合一免 API 處方輸入模組（健保 QR 掃碼 / 拍照框選離線 OCR / 批次貼上 / AI 保底） */
+  /* 處方輸入模組（健保 QR 掃碼／條碼槍、批次貼上） */
   .rx-mode-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
     margin-bottom: 10px;
   }
@@ -2056,6 +2056,66 @@
     }
     .preview-scale-wrap { transform: none !important; width: auto !important; height: auto !important; }
   }
+
+/* 建議 1：單行藥品清單 */
+.med-list-summary{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle;font-size:11.5px;font-weight:600}
+.med-list-summary .mls{padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.med-list-summary .mls.avoid{color:#B3261E;border-color:#E8B4B0;background:#FDF1F0}
+.med-list-summary .mls.caution{color:#8A5A00;border-color:#EBCF8F;background:#FFF8E6}
+.med-list-summary .mls.dup{color:#6B2FA0;border-color:#D3BDEB;background:#F7F1FD}
+.med-list-summary .mls.ok{color:var(--text-muted)}
+/* (舊) */.med-dose-summary{flex:0 1 auto;min-width:0;font-weight:500;font-size:12.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-variant-numeric:tabular-nums}
+.med-row-alerts{padding:0 12px 8px 38px;display:flex;flex-direction:column;gap:2px}
+.med-row-alerts .mra{font-size:12.5px;line-height:1.45;color:#3a3f3d}
+.med-row-alerts .mra.avoid{color:#B3261E}
+.med-row-alerts .mra.caution{color:#8A5A00}
+.med-row-alerts .mra.dup{color:#6B2FA0}
+.med-row-alerts .mra.more{color:var(--text-muted);font-size:11.5px}
+.med-ok-divider{font-size:11.5px;color:var(--text-muted);margin:10px 2px 4px;padding-top:6px;border-top:1px dashed var(--line)}
+.med-editor-card .med-editor-body .rx-edit{margin-bottom:10px}
+.rx-frequency-auto{max-width:none;flex-wrap:wrap}.rx-frequency-auto select{max-width:170px}.rx-freq-auto{font-size:13px;font-weight:600;color:var(--primary-dark,#1f4a44);font-variant-numeric:tabular-nums}
+.med-editor-title .med-row-name{flex:0 1 auto;min-width:7em}.med-editor-title .src-badge{flex-shrink:0;white-space:nowrap}
+.med-row-sub{padding:0 12px 6px 38px;margin-top:-4px;font-size:12.5px;color:var(--text-muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.med-editor-title .med-row-name{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+.med-editor-card:not(.expanded) .med-editor-head{border-bottom:0}
+
+/* 用法編輯區 v2 */
+.rx-edit-v2{display:flex;flex-direction:column;gap:12px;font-size:14px}
+.rx-edit-v2 .rx-src{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14px;line-height:1.5}
+.rx-edit-v2 .rx-src-k,.rx-edit-v2 .rx-k{flex:0 0 auto;width:2.6em;color:var(--text-muted);font-size:12.5px;font-weight:600}
+.rx-edit-v2 .rx-src + .rx-src{margin-top:-8px}
+.rx-edit-v2 .rx-chk{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px}
+.rx-edit-v2 .rx-chk.ok{color:#1f6b45;background:#EAF6EF}
+.rx-edit-v2 .rx-chk.warn{color:#8A5A00;background:#FFF4D6;border:1px solid #EBCF8F}
+.rx-edit-v2 .rx-link{border:0;background:none;padding:0;font:inherit;font-size:12.5px;color:var(--primary-dark,#1f4a44);text-decoration:underline;cursor:pointer}
+.rx-edit-v2 .rx-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-top:12px;border-top:1px solid var(--line,#e5e2da)}
+.rx-edit-v2 .rx-row-top{align-items:flex-start}
+.rx-edit-v2 .rx-k2{width:auto;margin-left:6px}
+.rx-edit-v2 select{width:auto;min-width:120px;max-width:220px;padding:7px 8px;font-size:14px}
+.rx-edit-v2 .rx-seg{display:inline-flex;border:1px solid var(--line-strong,#c9c4b8);border-radius:8px;overflow:hidden;background:#fff}
+.rx-edit-v2 .rx-seg button{font:inherit;font-size:14px;min-width:40px;padding:7px 11px;border:0;border-right:1px solid var(--line,#e5e2da);background:#fff;color:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.rx-edit-v2 .rx-seg button:last-child{border-right:0}
+.rx-edit-v2 .rx-seg button.on{background:var(--primary,#2f6b63);color:#fff;font-weight:700}
+.rx-edit-v2 .rx-grid{display:grid;grid-template-columns:2.6em repeat(3,52px) 52px;grid-auto-rows:auto;gap:4px 6px;align-items:center}
+.rx-edit-v2 .rx-gh{font-size:12.5px;color:var(--text-muted);text-align:center}
+.rx-edit-v2 .rx-gl{font-size:12.5px;color:var(--text-muted)}
+.rx-edit-v2 .rx-bed{grid-column:5;grid-row:2 / span 2;display:flex;height:100%}
+.rx-edit-v2 .rx-bed .rx-cell{height:auto;flex:1}
+.rx-edit-v2 .rx-cell{height:36px;border:1px solid var(--line-strong,#c9c4b8);border-radius:6px;background:#fff;font-size:16px;font-weight:700;color:#fff;cursor:pointer}
+.rx-edit-v2 .rx-cell:hover{border-color:var(--primary,#2f6b63)}
+.rx-edit-v2 .rx-cell.on{background:var(--primary,#2f6b63);border-color:var(--primary,#2f6b63)}
+.rx-edit-v2 .rx-tag{font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid var(--line-strong,#c9c4b8);border-radius:999px;background:#fff;cursor:pointer;align-self:flex-end}
+.rx-edit-v2 .rx-tag.on{background:var(--primary,#2f6b63);color:#fff;border-color:var(--primary,#2f6b63)}
+.rx-edit-v2 .rx-hint{font-size:12.5px;color:var(--text-muted)}
+.rx-edit-v2 .rx-more{border-top:1px solid var(--line,#e5e2da);padding-top:8px}
+.rx-edit-v2 .rx-more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2,#4d5a57)}
+.rx-edit-v2 .rx-thumb-inline{display:flex;align-items:center;gap:10px;margin:8px 0}
+.rx-edit-v2 :focus-visible{outline:2px solid var(--primary,#2f6b63);outline-offset:2px}
+.rx-edit-v2 .rx-unit-pair{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.rx-edit-v2 .rx-qty-input{width:120px;padding:7px 8px;font-size:14px}
+.rx-edit-v2 .rx-other-time{display:flex;flex-direction:column;gap:6px;align-self:flex-end}
+.rx-edit-v2 .rx-other-time-input{width:220px;padding:7px 8px;font-size:14px}
+.rx-appearance-hint{margin-top:6px;font-size:12px;color:#8A5A00;background:#FFF8E6;border:1px solid #EBCF8F;border-radius:6px;padding:5px 8px}
 </style>
 </head>
 <body>
@@ -2111,14 +2171,15 @@
               <input type="text" id="p_surname" placeholder="例：陳、林、王阿嬤" oninput="syncAutoSheetTitle(); renderPreview();" />
             </div>
             <div>
-              <label>年齡（歲）與性別</label>
-              <div class="grid-2" style="gap:6px;">
-                <input type="number" id="p_age" value="" min="1" max="120" placeholder="年齡" oninput="syncAutoSheetTitle(); onRenalInput('age');" />
+              <label title="填體重才會在 eGFR 與 CrCl 之間自動換算">年齡、性別、體重（kg）</label>
+              <div style="display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:6px;">
+                <input type="number" id="p_age" value="" min="1" max="120" placeholder="歲" autocomplete="off" oninput="syncAutoSheetTitle(); onRenalInput('age');" />
                 <select id="p_sex" onchange="syncAutoSheetTitle(); onRenalInput('sex');">
                   <option value="any">不限</option>
                   <option value="F">女性</option>
                   <option value="M">男性</option>
                 </select>
+                <input type="number" id="p_weight" value="" min="20" max="250" step="0.1" placeholder="kg" autocomplete="off" oninput="onRenalInput('weight');" />
               </div>
             </div>
           </div>
@@ -2129,7 +2190,7 @@
             </div>
             <div>
               <label title="肌酸酐清除率 (mL/min)">CrCl <span style="font-weight:400; font-size:10.5px;">(mL/min)</span><span id="p_crcl_auto_tag" class="renal-auto-badge" style="display:none;"></span></label>
-              <input type="number" id="p_crcl" placeholder="選填" min="1" max="200" oninput="onRenalInput('crcl')" />
+              <input type="number" id="p_crcl" placeholder="選填（填體重可自動換算）" min="1" max="200" oninput="onRenalInput('crcl')" />
             </div>
           </div>
 
@@ -2157,14 +2218,14 @@
           <h3>
             <span><span class="step-num">02</span>使用藥物</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" id="btnToggleRx" class="btn btn-outline btn-sm" onclick="toggleRxPanel()">📷 掃碼／辨識處方箋</button>
+              <button type="button" id="btnToggleRx" class="btn btn-outline btn-sm" onclick="toggleRxPanel()">📷 掃碼／貼上處方</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="addCustomMed()">＋ 手動新增</button>
             </div>
           </h3>
           <input type="text" id="searchInput" placeholder="輸入中文品名、英文商品名、學名、10 碼健保碼或許可證字號..." oninput="handleSearch()" />
           <div id="searchResults" class="search-results" style="display:none;"></div>
 
-          <!-- 內嵌可收合：三合一免 API 處方輸入模組（＋AI 拍照保底） -->
+          <!-- 內嵌可收合：處方輸入模組（健保 QR／條碼槍、批次貼上） -->
           <div id="rxInlinePanel" class="rx-inline-panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px;">
               <strong style="font-size:13.5px; color:var(--primary-dark);">📷 處方箋快速匯入 <span class="rx-free-badge">離線無上限</span></strong>
@@ -2173,9 +2234,7 @@
 
             <div class="rx-mode-tabs" role="tablist">
               <button type="button" class="rx-mode-tab active" data-rxmode="qr" onclick="switchRxInputMode('qr', this)">📱 健保 QR 掃碼</button>
-              <button type="button" class="rx-mode-tab" data-rxmode="crop" onclick="switchRxInputMode('crop', this)">🔍 框選PaddleOCR</button>
               <button type="button" class="rx-mode-tab" data-rxmode="paste" onclick="switchRxInputMode('paste', this)">📋 批次貼上</button>
-              <button type="button" class="rx-mode-tab" data-rxmode="ai" onclick="switchRxInputMode('ai', this)">🤖 AI 拍照(選用)</button>
             </div>
 
             <!-- 模式 1：台灣健保處方箋 QR Code（支援藥局 2D 條碼槍 ＋ 手機鏡頭 ＋ 上傳照片） -->
@@ -2207,52 +2266,6 @@
               </div>
             </div>
 
-            <!-- 模式 2：無 QR Code 處方 → 拍照「手動框選藥品區」＋ 瀏覽器內建 PaddleOCR（PP-OCRv4 ONNX，跨電腦手機免裝軟體） -->
-            <div id="rxPane_crop" class="rx-mode-pane">
-              <div style="font-size:11.5px; background:var(--ok-bg); color:var(--ok-text); border:1px solid var(--ok-border); padding:6px 9px; border-radius:8px; margin-bottom:8px; line-height:1.45;">
-                ✅ <strong>0 元、無次數上限、換任何電腦或手機開網頁就能用</strong>（瀏覽器內建 <strong>PaddleOCR PP-OCRv4 深度學習</strong>，抗陰影＋座標還原表格，圖片 100% 不上傳雲端）。
-              </div>
-
-              <input type="file" id="rxCropFileInput" accept="image/*" style="font-size:12.5px; margin-bottom:6px;" onchange="loadCropperImage(this)" />
-              <div id="rxCropWorkspace" style="display:none;">
-                <div style="font-size:11.5px; color:var(--ink-2); margin-bottom:4px;">
-                  👆 拖曳藍綠色方框（或拖曳四個角落）只框住「藥品明細列」，避開病人姓名與表頭：
-                </div>
-                <div class="rx-crop-stage">
-                  <canvas id="rxCropCanvas" class="rx-crop-canvas"></canvas>
-                </div>
-                <div class="rx-crop-tools">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="resetCropRect('table')">📐 預設藥品區</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="resetCropRect('full')">🖼️ 選取全圖</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="rotateCropImage90()">🔄 旋轉 90°</button>
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button type="button" id="btnRunOfflineOcr" class="btn btn-primary" style="flex:1;" onclick="runBrowserPaddleOcrCropped()">🔍 瀏覽器離線 PaddleOCR 辨識（免裝軟體）</button>
-                  <button type="button" id="btnCancelOfflineOcr" class="btn btn-danger" style="display:none;" onclick="cancelOfflineOcr()">⏹️ 取消</button>
-                </div>
-              </div>
-
-              <details id="rxRawOcrDetails" style="display:none; margin-top:8px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 8px;">
-                <summary style="cursor:pointer; font-size:12px; font-weight:700; color:var(--primary-dark);">📝 檢視／微調 PaddleOCR 座標還原文字</summary>
-                <textarea id="rxRawOcrText" style="min-height:86px; font-size:12px; font-family:monospace; margin-top:6px;"></textarea>
-                <button type="button" class="btn btn-outline btn-sm" style="margin-top:5px;" onclick="reparseFromEditedOcrText()">🔄 依修改後文字重新比對</button>
-              </details>
-
-              <details style="margin-top:8px; background:#ffffff; border:1px solid var(--line); border-radius:9px; padding:6px 9px;">
-                <summary style="cursor:pointer; font-size:11.5px; font-weight:700; color:var(--ink-2); display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                  <span>🖥️ 進階選用：改連藥局電腦 RapidOCR 伺服器（約 1 秒極速）</span>
-                  <span id="localOcrConnBadge" class="src-badge yellow">未啟用</span>
-                </summary>
-                <div style="margin-top:7px;">
-                  <div style="display:flex; gap:6px; align-items:stretch; margin-bottom:6px;">
-                    <input type="text" id="localOcrUrlInput" placeholder="http://127.0.0.1:8765 或 https://xxx.trycloudflare.com" style="font-size:12px; height:35px;" onchange="saveLocalOcrUrl()" />
-                    <button type="button" id="btnTestLocalOcr" class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="testLocalOcrServer()">🔌 測試</button>
-                  </div>
-                  <button type="button" class="btn btn-outline btn-sm btn-block" onclick="runRapidOcrCropped()">⚡ 改傳送框選區至電腦 RapidOCR 辨識</button>
-                </div>
-              </details>
-            </div>
-
             <!-- 模式 3：批次貼上（調劑系統藥單／10碼健保碼清單／QR 字串） -->
             <div id="rxPane_paste" class="rx-mode-pane">
               <div style="font-size:11.5px; background:var(--ok-bg); color:var(--ok-text); border:1px solid var(--ok-border); padding:6px 9px; border-radius:8px; margin-bottom:8px; line-height:1.45;">
@@ -2260,18 +2273,6 @@
               </div>
               <textarea id="rxPasteInput" style="min-height:92px; font-size:12.5px; margin-bottom:8px;" placeholder="例如貼上：&#10;01 21T012 TamOXIfen 10mg (Nolvadex) 1.00 TAB QD PO&#10;02 28M002 Mirabegron 25mg/tab (Betmiga) 1.00 TAB QD PO&#10;或直接貼健保碼：BC21571100  BC22792100"></textarea>
               <button type="button" class="btn btn-primary btn-block" onclick="parseBatchPastedRx()">⚡ 立即解析並比對資料庫</button>
-            </div>
-
-            <!-- 模式 4：Gemini AI 拍照（保留作手寫或雜亂處方保底） -->
-            <div id="rxPane_ai" class="rx-mode-pane">
-              <div style="font-size:11.5px; background:var(--warn-bg); color:var(--warn-text); border:1px solid var(--warn-border); padding:6px 8px; border-radius:6px; margin-bottom:8px; line-height:1.45;">
-                ⚠️ 此模式使用雲端 Gemini API（免費層每日約限 20 次且尖峰易塞車），<strong>藥局日常建議優先使用前三項免費離線功能</strong>；上傳前請務必遮蔽病人姓名與身分證字號。
-              </div>
-              <input type="file" id="rxImageInput" accept="image/*" style="font-size:12.5px; margin-bottom:8px;" />
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" id="btnAnalyzeRx" class="btn btn-primary" style="flex:1;" onclick="analyzePrescription()">🤖 AI 辨識處方箋並比對資料庫</button>
-                <button type="button" id="btnCancelRx" class="btn btn-danger" style="display:none;" onclick="cancelPrescriptionAnalysis()">⏹️ 取消，改手打</button>
-              </div>
             </div>
 
             <!-- 共用辨識進度與比對結果核對區 -->
@@ -2289,7 +2290,7 @@
         <!-- 3. 病人用藥清單 -->
         <div class="section-box">
           <h3>
-            <span>病人用藥清單（<span id="medListCount">0</span> 種藥）</span>
+            <span>病人用藥清單（<span id="medListCount">0</span> 種藥）<span id="medListSummary" class="med-list-summary"></span></span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('design', document.getElementById('tabBtnDesign'))">✅ 前往最後確認 →</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="clearAllMeds()">🗑️ 清空</button>
@@ -2297,7 +2298,7 @@
           </h3>
           <div id="medEditorList">
             <div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:18px 0;">
-              尚未加入藥品。請由上方搜尋加入、點「📷 拍照辨識處方箋」，或按右上角「📋 載入高齡範例」。
+              尚未加入藥品。請由上方搜尋加入、點「📷 掃碼／貼上處方」，或按右上角「📋 載入高齡範例」。
             </div>
           </div>
         </div>
@@ -2406,37 +2407,9 @@
       <!-- Tab Settings: 系統與 API 設定 -->
       <div id="tab-settings" class="tab-content">
         <div class="section-box">
-          <h3>🔍 瀏覽器內建 PaddleOCR（PP-OCRv4 ONNX）離線模型狀態</h3>
+          <h3>Gemini API 設定（AI 白話改寫與翻譯用）</h3>
           <p style="font-size:12px; color:var(--text-muted); margin:0 0 8px 0;">
-            只需將 <code>models/</code>（內含 <code>det.onnx</code>、<code>rec.onnx</code>、<code>keys.txt</code>，共約 15 MB）推送到 GitHub 專案一次，之後<strong>任何電腦與手機</strong>開啟網址即自動載入並離線快取，完全免裝軟體。
-          </p>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
-            <span id="paddleModelBadge" class="src-badge yellow">尚未載入</span>
-            <button type="button" class="btn btn-primary btn-sm" onclick="checkPaddleOcrModelsHealth()">🔍 檢查並預載網站模型</button>
-          </div>
-          <div id="paddleModelStatus" style="font-size:12px; margin-bottom:8px; line-height:1.45;"></div>
-          <label>本機離線測試（選用）：若以 <code>file://</code> 開啟，可一次多選 <code>det.onnx</code> + <code>rec.onnx</code> + <code>keys.txt</code></label>
-          <input type="file" accept=".onnx,.txt" multiple onchange="loadLocalPaddleModelFiles(event)" style="font-size:12px;" />
-        </div>
-
-        <div class="section-box">
-          <h3>⚡ 進階選用：藥局電腦本機 RapidOCR 伺服器設定</h3>
-          <p style="font-size:12px; color:var(--text-muted); margin:0 0 8px 0;">
-            在藥局 Windows 電腦啟動 <code>CareRx_LocalOCR</code> 後，同一台電腦預設使用 <code>http://127.0.0.1:8765</code>；若用手機拍照連線，請執行 <code>3_啟動手機連線OCR(免費HTTPS).bat</code> 並掃描電腦畫面的配對 QR Code。
-          </p>
-          <label>RapidOCR 伺服器網址</label>
-          <input type="text" id="settingsLocalOcrUrl" placeholder="http://127.0.0.1:8765 或 https://xxx.trycloudflare.com" onchange="syncLocalOcrUrlFromSettings()" />
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="syncLocalOcrUrlFromSettings(); alert('已儲存本機 RapidOCR 網址！');">💾 儲存網址</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="syncLocalOcrUrlFromSettings(); testLocalOcrServer(true);">🔌 測試 RapidOCR 連線</button>
-          </div>
-          <div id="settingsLocalOcrStatus" style="font-size:12px; margin-top:6px;"></div>
-        </div>
-
-        <div class="section-box">
-          <h3>Gemini API 設定（處方箋拍照辨識／AI 白話改寫用）</h3>
-          <p style="font-size:12px; color:var(--text-muted); margin:0 0 8px 0;">
-            本系統內建高齡者白話衛教字典與完整 2023 Beers Criteria 檢核，<strong>免填 API 即可使用</strong>；若需「處方箋拍照辨識」或「AI 客製改寫」，請至 <code>aistudio.google.com</code> 取得免費 API Key 填入下方。
+            本系統內建高齡者白話衛教字典與完整 2023 Beers Criteria 檢核，<strong>免填 API 即可使用</strong>；若需「AI 客製改寫」或翻譯，請至 <code>aistudio.google.com</code> 取得免費 API Key 填入下方。
           </p>
           <label>Gemini API Key</label>
           <input type="password" id="apiKeyInput" placeholder="貼上 AIza... 金鑰" onchange="saveApiKey()" />
@@ -2512,14 +2485,14 @@
       <div class="modal-body">
         <h4>一、臨床操作 3 步驟</h4>
         <ol>
-          <li><strong>① 病人與用藥</strong>：填入年齡、性別、<strong>eGFR</strong> 與 <strong>CrCl</strong>（有共病時展開勾選），再搜尋藥名／健保碼或點「📷 拍照辨識處方箋」加入用藥。</li>
+          <li><strong>① 病人與用藥</strong>：填入年齡、性別、<strong>eGFR</strong> 與 <strong>CrCl</strong>（有共病時展開勾選），再搜尋藥名／健保碼或點「📷 掃碼／貼上處方」加入用藥。</li>
           <li><strong>② 安全檢核</strong>：系統即時檢核<strong>同學名重複用藥</strong>與 <strong>2023 AGS Beers Criteria（Tables 2～7）</strong>，可依嚴重度篩選檢視，並一鍵產生給長輩的白話回診提醒。</li>
           <li><strong>③ 衛教單設定與匯出 PDF</strong>：依需求勾選顯示欄位與列印語言，在右側工具列調整字體大小（精簡／標準／放大／特大）後點「🖨️ 列印 / 匯出 PDF」。電腦版亦可左右拖曳中間分隔線調整工作區寬度。</li>
         </ol>
         <h4>二、關於 2023 AGS Beers Criteria 提醒</h4>
         <ul>
           <li>Beers Criteria 標示的是「潛在不適當用藥（PIM）」，並非絕對禁忌，應結合長輩治療目標與醫師共同討論，切勿讓病人自行突然停藥。</li>
-          <li>本系統內建高齡白話衛教字典與生活飲食模板，免 API 即可使用；填入 Gemini API Key 後可啟用「處方箋拍照辨識」與「AI 一鍵白話改寫」。</li>
+          <li>本系統內建高齡白話衛教字典與生活飲食模板，免 API 即可使用；填入 Gemini API Key 後可啟用「AI 一鍵白話改寫」與翻譯。</li>
         </ul>
       </div>
       <div class="modal-footer">
@@ -3211,6 +3184,22 @@
     }
 
     // 依用法文字猜測服藥時段（用於用藥時間表）
+    // 「需要時」類用語（PRN）。可以和時段並存，例如「睡前需要時吃半顆」
+    const RX_PRN_RE = /需要時|必要時|有需要|痛時|不適時|睡不著|失眠時|發燒時|喘時|胸痛時|\bprn\b/i;
+    // 從一段處方文字解析時段（與匯入時的規則相同）；回傳 slot 編號陣列（0–6），可能為空
+    function rxUsageSegmentSlots(seg) {
+      seg = String(seg || '');
+      const isAC = /飯前|空腹/.test(seg);
+      const hasBedtime = /睡前/.test(seg);
+      const hasExplicitEvening = /晚餐|晚飯|早晚|三餐/.test(seg);
+      const out = [];
+      if (/早|三餐/.test(seg)) out.push(isAC ? '0' : '1');
+      if (/午|中/.test(seg) || /三餐/.test(seg)) out.push(isAC ? '2' : '3');
+      if (hasExplicitEvening || (/晚/.test(seg) && !hasBedtime)) out.push(isAC ? '4' : '5');
+      if (hasBedtime) out.push('6');
+      return out;
+    }
+
     function guessTimingFromUsage(usage) {
       const u = String(usage || '');
       const slots = [];
@@ -3218,7 +3207,7 @@
       if (/午|中/.test(u)) slots.push('noon');
       if (/晚/.test(u)) slots.push('evening');
       if (/睡前/.test(u)) slots.push('bedtime');
-      if (/需要時|痛時|不適時/.test(u) && !slots.length) slots.push('prn');
+      if (RX_PRN_RE.test(u) && !slots.length) slots.push('prn');
       if (!slots.length) slots.push('morning');
       return slots;
     }
@@ -3258,7 +3247,7 @@
       arni: ['sacubitril'],
       kSparingDiuretic: ['amiloride','triamterene','spironolactone','eplerenone'],
       loopDiuretic: ['furosemide','bumetanide','torsemide'],
-      diuretic: ['furosemide','bumetanide','torsemide','hydrochlorothiazide','indapamide','chlorthalidone','metolazone','spironolactone','amiloride','triamterene'],
+      diuretic: ['furosemide','bumetanide','torsemide','hydrochlorothiazide','hctz','indapamide','chlorthalidone','metolazone','spironolactone','amiloride','triamterene'],
       sglt2i: ['canagliflozin','dapagliflozin','empagliflozin','ertugliflozin'],
       corticosteroid: ['prednisolone','prednisone','methylprednisolone','dexamethasone','hydrocortisone','betamethasone','fludrocortisone'],
       macrolideExclAzithro: ['clarithromycin','erythromycin','roxithromycin'],
@@ -3294,6 +3283,7 @@
     // =========================================================================
     const GENERIC_SYNONYMS = {
       'paracetamol': 'acetaminophen',
+      'hctz': 'hydrochlorothiazide',
       'acetylsalicylic acid': 'aspirin',
       'acetylsalicylic': 'aspirin',
       'glibenclamide': 'glyburide',
@@ -3337,6 +3327,22 @@
       'crystalline','racemic','dl','l','d'
     ]);
 
+    // A5：斜線是否為「成分分隔」。前後有空白（舊規則）一律拆；
+    // 無空白時，只有斜線兩側都是英文字、且兩側的字都不是劑量單位才拆（30/70、400/80 mg、mg/ml 都不拆）
+    const SLASH_UNIT_WORDS = new Set(['mg','mcg','ug','g','gm','kg','ml','l','dl','iu','u','unit','units','meq','mmol','tab','tabs','cap','caps','hr','h','day','d','dose','doses','actuation','puff','puffs','spray','sprays','vial','amp','w','v','m2','tablet','tablets','capsule','capsules','sachet','inhalation','application','drop','drops','min','kgs']);
+    function isIngredientSlash(s, i) {
+      if (i <= 0 || i + 1 >= s.length) return false;
+      if (s[i - 1] === ' ' && s[i + 1] === ' ') return true;
+      const left = (s.slice(0, i).match(/([A-Za-z]+)\s*$/) || [])[1];
+      const right = (s.slice(i + 1).match(/^\s*([A-Za-z]+)/) || [])[1];
+      if (!left || !right) return false;
+      if (!/[A-Za-z]/.test(s[i - 1]) && s[i - 1] !== ' ') return false;
+      if (!/[A-Za-z]/.test(s[i + 1]) && s[i + 1] !== ' ') return false;
+      // 右邊是單位（mg/ml、mcg/dose）→ 劑量，不拆；左邊是單位但右邊是藥名（160 mcg/Formoterol）→ 拆
+      if (SLASH_UNIT_WORDS.has(right.toLowerCase()) || right.length < 3) return false;
+      return SLASH_UNIT_WORDS.has(left.toLowerCase()) || left.length >= 3;
+    }
+
     function splitIngredientsOutsideParens(text) {
       const s = String(text || '').replace(/（/g, '(').replace(/）/g, ')');
       const parts = [];
@@ -3349,7 +3355,7 @@
         else if (depth === 0 && '+;；、,'.includes(ch)) {
           if (buf.trim()) parts.push(buf.trim());
           buf = '';
-        } else if (depth === 0 && ch === '/' && i > 0 && i + 1 < s.length && s[i - 1] === ' ' && s[i + 1] === ' ') {
+        } else if (depth === 0 && ch === '/' && isIngredientSlash(s, i)) {
           if (buf.trim()) parts.push(buf.trim());
           buf = '';
         } else {
@@ -3417,16 +3423,30 @@
     // =========================================================================
     const RENAL_DOSING_RULES = [
       // 降血糖藥 (R001–R012)
-      { id: 'R001', name: 'Metformin', re: /\bmetformin\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 45 },
-      { id: 'R002', name: 'Empagliflozin', re: /\bempagliflozin\b/i, metric: 'egfr', avoidBelow: 20, adjustBelow: 30 },
-      { id: 'R003', name: 'Dapagliflozin', re: /\bdapagliflozin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 25 },
-      { id: 'R004', name: 'Canagliflozin', re: /\bcanagliflozin\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 60 },
-      { id: 'R005', name: 'Sitagliptin', re: /\bsitagliptin\b/i, metric: 'egfr', avoidBelow: null, adjustBelow: 45 },
-      { id: 'R006', name: 'Vildagliptin', re: /\bvildagliptin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 50 },
-      { id: 'R007', name: 'Saxagliptin', re: /\bsaxagliptin\b/i, metric: 'egfr', avoidBelow: null, adjustBelow: 45 },
-      { id: 'R008', name: 'Alogliptin', re: /\balogliptin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
-      { id: 'R009', name: 'Glibenclamide', re: /\b(glibenclamide|glyburide)\b/i, metric: 'egfr', avoidBelow: 60, adjustBelow: 60 },
-      { id: 'R010', name: 'Glimepiride', re: /\bglimepiride\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
+      // A4（2026-12）：依 FDA／EMA 仿單核對；advice 為警示內容（A2），verified:false 表示門檻尚待查證
+      { id: 'R001', name: 'Metformin', re: /\bmetformin\b/i, metric: 'egfr', avoidBelow: 30, adjustBelow: 45,
+        advice: { adjust: '30–45：不建議新開立；已使用者評估是否續用，每日最高 1000 mg。', avoid: '<30：禁用，請與醫師討論停藥。' },
+        note: '使用含碘顯影劑前後需依腎功能評估是否暫停。' },
+      { id: 'R002', name: 'Empagliflozin', re: /\bempagliflozin\b/i, metric: 'egfr', avoidBelow: 20, adjustBelow: 30,
+        advice: { adjust: '20–30：10 mg QD，僅用於心衰竭／CKD，不用於降血糖。', avoid: '<20：不建議新開始；已使用者可依指引續用。' },
+        note: '不同適應症門檻不同，勿因 eGFR 20–30 誤判為禁用。eGFR <60 不增量至 25 mg。' },
+      { id: 'R003', name: 'Dapagliflozin', re: /\bdapagliflozin\b/i, metric: 'egfr', avoidBelow: 25, adjustBelow: 45,
+        advice: { adjust: '25–45：10 mg QD，僅用於心衰竭／CKD，不用於降血糖。', avoid: '<25：不建議新開始；已使用者可續用 10 mg QD。' },
+        note: 'eGFR <45 時降血糖效果不佳。' },
+      { id: 'R004', name: 'Canagliflozin', re: /\bcanagliflozin\b/i, metric: 'egfr', avoidBelow: 30, adjustBelow: 60,
+        advice: { adjust: '30–60：最高 100 mg QD。', avoid: '<30：不建議新開始；蛋白尿 >300 mg/day 者可續用 100 mg QD，否則停用。' } },
+      { id: 'R005', name: 'Sitagliptin', re: /\bsitagliptin\b/i, metric: 'egfr', avoidBelow: null, adjustBelow: 45,
+        advice: { adjust: '30–45：50 mg QD；<30 或透析：25 mg QD。' }, note: '複方（如 Janumet）要另依 metformin 評估。' },
+      { id: 'R006', name: 'Vildagliptin', re: /\bvildagliptin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 50,
+        advice: { adjust: '<50：50 mg QD（每日最高 50 mg）。' }, note: '複方（如 Galvus Met）要另依 metformin 評估。' },
+      { id: 'R007', name: 'Saxagliptin', re: /\bsaxagliptin\b/i, metric: 'egfr', avoidBelow: null, adjustBelow: 45,
+        advice: { adjust: '<45：2.5 mg QD。' }, note: '併用強效 CYP3A4 抑制劑時也要減至 2.5 mg QD。' },
+      { id: 'R008', name: 'Alogliptin', re: /\balogliptin\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60,
+        advice: { adjust: '30–60：12.5 mg QD；<30 或透析：6.25 mg QD。' } },
+      { id: 'R009', name: 'Glibenclamide', re: /\b(glibenclamide|glyburide)\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 60, verified: false,
+        advice: { adjust: '30–60：低血糖風險高，劑量門檻待查證，請查台灣仿單。', avoid: '<30：避免使用。' } },
+      { id: 'R010', name: 'Glimepiride', re: /\bglimepiride\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60, verified: false,
+        advice: { adjust: '腎功能不全：由 1 mg QD 起始，緩慢調升（每日最高 8 mg）。' }, note: '仿單未寫 CrCl 60 門檻，此門檻來源待確認。' },
       { id: 'R011', name: 'Gliclazide', re: /\bgliclazide\b/i, metric: 'egfr', avoidBelow: 30, adjustBelow: 30 },
       { id: 'R012', name: 'Acarbose', re: /\bacarbose\b/i, metric: 'crcl', avoidBelow: 25, adjustBelow: 25 },
       // 抗凝血藥 (R013–R018)
@@ -3448,7 +3468,7 @@
       { id: 'R027', name: 'Fenofibrate', re: /\bfenofibrate\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 60 },
       { id: 'R028', name: 'Enalapril', re: /\benalapril\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
       { id: 'R029', name: 'Lisinopril', re: /\blisinopril\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 30 },
-      { id: 'R030', name: 'Hydrochlorothiazide', re: /\bhydrochlorothiazide\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 30 },
+      { id: 'R030', name: 'Hydrochlorothiazide', re: /\b(hydrochlorothiazide|hctz)\b/i, metric: 'crcl', avoidBelow: 30, adjustBelow: 30 },
       // 痛風與骨骼 (R031–R036)
       { id: 'R031', name: 'Allopurinol', re: /\ballopurinol\b/i, metric: 'crcl', avoidBelow: null, adjustBelow: 60 },
       { id: 'R032', name: 'Colchicine', re: /\bcolchicine\b/i, metric: 'crcl', avoidBelow: 10, adjustBelow: 50 },
@@ -3528,29 +3548,22 @@
       return (invOne(true) + invOne(false)) / 2;
     }
 
-    function _defaultWeightBySex(sex) {
-      return sex === 'F' ? 55 : (sex === 'M' ? 65 : 60);
-    }
-
-    function estimateCrclFromEgfr(egfr, age, sex) {
-      if (!(egfr > 0)) return null;
-      if (!(age > 0) || age >= 135) return { value: Math.round(egfr), mode: 'approx' };
+    // A3：不再使用預設體重。沒有年齡或實際體重時不換算（回傳 null），腎功能判斷改用另一個指標並標示「近似」
+    function estimateCrclFromEgfr(egfr, age, sex, wt) {
+      if (!(egfr > 0) || !(age > 0) || age >= 135 || !(wt > 0)) return null;
       const scr = _scrFromCkdEpi2021(egfr, age, sex);
-      if (!(scr > 0)) return { value: Math.round(egfr), mode: 'approx' };
-      const wt = _defaultWeightBySex(sex);
+      if (!(scr > 0)) return null;
       const sexFactor = sex === 'F' ? 0.85 : (sex === 'M' ? 1.0 : 0.925);
       const crcl = ((140 - age) * wt / (72 * scr)) * sexFactor;
       const clamped = Math.max(1, Math.min(200, Math.round(crcl)));
       return { value: clamped, mode: 'formula', wt };
     }
 
-    function estimateEgfrFromCrcl(crcl, age, sex) {
-      if (!(crcl > 0)) return null;
-      if (!(age > 0) || age >= 135) return { value: Math.round(crcl), mode: 'approx' };
-      const wt = _defaultWeightBySex(sex);
+    function estimateEgfrFromCrcl(crcl, age, sex, wt) {
+      if (!(crcl > 0) || !(age > 0) || age >= 135 || !(wt > 0)) return null;
       const sexFactor = sex === 'F' ? 0.85 : (sex === 'M' ? 1.0 : 0.925);
       const scr = ((140 - age) * wt / (72 * crcl)) * sexFactor;
-      if (!(scr > 0)) return { value: Math.round(crcl), mode: 'approx' };
+      if (!(scr > 0)) return null;
       const egfr = _ckdEpi2021FromScr(scr, age, sex);
       const clamped = Math.max(1, Math.min(200, Math.round(egfr)));
       return { value: clamped, mode: 'formula', wt };
@@ -3572,84 +3585,62 @@
       }
     }
 
-    function onRenalInput(source) {
+    // A3／A6：依目前輸入同步「自動換算」的那一欄（不重繪）。source：egfr | crcl | age | sex | weight
+    function syncRenalAutoFields(source) {
       const egfrEl = document.getElementById('p_egfr');
       const crclEl = document.getElementById('p_crcl');
-      if (!egfrEl || !crclEl) { runBeersAndRender(); return; }
-
+      if (!egfrEl || !crclEl) return;
       const age = parseFloat(document.getElementById('p_age')?.value) || 0;
       const sex = document.getElementById('p_sex')?.value || 'any';
+      const wt = parseFloat(document.getElementById('p_weight')?.value) || 0;
+      const isAuto = el => el.dataset.auto === '1';
+      const num = el => { const v = parseFloat(el.value); return el.value.trim() && v > 0 ? v : null; };
 
-      if (source === 'egfr') {
-        setRenalAutoBadge('egfr', false);
-        const rawE = egfrEl.value.trim();
-        const valE = parseFloat(rawE);
-        const crclIsAutoOrEmpty = !crclEl.value.trim() || crclEl.dataset.auto === '1';
-        if (!rawE || isNaN(valE) || valE <= 0) {
-          if (crclEl.dataset.auto === '1') {
-            crclEl.value = '';
-            setRenalAutoBadge('crcl', false);
-          }
-        } else if (crclIsAutoOrEmpty) {
-          const est = estimateCrclFromEgfr(valE, age, sex);
-          if (est) {
-            crclEl.value = String(est.value);
-            const tip = est.mode === 'formula'
-              ? `依 eGFR (${valE})、年齡與性別以 CKD-EPI 2021 反推 SCr 再套用 Cockcroft-Gault 估算（預設體重 ${est.wt} kg）`
-              : `未填年齡，暫以 eGFR (${valE}) 近似帶入`;
-            setRenalAutoBadge('crcl', true, tip);
-          }
-        }
-      } else if (source === 'crcl') {
-        setRenalAutoBadge('crcl', false);
-        const rawC = crclEl.value.trim();
-        const valC = parseFloat(rawC);
-        const egfrIsAutoOrEmpty = !egfrEl.value.trim() || egfrEl.dataset.auto === '1';
-        if (!rawC || isNaN(valC) || valC <= 0) {
-          if (egfrEl.dataset.auto === '1') {
-            egfrEl.value = '';
-            setRenalAutoBadge('egfr', false);
-          }
-        } else if (egfrIsAutoOrEmpty) {
-          const est = estimateEgfrFromCrcl(valC, age, sex);
-          if (est) {
-            egfrEl.value = String(est.value);
-            const tip = est.mode === 'formula'
-              ? `依 CrCl (${valC})、年齡與性別以 Cockcroft-Gault 反推 SCr 再套用 CKD-EPI 2021 估算（預設體重 ${est.wt} kg）`
-              : `未填年齡，暫以 CrCl (${valC}) 近似帶入`;
-            setRenalAutoBadge('egfr', true, tip);
-          }
-        }
-      } else if (source === 'age' || source === 'sex') {
-        // 若有一欄是自動換算出來的，年齡或性別變更時同步重算
-        if (crclEl.dataset.auto === '1' && egfrEl.value.trim()) {
-          const valE = parseFloat(egfrEl.value);
-          if (!isNaN(valE) && valE > 0) {
-            const est = estimateCrclFromEgfr(valE, age, sex);
-            if (est) {
-              crclEl.value = String(est.value);
-              const tip = est.mode === 'formula'
-                ? `依 eGFR (${valE})、年齡與性別以 CKD-EPI 2021 反推 SCr 再套用 Cockcroft-Gault 估算（預設體重 ${est.wt} kg）`
-                : `未填年齡，暫以 eGFR (${valE}) 近似帶入`;
-              setRenalAutoBadge('crcl', true, tip);
-            }
-          }
-        } else if (egfrEl.dataset.auto === '1' && crclEl.value.trim()) {
-          const valC = parseFloat(crclEl.value);
-          if (!isNaN(valC) && valC > 0) {
-            const est = estimateEgfrFromCrcl(valC, age, sex);
-            if (est) {
-              egfrEl.value = String(est.value);
-              const tip = est.mode === 'formula'
-                ? `依 CrCl (${valC})、年齡與性別以 Cockcroft-Gault 反推 SCr 再套用 CKD-EPI 2021 估算（預設體重 ${est.wt} kg）`
-                : `未填年齡，暫以 CrCl (${valC}) 近似帶入`;
-              setRenalAutoBadge('egfr', true, tip);
-            }
-          }
-        }
+      if (source === 'egfr') setRenalAutoBadge('egfr', false);
+      if (source === 'crcl') setRenalAutoBadge('crcl', false);
+
+      let driver = null;
+      if (source === 'egfr' || source === 'crcl') driver = source;
+      else if (num(egfrEl) !== null && !isAuto(egfrEl)) driver = 'egfr';
+      else if (num(crclEl) !== null && !isAuto(crclEl)) driver = 'crcl';
+      if (!driver) return;
+
+      const srcEl = driver === 'egfr' ? egfrEl : crclEl;
+      const dstEl = driver === 'egfr' ? crclEl : egfrEl;
+      const dstKey = driver === 'egfr' ? 'crcl' : 'egfr';
+      // 對方是藥師手動填的，不覆蓋
+      if (num(dstEl) !== null && !isAuto(dstEl)) return;
+      const v = num(srcEl);
+      const est = v === null ? null : (driver === 'egfr' ? estimateCrclFromEgfr(v, age, sex, wt) : estimateEgfrFromCrcl(v, age, sex, wt));
+      if (est) {
+        dstEl.value = String(est.value);
+        const tip = driver === 'egfr'
+          ? `依 eGFR (${v})、年齡、性別以 CKD-EPI 2021 反推 SCr，再以體重 ${wt} kg 套用 Cockcroft-Gault 估算`
+          : `依 CrCl (${v})、年齡、性別與體重 ${wt} kg 以 Cockcroft-Gault 反推 SCr，再套用 CKD-EPI 2021 估算`;
+        setRenalAutoBadge(dstKey, true, tip);
+      } else if (isAuto(dstEl) || !dstEl.value.trim()) {
+        dstEl.value = '';
+        setRenalAutoBadge(dstKey, false);
       }
+    }
 
+    function onRenalInput(source) {
+      syncRenalAutoFields(source);
       runBeersAndRender();
+    }
+
+    // A2：腎功能警示文字（規則有 advice 用 advice，沒有就依門檻產生）
+    function renalHitText(h) {
+      const r = h.rule;
+      const metricName = r.metric === 'egfr' ? 'eGFR' : 'CrCl';
+      const st = h.status === 'avoid' ? '避免／禁用' : '需調整';
+      let adv = r.advice && r.advice[h.status];
+      if (!adv) {
+        if (h.status === 'avoid') adv = r.avoidAbove != null && r.avoidBelow == null ? `${metricName} >${r.avoidAbove}：避免使用。` : `${metricName} <${r.avoidBelow}：避免使用。`;
+        else adv = `${metricName} <${r.adjustBelow}：需調整劑量或頻次，請查仿單。`;
+      }
+      const unverified = r.verified === false ? '（門檻待查證）' : '';
+      return `${r.name}：${st}${unverified}｜${adv}（目前 ${h.mLbl}）`;
     }
 
     function runBeersCriteria2023() {
@@ -3928,28 +3919,45 @@
         }
 
         // ---------------- 腎功能評估（70 品項規則庫：⛔ 避免／禁用 ｜ ⚠️ 需調整） ----------------
+        // A1：掃描全部規則（複方每個成分都檢查），每個藥只出一條警示，列出各成分；A2：附上劑量建議
         if (renalForCrcl !== null || egfrForBaclofen !== null) {
+          const hits = [];
           for (const rule of RENAL_DOSING_RULES) {
             if (rule.systemicOnly && isLocal) continue;
             const matched = rule.classKey
               ? hasAnyKw(txt, DRUG_CLASSES[rule.classKey])
               : rule.re.test(txt);
             if (!matched) continue;
-            const val = (rule.metric === 'egfr')
+            const useEgfr = rule.metric === 'egfr';
+            const val = useEgfr
               ? (egfrForBaclofen !== null ? egfrForBaclofen : renalForCrcl)
               : (renalForCrcl !== null ? renalForCrcl : egfrForBaclofen);
             if (val === null) continue;
-            const mLbl = (rule.metric === 'egfr' && hasEgfr) ? `eGFR ${val}` : (hasCrcl ? `CrCl ${val}` : `eGFR ${val}`);
+            const approx = useEgfr ? !hasEgfr : !hasCrcl;
+            const mLbl = `${useEgfr ? (hasEgfr ? 'eGFR' : 'CrCl') : (hasCrcl ? 'CrCl' : 'eGFR')} ${val}${approx ? ' 近似' : ''}`;
             const isAvoid = (rule.avoidBelow != null && val < rule.avoidBelow) || (rule.avoidAbove != null && val > rule.avoidAbove);
             const isAdjust = !isAvoid && (rule.adjustBelow != null && val < rule.adjustBelow);
-            if (isAvoid) {
-              m.renalStatus = 'avoid';
-              addAlert('avoid', '⛔ 腎功能：避免／禁用', `${label}（${mLbl}）`, '', '', [m.id]);
-            } else if (isAdjust) {
-              if (m.renalStatus !== 'avoid') m.renalStatus = 'adjust';
-              addAlert('caution', '⚠️ 腎功能：需調整', `${label}（${mLbl}）`, '', '', [m.id]);
-            }
-            break;
+            if (!isAvoid && !isAdjust) continue;
+            hits.push({ rule, status: isAvoid ? 'avoid' : 'adjust', mLbl });
+          }
+          // 類別規則（如 NSAIDs）與個別藥品規則同時命中同一成分時，只留個別規則
+          const specific = hits.filter(h => !h.rule.classKey);
+          const deduped = hits.filter(h => !h.rule.classKey || !specific.some(sp => (DRUG_CLASSES[h.rule.classKey] || []).some(kw => sp.rule.re.test(kw))));
+          if (deduped.length) {
+            const worst = deduped.some(h => h.status === 'avoid') ? 'avoid' : 'adjust';
+            m.renalStatus = worst === 'avoid' ? 'avoid' : (m.renalStatus === 'avoid' ? 'avoid' : 'adjust');
+            const lines = deduped.map(h => renalHitText(h));
+            const notes = deduped.map(h => h.rule.note).filter(Boolean);
+            const lblSet = Array.from(new Set(deduped.map(h => h.mLbl)));
+            const titleTail = deduped.length > 1 ? `；複方 ${deduped.length} 個成分需注意` : '';
+            addAlert(
+              worst === 'avoid' ? 'avoid' : 'caution',
+              worst === 'avoid' ? '⛔ 腎功能：避免／禁用' : '⚠️ 腎功能：需調整',
+              `${label}（${lblSet.join('／')}${titleTail}）`,
+              lines.join('\n'),
+              notes.length ? notes.join(' ') : '請依仿單與病人實際劑量確認。',
+              [m.id]
+            );
           }
         }
       }
@@ -4095,7 +4103,7 @@
 
       container.innerHTML = listToShow.map(a => {
         const tagClass = a.level === 'dup' ? 'dup' : (a.tableTag.includes('Table 5') ? 'ddi' : (a.tableTag.includes('Table 6') ? 'renal' : a.level));
-        const detailHtml = a.detail ? `<div style="margin-top:3px; color:#374151;">• 說明：${escapeHtml(a.detail)}</div>` : '';
+        const detailHtml = a.detail ? `<div style="margin-top:3px; color:#374151;">• 說明：${escapeHtml(a.detail).replace(/\n/g, '<br>')}</div>` : '';
         const adviceHtml = a.advice ? `<div style="color:var(--primary-dark); font-weight:600;">• 藥師建議：${escapeHtml(a.advice)}</div>` : '';
         return `
           <div class="beers-alert ${a.level}">
@@ -4177,10 +4185,12 @@
       const keys = [];
       const addKey = k => { if (!keys.includes(k)) keys.push(k); };
       latestBeersAlerts.forEach(a => {
+        // 腎功能警示的說明是給藥師看的劑量建議，不拿來決定病人衛教句子（維持原本行為）
+        const kwText = /腎功能/.test(a.tableTag) ? a.title : a.title + a.detail;
         if (a.level === 'dup') addKey('dup');
-        if (/跌倒|中樞|安眠|抗組織胺|抗膽鹼/.test(a.title + a.detail)) addKey('fall');
-        if (/出血|Warfarin|Aspirin|Rivaroxaban|NSAID/i.test(a.title + a.detail)) addKey('bleed');
-        if (/低血糖|Sulfonylurea/i.test(a.title + a.detail)) addKey('hypo');
+        if (/跌倒|中樞|安眠|抗組織胺|抗膽鹼/.test(kwText)) addKey('fall');
+        if (/出血|Warfarin|Aspirin|Rivaroxaban|NSAID/i.test(kwText)) addKey('bleed');
+        if (/低血糖|Sulfonylurea/i.test(kwText)) addKey('hypo');
         if (/腎功能/.test(a.tableTag)) addKey('renal');
       });
       const detail = keys.length
@@ -4720,7 +4730,6 @@
       if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
       initModelSelectorUI(savedModel || 'auto');
       if (savedFont) setSheetFontSize(savedFont, false);
-      initLocalOcrFromUrlOrStorage();
       if (!isNaN(savedWidthPct) && savedWidthPct >= 36 && savedWidthPct <= 70 && window.innerWidth > 960) {
         document.getElementById('editorPanel').style.width = savedWidthPct + 'vw';
       }
@@ -5322,16 +5331,72 @@
       renderPreview();
     }
 
+    // 建議 1：清單列上的一句用法摘要（例：1 顆｜早餐後、睡前）
+    function rxSummaryZh(m) {
+      const r = rxState(m);
+      const unitOf = u => { const f = RX_UNITS.find(x => x[0] === u); return f ? f[1].split('（')[0].split('／')[0] : (u === 'other' ? (r.customUnit || '') : ''); };
+      const rows = r.rows.filter(x => x.slot !== '');
+      const a = r.rows[0] || {};
+      const slotName = x => x.slot === '8' && x.extra ? `其他時間（${x.extra}）` : RX_TEXT.zh[Number(x.slot) + 2];
+      const sameQty = rows.every(x => x.qty === (rows[0] || {}).qty && x.unit === (rows[0] || {}).unit);
+      let txt = '';
+      if (rows.length && sameQty) txt = `${rows[0].qty || '?'} ${unitOf(rows[0].unit)}｜${rows.map(slotName).join('、')}`;
+      else if (rows.length) txt = rows.map(x => `${slotName(x)} ${x.qty || '?'}${unitOf(x.unit)}`).join('、');
+      else if (a.qty) txt = `${a.qty} ${unitOf(a.unit)}`;
+      const fi = Number(r.freq);
+      if (r.freq !== '' && RX_SPECIAL_FREQ_KEYS.includes(String(r.freq)) && r.freq !== '4' && !r.freqAuto) {
+        txt = `${r.freq === '12' ? (r.customFreq || '其他頻次') : RX_FREQ.zh[fi]}${txt ? '｜' + txt : ''}`;
+      } else if (r.freq === '4' && !rows.some(x => x.slot === '7')) {
+        txt = `需要時${txt ? '｜' + txt : ''}`;
+      }
+      return txt || (m.usage || '尚未設定用法');
+    }
+
+    // 建議 1：把這個藥的警示直接寫在藥名下方
+    function medRowAlertsHtml(m, label) {
+      const list = (latestBeersAlerts || []).filter(a => (a.medIds || []).includes(m.id));
+      if (!list.length) return '';
+      const icon = a => a.level === 'avoid' ? '⛔' : (a.level === 'dup' ? '🟣' : '⚠️');
+      const lines = [];
+      list.forEach(a => {
+        if (/腎功能/.test(a.tableTag) && a.detail) {
+          a.detail.split('\n').forEach(d => lines.push({ lv: a.level, ic: icon(a), t: d }));
+        } else {
+          const short = String(a.title || '').replace(label, '').replace(/^[\s（(]+|[）)]\s*$/g, '').trim();
+          lines.push({ lv: a.level, ic: icon(a), t: `${String(a.tableTag).replace(/^[⛔⚠️\s]+/, '')}${short ? '：' + short : ''}` });
+        }
+      });
+      const shown = lines.slice(0, 4);
+      const more = lines.length - shown.length;
+      return `<div class="med-row-alerts">${shown.map(x => `<div class="mra ${x.lv}"><span aria-hidden="true">${x.ic}</span> ${escapeHtml(x.t)}</div>`).join('')}${more > 0 ? `<div class="mra more">還有 ${more} 項，詳見「② 安全檢核」</div>` : ''}</div>`;
+    }
+
     function renderMedEditorList() {
       const box = document.getElementById('medEditorList');
       document.getElementById('medListCount').textContent = medList.length;
       const tabMedCnt = document.getElementById('tabMedsCount');
       if (tabMedCnt) tabMedCnt.textContent = medList.length;
       if (!medList.length) {
-        box.innerHTML = '<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:18px 0;">尚未加入藥品。請由上方搜尋加入、點「📷 拍照辨識處方箋」，或按右上角「📋 載入高齡範例」。</div>';
+        box.innerHTML = '<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:18px 0;">尚未加入藥品。請由上方搜尋加入、點「📷 掃碼／貼上處方」，或按右上角「📋 載入高齡範例」。</div>';
         return;
       }
-      box.innerHTML = medList.map((m, idx) => {
+      // 建議 1：有警示的藥排前面（只影響畫面順序，列印順序與編號不變）
+      const rank = m => m.beersLevel === 'avoid' || m.renalStatus === 'avoid' ? 0
+        : (m.beersLevel === 'caution' || m.renalStatus === 'adjust') ? 1
+        : m.hasDuplicate ? 2 : 3;
+      const order = medList.map((m, idx) => ({ m, idx })).sort((a, b) => rank(a.m) - rank(b.m) || a.idx - b.idx);
+      const cnt = { avoid: 0, caution: 0, dup: 0, ok: 0 };
+      order.forEach(({ m }) => { const r = rank(m); cnt[['avoid', 'caution', 'dup', 'ok'][r]]++; });
+      const sumEl = document.getElementById('medListSummary');
+      if (sumEl) sumEl.innerHTML = [
+        cnt.avoid ? `<span class="mls avoid">⛔ ${cnt.avoid}</span>` : '',
+        cnt.caution ? `<span class="mls caution">⚠️ ${cnt.caution}</span>` : '',
+        cnt.dup ? `<span class="mls dup">重複 ${cnt.dup}</span>` : '',
+        `<span class="mls ok">無警示 ${cnt.ok}</span>`
+      ].join('');
+      const firstOkPos = order.findIndex(o => rank(o.m) === 3);
+      box.innerHTML = order.map(({ m, idx }, pos) => {
+        const okDivider = (pos === firstOkPos && pos > 0) ? `<div class="med-ok-divider">無警示 ${cnt.ok} 項</div>` : '';
         const levelClass = m.hasDuplicate ? 'has-dup' : (m.beersLevel === 'avoid' ? 'has-avoid' : (m.beersLevel === 'caution' ? 'has-caution' : ''));
         const st = getMedSafetyStatus(m);
         const comboHtml = m.isCombo ? '<span class="combo-badge">⚠️ 複方</span>' : '';
@@ -5410,25 +5475,25 @@
               ${imgGalleryHtml}
             `;
 
-        return `
+        return `${okDivider}
           <div class="med-editor-card ${levelClass} ${m.expanded ? 'expanded' : ''}">
             <div class="med-editor-head">
               <div class="med-editor-title">
                 <input type="checkbox" ${m.checked ? 'checked' : ''} onchange="updateMedField('${m.id}', 'checked', this.checked)" title="勾選是否列印此藥" style="width:auto; transform:scale(1.1);" />
-                <span style="cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="toggleMedExpand('${m.id}')">${idx + 1}. ${escapeHtml(displayTitle)}</span>
-                <span class="src-badge ${st.color}">${st.text}</span>
+                <span class="med-row-name" style="cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="toggleMedExpand('${m.id}')" title="${escapeAttr(displayTitle)}">${idx + 1}. ${escapeHtml(displayTitle)}</span>
+                ${st.color === 'green' ? '' : `<span class="src-badge ${st.color}">${st.text}</span>`}
                 ${m.isNhiOnly ? '<span class="src-badge" style="background:#F3F4F6; color:#4B5563; border:1px solid #D1D5DB;">專案藥</span>' : ''}
-                ${dupBadgeHtml}
                 ${comboHtml}
-                ${tagHtml}
               </div>
               <div style="display:flex; gap:4px; flex-shrink:0;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="toggleMedExpand('${m.id}')">${m.expanded ? '收合' : '編輯'}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleMedExpand('${m.id}')">${m.expanded ? '收合' : '微調'}</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="removeMed('${m.id}')">刪除</button>
               </div>
             </div>
-            ${rxEditor(m)}
+            <div class="med-row-sub" onclick="toggleMedExpand('${m.id}')" title="點擊微調用法">${escapeHtml(rxSummaryZh(m))}</div>
+            ${medRowAlertsHtml(m, displayTitle)}
             <div class="med-editor-body">
+              ${rxEditor(m)}
               <div class="grounding-box ${st.color === 'red' ? 'unverified' : ''}">
                 <div style="font-weight:700; color:${st.color === 'red' ? 'var(--danger)' : 'var(--primary-dark)'};">
                   ${hasRaw
@@ -6309,186 +6374,8 @@ ${JSON.stringify(items)}
       }
     }
 
-    let rxActiveAbortController = null;
-    let rxTimerInterval = null;
-
-    // 處方箋照片前端自動壓縮（將手機 4–12 MB 原圖壓至 ~200 KB，大幅減少 4G 上傳卡死與 AI 逾時）
-    function compressRxImage(file, maxSide = 1400, quality = 0.82) {
-      return new Promise((resolve) => {
-        const fallback = () => {
-          const r = new FileReader();
-          r.onload = () => resolve({
-            base64: String(r.result || '').split(',')[1] || '',
-            mimeType: file.type || 'image/jpeg',
-            origKB: Math.round(file.size / 1024),
-            newKB: Math.round(file.size / 1024)
-          });
-          r.readAsDataURL(file);
-        };
-
-        if (!file || !/^image\//i.test(file.type || '')) { fallback(); return; }
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          try {
-            let w = img.naturalWidth || img.width;
-            let h = img.naturalHeight || img.height;
-            if (Math.max(w, h) > maxSide) {
-              const ratio = maxSide / Math.max(w, h);
-              w = Math.max(1, Math.round(w * ratio));
-              h = Math.max(1, Math.round(h * ratio));
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            const base64 = dataUrl.split(',')[1] || '';
-            const newKB = Math.max(1, Math.round((base64.length * 3) / 4 / 1024));
-            URL.revokeObjectURL(url);
-            resolve({
-              base64,
-              mimeType: 'image/jpeg',
-              origKB: Math.max(1, Math.round(file.size / 1024)),
-              newKB
-            });
-          } catch (_) {
-            URL.revokeObjectURL(url);
-            fallback();
-          }
-        };
-        img.onerror = () => { URL.revokeObjectURL(url); fallback(); };
-        img.src = url;
-      });
-    }
-
-    function stopRxTimer() {
-      if (rxTimerInterval) {
-        clearInterval(rxTimerInterval);
-        rxTimerInterval = null;
-      }
-      const btnRun = document.getElementById('btnAnalyzeRx');
-      const btnCancel = document.getElementById('btnCancelRx');
-      if (btnRun) btnRun.disabled = false;
-      if (btnCancel) btnCancel.style.display = 'none';
-    }
-
-    function cancelPrescriptionAnalysis() {
-      if (rxActiveAbortController) {
-        rxActiveAbortController.abort('USER_CANCELLED');
-        rxActiveAbortController = null;
-      }
-      stopRxTimer();
-      const status = document.getElementById('rxStatus');
-      if (status) {
-        status.innerHTML = `<div class="rx-progress-box">⏹️ 已取消辨識，已為您切換回手動搜尋輸入。</div>`;
-      }
-      focusManualDrugSearch();
-    }
-
-    function focusManualDrugSearch() {
-      toggleRxPanel(false);
-      const inp = document.getElementById('searchInput');
-      if (inp) {
-        inp.focus();
-        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }
-
-    async function analyzePrescription() {
-      const fileInput = document.getElementById('rxImageInput');
-      if (!fileInput.files || !fileInput.files[0]) { alert('請先選擇處方箋照片！'); return; }
-      const status = document.getElementById('rxStatus');
-      const box = document.getElementById('rxResults');
-      const btnRun = document.getElementById('btnAnalyzeRx');
-      const btnCancel = document.getElementById('btnCancelRx');
-
-      // 若先前仍有未結束的請求，先中斷
-      if (rxActiveAbortController) rxActiveAbortController.abort('USER_CANCELLED');
-      rxActiveAbortController = new AbortController();
-      box.innerHTML = '';
-      if (btnRun) btnRun.disabled = true;
-      if (btnCancel) btnCancel.style.display = 'inline-flex';
-
-      const startTs = Date.now();
-      let stageMsg = '⏳ 正在壓縮最佳化處方箋照片...';
-      const renderProgress = () => {
-        const sec = Math.floor((Date.now() - startTs) / 1000);
-        status.innerHTML = `
-          <div class="rx-progress-box">
-            <div><strong>${escapeHtml(stageMsg)}</strong></div>
-            <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">已等待 ${sec} 秒（系統設有自動超時上限，最久約 30 秒，不等可直接點「取消，改手打」）</div>
-          </div>
-        `;
-      };
-      renderProgress();
-      rxTimerInterval = setInterval(renderProgress, 1000);
-
-      try {
-        const file = fileInput.files[0];
-        const imgInfo = await compressRxImage(file, 1400, 0.82);
-        if (rxActiveAbortController.signal.aborted) return;
-
-        const sizeNote = imgInfo.origKB > imgInfo.newKB + 30
-          ? `（已壓縮 ${imgInfo.origKB} KB → ${imgInfo.newKB} KB）`
-          : '';
-        stageMsg = `📤 照片準備完成${sizeNote}，正在呼叫 AI 辨識...`;
-        renderProgress();
-
-        const prompt = `你是一位台灣藥師，請辨識這張處方箋上所有藥品（含健保碼若有印出），並將醫囑頻次（QD/BID/TID/HS/AC/PC）翻成台灣繁體中文高齡白話用法。
-回傳純 JSON 陣列：[{"drug_name":"藥名","nhi_code":"10碼健保碼或空字串","dosage_text":"每天早晚飯後各吃1顆"}]`;
-
-        const items = await callGeminiAPI([
-          { text: prompt },
-          { inlineData: { mimeType: imgInfo.mimeType, data: imgInfo.base64 } }
-        ], {
-          timeoutMs: 15000,
-          totalBudgetMs: 32000,
-          signal: rxActiveAbortController.signal,
-          onProgress: (msg) => { stageMsg = msg; renderProgress(); }
-        });
-
-        stopRxTimer();
-        rxActiveAbortController = null;
-        if (!items) { status.innerHTML = ''; return; }
-
-        const totalSec = ((Date.now() - startTs) / 1000).toFixed(1);
-        if (!Array.isArray(items) || !items.length) {
-          status.innerHTML = `
-            <div class="rx-progress-box is-error">
-              <div>⚠️ 未辨識到藥品（可能是照片較模糊或光線不足）。</div>
-              <div class="rx-progress-actions">
-                <button type="button" class="btn btn-outline btn-sm" onclick="analyzePrescription()">🔄 重新辨識</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="focusManualDrugSearch()">⌨️ 改用手動搜尋</button>
-              </div>
-            </div>
-          `;
-          return;
-        }
-        showParsedRxReview(items, {
-          sourceLabel: `AI 辨識（${geminiLastWorkingModel || 'Gemini'}，耗時 ${totalSec} 秒）`
-        });
-      } catch (err) {
-        stopRxTimer();
-        rxActiveAbortController = null;
-        if (err && (err.isCancelled || err.message === 'USER_CANCELLED')) return;
-        status.innerHTML = `
-          <div class="rx-progress-box is-error">
-            <div>❌ ${escapeHtml(err.message || '辨識失敗')}</div>
-            <div class="rx-progress-actions">
-              <button type="button" class="btn btn-outline btn-sm" onclick="analyzePrescription()">🔄 再試一次</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="focusManualDrugSearch()">⌨️ 立刻改用手動搜尋</button>
-            </div>
-          </div>
-        `;
-      }
-    }
-
     // =========================================================================
-    // 5B. v47 三合一免 API 處方輸入引擎（健保 QR 掃碼 ＋ 拍照框選離線英文 OCR ＋ 批次貼上 ＋ 多候選模糊比對）
+    // 5B. 處方輸入引擎（健保 QR 掃碼／條碼槍 ＋ 批次貼上 ＋ 多候選模糊比對）
     // =========================================================================
     let rxQrStream = null;
     let rxQrRafId = null;
@@ -6496,11 +6383,6 @@ ${JSON.stringify(items)}
     let rxQrBufferMeta = null;
     let rxQrScannedHashes = new Set();
 
-    let rxCropImg = null;
-    let rxCropRect = { x: 0.04, y: 0.28, w: 0.92, h: 0.42 }; // 正規化比例 0..1
-    let rxCropDrag = null;
-    let rxCropBound = false;
-    let rxOfflineOcrCancelled = false;
 
     function switchRxInputMode(mode, btnEl) {
       document.querySelectorAll('#rxInlinePanel .rx-mode-tab').forEach(b => b.classList.remove('active'));
@@ -6511,9 +6393,6 @@ ${JSON.stringify(items)}
       if (mode !== 'qr') stopQrCamera();
       if (mode === 'qr' && window.innerWidth > 960) {
         setTimeout(() => document.getElementById('rxQrTextInput')?.focus(), 50);
-      }
-      if (mode === 'crop' && rxCropImg) {
-        setTimeout(drawCropCanvas, 50);
       }
     }
 
@@ -7168,927 +7047,13 @@ ${JSON.stringify(items)}
           if (matchedAny) break;
         }
         if (!matchedAny && !sawOtherQr) {
-          status.innerHTML = `<div class="rx-progress-box is-error">⚠️ 未在照片中讀出 QR Code（可能太遠、模糊或反光）。建議只近拍 QR Code，或切到「⚡ 電腦RapidOCR」辨識文字！</div>`;
+          status.innerHTML = `<div class="rx-progress-box is-error">⚠️ 未在照片中讀出 QR Code（可能太遠、模糊或反光）。建議只近拍 QR Code 再試一次，或改用「批次貼上」、上方搜尋手動加入。</div>`;
         }
       } catch (err) {
         status.innerHTML = `<div class="rx-progress-box is-error">❌ 解析 QR 照片失敗：${escapeHtml(err.message || '')}</div>`;
       } finally {
         inputEl.value = '';
       }
-    }
-
-    // --- 模式 2：互動式框選畫布（觸控＋滑鼠）＋ 藥局電腦本機 RapidOCR 伺服器連線 ---
-    let rxRapidOcrAbort = null;
-
-    function normalizeOcrServerUrl(raw) {
-      return String(raw || '').trim().replace(/\/+$/, '');
-    }
-
-    function getLocalOcrUrl() {
-      const inp = document.getElementById('localOcrUrlInput');
-      const val = normalizeOcrServerUrl(inp?.value || localStorage.getItem('carerx_local_ocr_url') || 'http://127.0.0.1:8765');
-      return val || 'http://127.0.0.1:8765';
-    }
-
-    function saveLocalOcrUrl(customUrl) {
-      const inp = document.getElementById('localOcrUrlInput');
-      const setInp = document.getElementById('settingsLocalOcrUrl');
-      const url = normalizeOcrServerUrl(customUrl !== undefined ? customUrl : (inp?.value || ''));
-      if (url) localStorage.setItem('carerx_local_ocr_url', url);
-      if (inp && inp.value !== url) inp.value = url;
-      if (setInp && setInp.value !== url) setInp.value = url;
-    }
-
-    function syncLocalOcrUrlFromSettings() {
-      const setInp = document.getElementById('settingsLocalOcrUrl');
-      saveLocalOcrUrl(setInp?.value || '');
-    }
-
-    function initLocalOcrFromUrlOrStorage() {
-      const params = new URLSearchParams(window.location.search);
-      const fromParam = normalizeOcrServerUrl(params.get('ocr') || '');
-      const saved = normalizeOcrServerUrl(localStorage.getItem('carerx_local_ocr_url') || 'http://127.0.0.1:8765');
-      const finalUrl = fromParam || saved;
-      saveLocalOcrUrl(finalUrl);
-
-      if (fromParam) {
-        // 透過電腦端 QR Code 一鍵配對進來：清掉網址參數、自動展開 RapidOCR 頁籤並測試連線！
-        try {
-          params.delete('ocr');
-          const cleanQs = params.toString();
-          const cleanUrl = window.location.pathname + (cleanQs ? '?' + cleanQs : '') + window.location.hash;
-          window.history.replaceState({}, '', cleanUrl);
-        } catch (_) {}
-        toggleRxPanel(true);
-        const cropTab = document.querySelector('#rxInlinePanel .rx-mode-tab[data-rxmode="crop"]');
-        switchRxInputMode('crop', cropTab);
-        setTimeout(() => testLocalOcrServer(false), 300);
-      }
-    }
-
-    async function testLocalOcrServer(fromSettings = false) {
-      const url = getLocalOcrUrl();
-      const badge = document.getElementById('localOcrConnBadge');
-      const stSet = document.getElementById('settingsLocalOcrStatus');
-      const rxSt = document.getElementById('rxStatus');
-      if (badge) { badge.className = 'src-badge yellow'; badge.textContent = '⏳ 連線測試中...'; }
-      if (stSet && fromSettings) { stSet.style.color = 'var(--primary)'; stSet.textContent = '⏳ 正在連線測試 ' + url + ' ...'; }
-
-      // HTTPS 網頁連 http://192.168.x.x 會被瀏覽器 Mixed Content 封鎖，提早給明確引導
-      if (window.location.protocol === 'https:' && /^http:\/\/(?!127\.0\.0\.1|localhost)/i.test(url)) {
-        const msg = '⚠️ 手機開啟 HTTPS 網頁無法連區網 http://，請在電腦執行「3_啟動手機連線OCR(免費HTTPS).bat」取得 https://xxx.trycloudflare.com 網址！';
-        if (badge) { badge.className = 'src-badge red'; badge.textContent = '❌ 需用 HTTPS 通道'; }
-        if (stSet) { stSet.style.color = 'var(--danger)'; stSet.textContent = msg; }
-        if (!fromSettings && rxSt) rxSt.innerHTML = `<div class="rx-progress-box is-error">${escapeHtml(msg)}</div>`;
-        return false;
-      }
-
-      try {
-        const res = await fetchWithTimeout(`${url}/health`, 6000);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!data || !data.ok) throw new Error('伺服器回應格式異常');
-        const okMsg = `✅ 已連線 ${data.engine || 'RapidOCR'}（0 元・無限次）`;
-        if (badge) { badge.className = 'src-badge green'; badge.textContent = '🟢 已連線 RapidOCR'; }
-        if (stSet) { stSet.style.color = 'var(--ok-text)'; stSet.textContent = okMsg; }
-        if (!fromSettings && rxSt) rxSt.innerHTML = `<div class="rx-progress-box is-ok">${escapeHtml(okMsg)}！現在可直接選取處方照片框選辨識。</div>`;
-        return true;
-      } catch (err) {
-        const errMsg = `❌ 連不到 RapidOCR 伺服器（${url}）。請確認藥局電腦已開啟「3_啟動手機連線OCR(免費HTTPS).bat」（或電腦本機「2_啟動電腦本機OCR.bat」）。`;
-        if (badge) { badge.className = 'src-badge red'; badge.textContent = '🔴 未連線'; }
-        if (stSet) { stSet.style.color = 'var(--danger)'; stSet.textContent = errMsg; }
-        if (!fromSettings && rxSt) rxSt.innerHTML = `<div class="rx-progress-box is-error">${escapeHtml(errMsg)}</div>`;
-        return false;
-      }
-    }
-
-    function loadCropperImage(inputEl) {
-      const file = inputEl?.files?.[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        rxCropImg = img;
-        rxCropRect = { x: 0.04, y: 0.28, w: 0.92, h: 0.42 };
-        document.getElementById('rxCropWorkspace').style.display = 'block';
-        bindCropCanvasEvents();
-        drawCropCanvas();
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        alert('無法讀取圖片，請重新選擇照片。');
-      };
-      img.src = url;
-    }
-
-    function resetCropRect(preset) {
-      rxCropRect = preset === 'full'
-        ? { x: 0.01, y: 0.01, w: 0.98, h: 0.98 }
-        : { x: 0.04, y: 0.28, w: 0.92, h: 0.42 };
-      drawCropCanvas();
-    }
-
-    function rotateCropImage90() {
-      if (!rxCropImg) return;
-      const c = document.createElement('canvas');
-      c.width = rxCropImg.naturalHeight || rxCropImg.height;
-      c.height = rxCropImg.naturalWidth || rxCropImg.width;
-      const ctx = c.getContext('2d');
-      ctx.translate(c.width / 2, c.height / 2);
-      ctx.rotate(Math.PI / 2);
-      ctx.drawImage(rxCropImg, -rxCropImg.width / 2, -rxCropImg.height / 2);
-      const rotated = new Image();
-      rotated.onload = () => {
-        rxCropImg = rotated;
-        drawCropCanvas();
-      };
-      rotated.src = c.toDataURL('image/jpeg', 0.92);
-    }
-
-    function drawCropCanvas() {
-      const canvas = document.getElementById('rxCropCanvas');
-      if (!canvas || !rxCropImg) return;
-      const maxW = Math.min(760, Math.max(300, (canvas.parentElement?.clientWidth || 440) * 1.5));
-      const scale = maxW / rxCropImg.width;
-      canvas.width = Math.round(rxCropImg.width * scale);
-      canvas.height = Math.round(rxCropImg.height * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(rxCropImg, 0, 0, canvas.width, canvas.height);
-
-      const rx = rxCropRect.x * canvas.width;
-      const ry = rxCropRect.y * canvas.height;
-      const rw = rxCropRect.w * canvas.width;
-      const rh = rxCropRect.h * canvas.height;
-
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
-      ctx.fillRect(0, 0, canvas.width, ry);
-      ctx.fillRect(0, ry + rh, canvas.width, canvas.height - (ry + rh));
-      ctx.fillRect(0, ry, rx, rh);
-      ctx.fillRect(rx + rw, ry, canvas.width - (rx + rw), rh);
-
-      ctx.strokeStyle = '#34D399';
-      ctx.lineWidth = Math.max(2.5, canvas.width / 240);
-      ctx.setLineDash([8, 5]);
-      ctx.strokeRect(rx, ry, rw, rh);
-      ctx.setLineDash([]);
-
-      const hs = Math.max(11, canvas.width / 44);
-      ctx.fillStyle = '#10B981';
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      for (const [cx, cy] of [[rx, ry], [rx + rw, ry], [rx, ry + rh], [rx + rw, ry + rh]]) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, hs / 1.7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
-
-    function bindCropCanvasEvents() {
-      if (rxCropBound) return;
-      const canvas = document.getElementById('rxCropCanvas');
-      if (!canvas) return;
-      rxCropBound = true;
-
-      const getNormPt = (e) => {
-        const rect = canvas.getBoundingClientRect();
-        return {
-          x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
-          y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height))
-        };
-      };
-
-      canvas.addEventListener('pointerdown', (e) => {
-        if (!rxCropImg) return;
-        canvas.setPointerCapture(e.pointerId);
-        const pt = getNormPt(e);
-        const r = rxCropRect;
-        const tol = 0.065;
-        let mode = 'draw';
-        if (Math.hypot(pt.x - r.x, pt.y - r.y) < tol) mode = 'tl';
-        else if (Math.hypot(pt.x - (r.x + r.w), pt.y - r.y) < tol) mode = 'tr';
-        else if (Math.hypot(pt.x - r.x, pt.y - (r.y + r.h)) < tol) mode = 'bl';
-        else if (Math.hypot(pt.x - (r.x + r.w), pt.y - (r.y + r.h)) < tol) mode = 'br';
-        else if (pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h) mode = 'move';
-        rxCropDrag = { mode, startPt: pt, orig: { ...r } };
-      });
-
-      canvas.addEventListener('pointermove', (e) => {
-        if (!rxCropDrag) return;
-        const pt = getNormPt(e);
-        const d = rxCropDrag;
-        const o = d.orig;
-        const minSize = 0.06;
-        if (d.mode === 'move') {
-          const dx = pt.x - d.startPt.x;
-          const dy = pt.y - d.startPt.y;
-          rxCropRect.x = Math.min(1 - o.w, Math.max(0, o.x + dx));
-          rxCropRect.y = Math.min(1 - o.h, Math.max(0, o.y + dy));
-        } else if (d.mode === 'draw') {
-          rxCropRect = {
-            x: Math.min(d.startPt.x, pt.x),
-            y: Math.min(d.startPt.y, pt.y),
-            w: Math.max(minSize, Math.abs(pt.x - d.startPt.x)),
-            h: Math.max(minSize, Math.abs(pt.y - d.startPt.y))
-          };
-        } else {
-          let x1 = o.x, y1 = o.y, x2 = o.x + o.w, y2 = o.y + o.h;
-          if (d.mode.includes('l')) x1 = Math.min(x2 - minSize, pt.x);
-          if (d.mode.includes('r')) x2 = Math.max(x1 + minSize, pt.x);
-          if (d.mode.includes('t')) y1 = Math.min(y2 - minSize, pt.y);
-          if (d.mode.includes('b')) y2 = Math.max(y1 + minSize, pt.y);
-          rxCropRect = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
-        }
-        drawCropCanvas();
-      });
-
-      const endDrag = () => { rxCropDrag = null; };
-      canvas.addEventListener('pointerup', endDrag);
-      canvas.addEventListener('pointercancel', endDrag);
-    }
-
-    // =========================================================================
-    // 5C. v51 瀏覽器內建 PaddleOCR（PP-OCRv4 ONNX Runtime Web）純前端深度學習引擎
-    //     - 0 元、無次數上限、跨電腦與手機免裝軟體、圖片 100% 留在本機瀏覽器
-    //     - 內建「粗網格紙張包絡線均光去陰影」＋ DBNet 連通域還原 ＋ PP-OCRv4(h=48) CTC ＋ (x,y) 座標表格列重建
-    // =========================================================================
-    const ORT_WEB_CDN_PRIMARY = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
-    const ORT_WEB_CDN_BACKUP  = 'https://unpkg.com/onnxruntime-web@1.17.3/dist/';
-
-    const browserPaddleState = {
-      detSession: null,
-      recSession: null,
-      dictChars: null, // dictChars[0] = '' (blank), 1..N = chars, last = ' '
-      ready: false,
-      loadingPromise: null,
-      localBuffers: { det: null, rec: null, keysText: null }
-    };
-
-    function updatePaddleModelBadge(cls, text, detailMsg = '') {
-      const badge = document.getElementById('paddleModelBadge');
-      const st = document.getElementById('paddleModelStatus');
-      if (badge) { badge.className = 'src-badge ' + cls; badge.textContent = text; }
-      if (st && detailMsg !== '') st.innerHTML = detailMsg;
-    }
-
-    async function loadLocalPaddleModelFiles(event) {
-      const files = Array.from(event?.target?.files || []);
-      if (!files.length) return;
-      let loaded = [];
-      for (const f of files) {
-        const nm = (f.name || '').toLowerCase();
-        if (nm.endsWith('.onnx') && nm.includes('det')) {
-          browserPaddleState.localBuffers.det = new Uint8Array(await f.arrayBuffer());
-          loaded.push('det.onnx');
-        } else if (nm.endsWith('.onnx') && nm.includes('rec')) {
-          browserPaddleState.localBuffers.rec = new Uint8Array(await f.arrayBuffer());
-          loaded.push('rec.onnx');
-        } else if (nm.endsWith('.txt')) {
-          browserPaddleState.localBuffers.keysText = await f.text();
-          loaded.push('keys.txt');
-        }
-      }
-      browserPaddleState.ready = false;
-      browserPaddleState.detSession = null;
-      browserPaddleState.recSession = null;
-      browserPaddleState.loadingPromise = null;
-      const got = [];
-      if (browserPaddleState.localBuffers.det) got.push('det.onnx');
-      if (browserPaddleState.localBuffers.rec) got.push('rec.onnx');
-      if (browserPaddleState.localBuffers.keysText) got.push('keys.txt');
-      updatePaddleModelBadge(
-        got.length === 3 ? 'green' : 'yellow',
-        got.length === 3 ? '🟢 已手動載入 3 個模型檔' : `已載入 ${got.length}/3 檔`,
-        `已載入本機檔案：<code>${escapeHtml(got.join('、') || '無')}</code>`
-      );
-    }
-
-    async function fetchFirstOkBuffer(urls, asText = false) {
-      let lastErr = null;
-      for (const u of urls) {
-        try {
-          const res = await fetch(u, { cache: 'force-cache' });
-          if (res && res.ok) {
-            return asText ? await res.text() : new Uint8Array(await res.arrayBuffer());
-          }
-          lastErr = new Error(`HTTP ${res.status} (${u})`);
-        } catch (e) {
-          lastErr = e;
-        }
-      }
-      throw lastErr || new Error('模型檔案無法讀取');
-    }
-
-    async function loadOrtRuntimeOnce(onProgress) {
-      if (window.ort && window.ort.InferenceSession) return;
-      let usedBase = ORT_WEB_CDN_PRIMARY;
-      try {
-        onProgress('⬇️ 載入 ONNX WebAssembly 推理引擎（首次載入後離線快取）...');
-        await loadExternalScriptOnce(ORT_WEB_CDN_PRIMARY + 'ort.min.js', () => Boolean(window.ort && window.ort.InferenceSession));
-      } catch (_) {
-        usedBase = ORT_WEB_CDN_BACKUP;
-        await loadExternalScriptOnce(ORT_WEB_CDN_BACKUP + 'ort.min.js', () => Boolean(window.ort && window.ort.InferenceSession));
-      }
-      // GitHub Pages 不提供 COOP/COEP 標頭，固定走單執行緒 SIMD WASM（相容所有手機與電腦瀏覽器！）
-      window.ort.env.wasm.numThreads = 1;
-      window.ort.env.wasm.simd = true;
-      window.ort.env.wasm.proxy = false;
-      window.ort.env.wasm.wasmPaths = usedBase;
-    }
-
-    function parsePaddleKeysText(txt) {
-      const lines = String(txt || '').replace(/\r/g, '').split('\n');
-      // 去掉末尾因檔案換行產生的最後一個空元素，但保留字元本身
-      while (lines.length && lines[lines.length - 1] === '') lines.pop();
-      // Index 0 為 CTC blank token
-      return ['', ...lines];
-    }
-
-    async function ensureBrowserPaddleOcrReady(onProgress = () => {}) {
-      if (browserPaddleState.ready && browserPaddleState.detSession && browserPaddleState.recSession && browserPaddleState.dictChars) {
-        return browserPaddleState;
-      }
-      if (browserPaddleState.loadingPromise) {
-        return browserPaddleState.loadingPromise;
-      }
-
-      browserPaddleState.loadingPromise = (async () => {
-        try {
-          await loadOrtRuntimeOnce(onProgress);
-
-          onProgress('⬇️ 載入文字偵測模型 det.onnx（約 4.7 MB，首次載入後即快取於本機）...');
-          const detBuf = browserPaddleState.localBuffers.det || await fetchFirstOkBuffer([
-            './models/det.onnx',
-            './models/ch_PP-OCRv4_det_infer.onnx'
-          ], false);
-
-          onProgress('⬇️ 載入中英文辨識模型 rec.onnx（約 10.9 MB，首次載入後即快取於本機）...');
-          const recBuf = browserPaddleState.localBuffers.rec || await fetchFirstOkBuffer([
-            './models/rec.onnx',
-            './models/ch_PP-OCRv4_rec_infer.onnx'
-          ], false);
-
-          onProgress('⬇️ 載入繁簡中英文字典 keys.txt...');
-          const keysTxt = browserPaddleState.localBuffers.keysText || await fetchFirstOkBuffer([
-            './models/keys.txt',
-            './models/ppocr_keys_v1.txt'
-          ], true);
-
-          onProgress('🧠 初始化瀏覽器 PaddleOCR（PP-OCRv4）神經網路...');
-          const sessOpts = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
-          browserPaddleState.detSession = await window.ort.InferenceSession.create(detBuf, sessOpts);
-          browserPaddleState.recSession = await window.ort.InferenceSession.create(recBuf, sessOpts);
-          browserPaddleState.dictChars = parsePaddleKeysText(keysTxt);
-          browserPaddleState.ready = true;
-          updatePaddleModelBadge('green', '🟢 模型已就緒（離線可用）', '✅ 已成功載入 <code>det.onnx</code>、<code>rec.onnx</code> 與字典（共 ' + (browserPaddleState.dictChars.length - 1).toLocaleString() + ' 字元）。');
-          return browserPaddleState;
-        } catch (err) {
-          browserPaddleState.loadingPromise = null;
-          browserPaddleState.ready = false;
-          const isMissing = /404|Failed to fetch|無法讀取/i.test(String(err?.message || ''));
-          if (isMissing) {
-            const guide = '找不到網站的 ./models/det.onnx、rec.onnx 或 keys.txt。請先執行 Colab 的「CareRx_Extract_PaddleOCR_Models.ipynb」下載 models/ 資料夾，放入 GitHub 專案根目錄並 Push 一次即可永久免安裝使用！';
-            updatePaddleModelBadge('red', '🔴 尚未上傳 models/', escapeHtml(guide));
-            throw new Error(guide);
-          }
-          updatePaddleModelBadge('red', '🔴 載入失敗', escapeHtml(err?.message || '模型初始化失敗'));
-          throw err;
-        }
-      })();
-
-      return browserPaddleState.loadingPromise;
-    }
-
-    async function checkPaddleOcrModelsHealth() {
-      updatePaddleModelBadge('yellow', '⏳ 檢查預載中...', '⏳ 正在載入與驗證 ONNX 引擎及 ./models/ 檔案...');
-      try {
-        await ensureBrowserPaddleOcrReady((msg) => {
-          const st = document.getElementById('paddleModelStatus');
-          if (st) st.textContent = msg;
-        });
-      } catch (_) {}
-    }
-
-    // 柔和均光去陰影（粗網格 20×14 紙張 90 百分位亮度包絡線：只抬亮手機陰影，絕不把黑字洗淡！）
-    function normalizeCropIlluminationCanvas(srcCanvas) {
-      const w = srcCanvas.width;
-      const h = srcCanvas.height;
-      const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const d = imgData.data;
-
-      const gx = 20, gy = 14;
-      const gridCanvas = document.createElement('canvas');
-      gridCanvas.width = gx;
-      gridCanvas.height = gy;
-      const gCtx = gridCanvas.getContext('2d');
-      const gImg = gCtx.createImageData(gx, gy);
-      const gd = gImg.data;
-      const cellLums = [];
-
-      for (let r = 0; r < gy; r++) {
-        const y0 = Math.floor((r * h) / gy);
-        const y1 = Math.max(y0 + 1, Math.min(h, Math.floor(((r + 1) * h) / gy)));
-        for (let c = 0; c < gx; c++) {
-          const x0 = Math.floor((c * w) / gx);
-          const x1 = Math.max(x0 + 1, Math.min(w, Math.floor(((c + 1) * w) / gx)));
-          const stepY = Math.max(1, Math.floor((y1 - y0) / 14));
-          const stepX = Math.max(1, Math.floor((x1 - x0) / 14));
-          const rs = [], gs = [], bs = [];
-          for (let y = y0; y < y1; y += stepY) {
-            const rowOff = y * w * 4;
-            for (let x = x0; x < x1; x += stepX) {
-              const p = rowOff + x * 4;
-              rs.push(d[p]); gs.push(d[p + 1]); bs.push(d[p + 2]);
-            }
-          }
-          rs.sort((a, b) => a - b);
-          gs.sort((a, b) => a - b);
-          bs.sort((a, b) => a - b);
-          const k = Math.min(rs.length - 1, Math.floor(rs.length * 0.90));
-          const pr = rs[k] || 240, pg = gs[k] || 240, pb = bs[k] || 240;
-          const gp = (r * gx + c) * 4;
-          gd[gp] = pr; gd[gp + 1] = pg; gd[gp + 2] = pb; gd[gp + 3] = 255;
-          cellLums.push(0.299 * pr + 0.587 * pg + 0.114 * pb);
-        }
-      }
-
-      cellLums.sort((a, b) => a - b);
-      const p8 = cellLums[Math.floor(cellLums.length * 0.08)] || 0;
-      const p92 = cellLums[Math.min(cellLums.length - 1, Math.floor(cellLums.length * 0.92))] || 255;
-      const meanL = cellLums.reduce((s, v) => s + v, 0) / Math.max(1, cellLums.length);
-      // 若畫面受光本來就很均勻明亮，原圖直接送 PaddleOCR 最自然
-      if ((p92 - p8) < 26 && meanL > 145) return srcCanvas;
-
-      gCtx.putImageData(gImg, 0, 0);
-      const bgCanvas = document.createElement('canvas');
-      bgCanvas.width = w;
-      bgCanvas.height = h;
-      const bgCtx = bgCanvas.getContext('2d', { willReadFrequently: true });
-      bgCtx.imageSmoothingEnabled = true;
-      bgCtx.imageSmoothingQuality = 'high';
-      bgCtx.drawImage(gridCanvas, 0, 0, w, h);
-      const bgData = bgCtx.getImageData(0, 0, w, h).data;
-
-      for (let i = 0; i < d.length; i += 4) {
-        const nr = Math.min(255, (245 * d[i]) / Math.max(40, bgData[i]));
-        const ng = Math.min(255, (245 * d[i + 1]) / Math.max(40, bgData[i + 1]));
-        const nb = Math.min(255, (245 * d[i + 2]) / Math.max(40, bgData[i + 2]));
-        d[i]     = Math.min(255, Math.round(0.82 * nr + 0.18 * d[i]));
-        d[i + 1] = Math.min(255, Math.round(0.82 * ng + 0.18 * d[i + 1]));
-        d[i + 2] = Math.min(255, Math.round(0.82 * nb + 0.18 * d[i + 2]));
-      }
-      ctx.putImageData(imgData, 0, 0);
-      return srcCanvas;
-    }
-
-    function buildCroppedCanvasForPaddle() {
-      const sx = Math.round(rxCropRect.x * rxCropImg.width);
-      const sy = Math.round(rxCropRect.y * rxCropImg.height);
-      const sw = Math.max(20, Math.round(rxCropRect.w * rxCropImg.width));
-      const sh = Math.max(20, Math.round(rxCropRect.h * rxCropImg.height));
-      const maxSide = 1280;
-      const ratio = Math.max(sw, sh) > maxSide ? (maxSide / Math.max(sw, sh)) : 1;
-      const out = document.createElement('canvas');
-      out.width = Math.max(32, Math.round(sw * ratio));
-      out.height = Math.max(32, Math.round(sh * ratio));
-      const ctx = out.getContext('2d', { willReadFrequently: true });
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, out.width, out.height);
-      ctx.drawImage(rxCropImg, sx, sy, sw, sh, 0, 0, out.width, out.height);
-      return normalizeCropIlluminationCanvas(out);
-    }
-
-    // 階段 A：PP-OCRv4 DBNet 文字偵測（純 JS 連通域＋unclip 擴張）
-    async function runPaddleDetOnCanvas(srcCanvas) {
-      const origW = srcCanvas.width;
-      const origH = srcCanvas.height;
-      const maxSide = 960;
-      let ratio = 1;
-      if (Math.max(origW, origH) > maxSide) ratio = maxSide / Math.max(origW, origH);
-      else if (Math.max(origW, origH) < 600) ratio = Math.min(1.5, 768 / Math.max(origW, origH));
-
-      const detW = Math.max(32, Math.round((origW * ratio) / 32) * 32);
-      const detH = Math.max(32, Math.round((origH * ratio) / 32) * 32);
-
-      const detCanvas = document.createElement('canvas');
-      detCanvas.width = detW;
-      detCanvas.height = detH;
-      const dCtx = detCanvas.getContext('2d', { willReadFrequently: true });
-      dCtx.drawImage(srcCanvas, 0, 0, detW, detH);
-      const rgba = dCtx.getImageData(0, 0, detW, detH).data;
-
-      const plane = detW * detH;
-      const inputFloat = new Float32Array(3 * plane);
-      // PaddleOCR DBNet 標準輸入：BGR 通道 ＋ ImageNet mean/std
-      const m0 = 0.485, m1 = 0.456, m2 = 0.406;
-      const s0 = 0.229, s1 = 0.224, s2 = 0.225;
-      for (let i = 0; i < plane; i++) {
-        const p = i * 4;
-        const r = rgba[p] / 255.0;
-        const g = rgba[p + 1] / 255.0;
-        const b = rgba[p + 2] / 255.0;
-        inputFloat[i] = (b - m0) / s0;
-        inputFloat[plane + i] = (g - m1) / s1;
-        inputFloat[2 * plane + i] = (r - m2) / s2;
-      }
-
-      const detSess = browserPaddleState.detSession;
-      const inName = detSess.inputNames[0];
-      const outName = detSess.outputNames[0];
-      const tensor = new window.ort.Tensor('float32', inputFloat, [1, 3, detH, detW]);
-      const feeds = {};
-      feeds[inName] = tensor;
-      const results = await detSess.run(feeds);
-      const prob = results[outName].data;
-
-      // 4-連通域 BFS 尋找文字核心並執行 DBNet unclip 擴張
-      const thresh = 0.30;
-      const boxThresh = 0.50;
-      const visited = new Uint8Array(plane);
-      const queue = new Int32Array(plane);
-      const scaleX = origW / detW;
-      const scaleY = origH / detH;
-      const boxes = [];
-
-      for (let y = 0; y < detH; y++) {
-        const rowBase = y * detW;
-        for (let x = 0; x < detW; x++) {
-          const startIdx = rowBase + x;
-          if (visited[startIdx] || prob[startIdx] <= thresh) continue;
-
-          let qHead = 0, qTail = 0;
-          queue[qTail++] = startIdx;
-          visited[startIdx] = 1;
-          let minX = x, maxX = x, minY = y, maxY = y;
-          let probSum = 0;
-
-          while (qHead < qTail) {
-            const cur = queue[qHead++];
-            const cy = (cur / detW) | 0;
-            const cx = cur - cy * detW;
-            probSum += prob[cur];
-            if (cx < minX) minX = cx;
-            if (cx > maxX) maxX = cx;
-            if (cy < minY) minY = cy;
-            if (cy > maxY) maxY = cy;
-
-            if (cx > 0) {
-              const ni = cur - 1;
-              if (!visited[ni] && prob[ni] > thresh) { visited[ni] = 1; queue[qTail++] = ni; }
-            }
-            if (cx + 1 < detW) {
-              const ni = cur + 1;
-              if (!visited[ni] && prob[ni] > thresh) { visited[ni] = 1; queue[qTail++] = ni; }
-            }
-            if (cy > 0) {
-              const ni = cur - detW;
-              if (!visited[ni] && prob[ni] > thresh) { visited[ni] = 1; queue[qTail++] = ni; }
-            }
-            if (cy + 1 < detH) {
-              const ni = cur + detW;
-              if (!visited[ni] && prob[ni] > thresh) { visited[ni] = 1; queue[qTail++] = ni; }
-            }
-          }
-
-          const bw = maxX - minX + 1;
-          const bh = maxY - minY + 1;
-          const meanProb = probSum / qTail;
-          if (bw < 3 || bh < 3 || qTail < 10 || meanProb < boxThresh) continue;
-
-          const dUnclip = (bw * bh * 1.55) / (2.0 * (bw + bh));
-          const padY = Math.max(2, Math.min(dUnclip * 0.85, bh * 0.55));
-          const padX = Math.max(3, Math.min(dUnclip * 1.25, bh * 1.0));
-
-          const x1 = Math.max(0, Math.floor((minX - padX) * scaleX));
-          const y1 = Math.max(0, Math.floor((minY - padY) * scaleY));
-          const x2 = Math.min(origW, Math.ceil((maxX + 1 + padX) * scaleX));
-          const y2 = Math.min(origH, Math.ceil((maxY + 1 + padY) * scaleY));
-          if ((x2 - x1) >= 6 && (y2 - y1) >= 6) {
-            boxes.push({ x: x1, y: y1, w: x2 - x1, h: y2 - y1, detScore: meanProb });
-          }
-        }
-      }
-
-      // 依由上到下、由左到右預先排序，並限制上限避免極端誤框卡死手機
-      boxes.sort((a, b) => (Math.abs(a.y - b.y) < 12 ? (a.x - b.x) : (a.y - b.y)));
-      return boxes.slice(0, 110);
-    }
-
-    // 階段 B：PP-OCRv4 文字辨識（h=48 動態寬度 ＋ CTC Greedy Decode）
-    async function runPaddleRecOnBoxes(srcCanvas, boxes, onProgress) {
-      const recSess = browserPaddleState.recSession;
-      const inName = recSess.inputNames[0];
-      const outName = recSess.outputNames[0];
-      const dict = browserPaddleState.dictChars;
-      const recH = 48;
-      const stripCanvas = document.createElement('canvas');
-      const sCtx = stripCanvas.getContext('2d', { willReadFrequently: true });
-
-      const recognized = [];
-      for (let idx = 0; idx < boxes.length; idx++) {
-        if (rxOfflineOcrCancelled) return [];
-        const b = boxes[idx];
-        const sidePad = 4;
-        const innerW = Math.max(16, Math.min(952, Math.ceil((b.w / Math.max(1, b.h)) * recH)));
-        const recW = innerW + sidePad * 2;
-
-        stripCanvas.width = recW;
-        stripCanvas.height = recH;
-        sCtx.fillStyle = '#ffffff';
-        sCtx.fillRect(0, 0, recW, recH);
-        sCtx.drawImage(srcCanvas, b.x, b.y, b.w, b.h, sidePad, 0, innerW, recH);
-
-        const rgba = sCtx.getImageData(0, 0, recW, recH).data;
-        const plane = recW * recH;
-        const inputFloat = new Float32Array(3 * plane);
-        // PP-OCRv4 Rec 標準正規化：BGR 通道、線性映射至 [-1, 1]
-        for (let i = 0; i < plane; i++) {
-          const p = i * 4;
-          inputFloat[i]             = (rgba[p + 2] / 255.0 - 0.5) * 2.0; // B
-          inputFloat[plane + i]     = (rgba[p + 1] / 255.0 - 0.5) * 2.0; // G
-          inputFloat[2 * plane + i] = (rgba[p]     / 255.0 - 0.5) * 2.0; // R
-        }
-
-        const tensor = new window.ort.Tensor('float32', inputFloat, [1, 3, recH, recW]);
-        const feeds = {};
-        feeds[inName] = tensor;
-        const outMap = await recSess.run(feeds);
-        const outTensor = outMap[outName];
-        const dims = outTensor.dims; // [1, seqLen, numClasses]
-        const seqLen = dims[1];
-        const numClasses = dims[2];
-        const logits = outTensor.data;
-
-        // 自動對齊末尾空白字元（PP-OCRv4: blank + 6623 chars + ' ' = 6625）
-        if (dict.length === numClasses - 1) {
-          dict.push(' ');
-        }
-
-        let prevIdx = 0;
-        let textBuf = '';
-        let scoreSum = 0;
-        let charCnt = 0;
-        for (let t = 0; t < seqLen; t++) {
-          const offset = t * numClasses;
-          let maxIdx = 0;
-          let maxVal = logits[offset];
-          for (let c = 1; c < numClasses; c++) {
-            const v = logits[offset + c];
-            if (v > maxVal) { maxVal = v; maxIdx = c; }
-          }
-          if (maxIdx !== 0 && maxIdx !== prevIdx) {
-            const ch = (maxIdx < dict.length) ? dict[maxIdx] : '';
-            if (ch) {
-              textBuf += ch;
-              scoreSum += maxVal;
-              charCnt++;
-            }
-          }
-          prevIdx = maxIdx;
-        }
-
-        const cleanTxt = textBuf.trim();
-        const avgScore = charCnt ? (scoreSum / charCnt) : 0;
-        if (cleanTxt && !(avgScore < 0.45 && cleanTxt.length <= 2)) {
-          recognized.push({
-            text: cleanTxt,
-            score: Number(avgScore.toFixed(3)),
-            x: b.x,
-            y: b.y,
-            w: b.w,
-            h: b.h,
-            yc: b.y + b.h / 2.0,
-            y_min: b.y,
-            y_max: b.y + b.h
-          });
-        }
-
-        if (idx % 2 === 1 || idx === boxes.length - 1) {
-          onProgress(`🔎 辨識文字區塊中（${idx + 1} / ${boxes.length}）...`);
-          await new Promise(r => setTimeout(r, 0));
-        }
-      }
-      return recognized;
-    }
-
-    // 階段 C：純前端 (x, y) 座標還原處方明細表格列（與後端 RapidOCR 演算法一致）
-    function reconstructTableRowsJs(ocrBoxes) {
-      if (!Array.isArray(ocrBoxes) || !ocrBoxes.length) return [];
-      const heights = ocrBoxes.map(b => Math.max(4, b.h)).sort((a, b) => a - b);
-      const medianH = heights[Math.floor(heights.length / 2)] || 16;
-      const rowTol = Math.max(10, medianH * 0.58);
-
-      const sorted = [...ocrBoxes].sort((a, b) => (a.yc - b.yc) || (a.x - b.x));
-      const rows = [];
-      for (const it of sorted) {
-        let bestRow = null;
-        let bestDist = Infinity;
-        for (const row of rows) {
-          const rowYc = row.reduce((s, r) => s + r.yc, 0) / row.length;
-          const dist = Math.abs(it.yc - rowYc);
-          const rowYmin = Math.min(...row.map(r => r.y_min));
-          const rowYmax = Math.max(...row.map(r => r.y_max));
-          const overlap = Math.max(0, Math.min(it.y_max, rowYmax) - Math.max(it.y_min, rowYmin));
-          const overlapRatio = overlap / Math.max(1, Math.min(it.h, rowYmax - rowYmin));
-          if ((dist <= rowTol || overlapRatio >= 0.48) && dist < bestDist) {
-            bestDist = dist;
-            bestRow = row;
-          }
-        }
-        if (bestRow) bestRow.push(it);
-        else rows.push([it]);
-      }
-
-      rows.sort((ra, rb) => {
-        const ya = ra.reduce((s, r) => s + r.yc, 0) / ra.length;
-        const yb = rb.reduce((s, r) => s + r.yc, 0) / rb.length;
-        return ya - yb;
-      });
-
-      const lines = [];
-      for (const row of rows) {
-        row.sort((a, b) => a.x - b.x);
-        const lineStr = row.map(x => x.text).join(' ').replace(/\s{2,}/g, ' ').trim();
-        if (lineStr) lines.push(lineStr);
-      }
-      return lines;
-    }
-
-    async function runBrowserPaddleOcrCropped() {
-      if (!rxCropImg) { alert('請先選擇處方箋照片！'); return; }
-      const status = document.getElementById('rxStatus');
-      const btnRun = document.getElementById('btnRunOfflineOcr');
-      const btnCancel = document.getElementById('btnCancelOfflineOcr');
-
-      rxOfflineOcrCancelled = false;
-      btnRun.disabled = true;
-      btnCancel.style.display = 'inline-flex';
-      const t0 = performance.now();
-      const setProg = (msg) => {
-        if (!rxOfflineOcrCancelled) {
-          status.innerHTML = `<div class="rx-progress-box">${escapeHtml(msg)}</div>`;
-        }
-      };
-
-      try {
-        await ensureBrowserPaddleOcrReady(setProg);
-        if (rxOfflineOcrCancelled) return;
-
-        setProg('✨ 正在進行局部均光去陰影處理...');
-        await new Promise(r => setTimeout(r, 0));
-        const cropCanvas = buildCroppedCanvasForPaddle();
-        if (rxOfflineOcrCancelled) return;
-
-        setProg('🔎 正在以 PaddleOCR (PP-OCRv4) 偵測藥品文字區塊...');
-        await new Promise(r => setTimeout(r, 0));
-        const detBoxes = await runPaddleDetOnCanvas(cropCanvas);
-        if (rxOfflineOcrCancelled) return;
-
-        if (!detBoxes.length) {
-          status.innerHTML = `<div class="rx-progress-box is-error">⚠️ 框選區域內未偵測到清晰文字區塊。請確認藍綠框有涵蓋藥品文字且沒有過度反光模糊。</div>`;
-          return;
-        }
-
-        setProg(`🔎 已偵測到 ${detBoxes.length} 個文字區塊，正在離線辨識...`);
-        const recBoxes = await runPaddleRecOnBoxes(cropCanvas, detBoxes, setProg);
-        if (rxOfflineOcrCancelled) return;
-
-        const lines = reconstructTableRowsJs(recBoxes);
-        const rawText = lines.join('\n').trim();
-        const detailsEl = document.getElementById('rxRawOcrDetails');
-        const txtEl = document.getElementById('rxRawOcrText');
-        if (detailsEl && txtEl) {
-          txtEl.value = rawText;
-          detailsEl.style.display = 'block';
-        }
-
-        const sec = ((performance.now() - t0) / 1000).toFixed(1);
-        const parsed = parseHospitalRxText(rawText);
-        if (!parsed.items.length) {
-          status.innerHTML = `<div class="rx-progress-box is-error">⚠️ PaddleOCR 已完成（耗時 ${sec} 秒，辨識 ${lines.length} 列），但尚未抓到明確藥品。請展開下方「檢視／微調 PaddleOCR 座標還原文字」確認。</div>`;
-          if (detailsEl) detailsEl.open = true;
-          return;
-        }
-        showParsedRxReview(parsed.items, {
-          sourceLabel: `瀏覽器離線 PaddleOCR 完成（耗時 ${sec} 秒・0 元免裝軟體）`,
-          patientMeta: parsed.meta
-        });
-      } catch (err) {
-        if (!rxOfflineOcrCancelled) {
-          status.innerHTML = `<div class="rx-progress-box is-error">❌ ${escapeHtml(err?.message || '瀏覽器 PaddleOCR 辨識失敗')}</div>`;
-        }
-      } finally {
-        btnRun.disabled = false;
-        btnCancel.style.display = 'none';
-      }
-    }
-
-    function buildCleanCropJpegDataUrl() {
-      const sx = Math.round(rxCropRect.x * rxCropImg.width);
-      const sy = Math.round(rxCropRect.y * rxCropImg.height);
-      const sw = Math.max(20, Math.round(rxCropRect.w * rxCropImg.width));
-      const sh = Math.max(20, Math.round(rxCropRect.h * rxCropImg.height));
-      const maxSide = 1800;
-      const scale = Math.min(1.5, maxSide / Math.max(sw, sh));
-      const out = document.createElement('canvas');
-      out.width = Math.max(1, Math.round(sw * scale));
-      out.height = Math.max(1, Math.round(sh * scale));
-      const ctx = out.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, out.width, out.height);
-      ctx.drawImage(rxCropImg, sx, sy, sw, sh, 0, 0, out.width, out.height);
-      return out.toDataURL('image/jpeg', 0.90);
-    }
-
-    function cancelOfflineOcr() {
-      rxOfflineOcrCancelled = true;
-      if (rxRapidOcrAbort) {
-        try { rxRapidOcrAbort.abort(); } catch (_) {}
-        rxRapidOcrAbort = null;
-      }
-      document.getElementById('btnRunOfflineOcr').disabled = false;
-      document.getElementById('btnCancelOfflineOcr').style.display = 'none';
-      document.getElementById('rxStatus').innerHTML = `<div class="rx-progress-box">⏹️ 已取消辨識。</div>`;
-    }
-
-    async function runRapidOcrCropped() {
-      if (!rxCropImg) { alert('請先選擇處方箋照片！'); return; }
-      const url = getLocalOcrUrl();
-      saveLocalOcrUrl(url);
-      const status = document.getElementById('rxStatus');
-      const btnRun = document.getElementById('btnRunOfflineOcr');
-      const btnCancel = document.getElementById('btnCancelOfflineOcr');
-
-      if (window.location.protocol === 'https:' && /^http:\/\/(?!127\.0\.0\.1|localhost)/i.test(url)) {
-        status.innerHTML = `<div class="rx-progress-box is-error">⚠️ 手機開啟 HTTPS 網頁無法連區網 http://，請在電腦執行 <code>3_啟動手機連線OCR(免費HTTPS).bat</code> 並用手機掃電腦螢幕的配對 QR Code！</div>`;
-        return;
-      }
-
-      rxOfflineOcrCancelled = false;
-      if (rxRapidOcrAbort) { try { rxRapidOcrAbort.abort(); } catch (_) {} }
-      rxRapidOcrAbort = new AbortController();
-      const timeoutId = setTimeout(() => rxRapidOcrAbort?.abort('TIMEOUT'), 20000);
-
-      btnRun.disabled = true;
-      btnCancel.style.display = 'inline-flex';
-      const t0 = performance.now();
-
-      try {
-        status.innerHTML = `<div class="rx-progress-box">⚡ 正在裁切框選藥品區並傳送至本機 RapidOCR（PP-OCRv4 深度學習）辨識中...</div>`;
-        const dataUrl = buildCleanCropJpegDataUrl();
-        const res = await fetch(`${url}/ocr`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: rxRapidOcrAbort.signal,
-          body: JSON.stringify({ image: dataUrl, enhance: true })
-        });
-        clearTimeout(timeoutId);
-        if (!res.ok) throw new Error(`伺服器回應錯誤 (HTTP ${res.status})`);
-        const data = await res.json();
-        if (!data || !data.ok) throw new Error(data?.error || '辨識回傳失敗');
-        if (rxOfflineOcrCancelled) return;
-
-        const badge = document.getElementById('localOcrConnBadge');
-        if (badge) { badge.className = 'src-badge green'; badge.textContent = '🟢 已連線 RapidOCR'; }
-
-        const rawText = (Array.isArray(data.lines) && data.lines.length ? data.lines.join('\n') : (data.raw_text || '')).trim();
-        const detailsEl = document.getElementById('rxRawOcrDetails');
-        const txtEl = document.getElementById('rxRawOcrText');
-        if (detailsEl && txtEl) {
-          txtEl.value = rawText;
-          detailsEl.style.display = 'block';
-        }
-
-        const sec = ((performance.now() - t0) / 1000).toFixed(1);
-        const parsed = parseHospitalRxText(rawText);
-        if (!parsed.items.length) {
-          status.innerHTML = `<div class="rx-progress-box is-error">⚠️ RapidOCR 已完成（耗時 ${sec} 秒），但框選範圍未抓到明確藥品。請展開下方「檢視／微調辨識文字」確認內容或微調藍綠框。</div>`;
-          if (detailsEl) detailsEl.open = true;
-          return;
-        }
-        showParsedRxReview(parsed.items, {
-          sourceLabel: `本機 RapidOCR 辨識完成（耗時 ${sec} 秒・0 元無上限）`,
-          patientMeta: parsed.meta
-        });
-      } catch (err) {
-        clearTimeout(timeoutId);
-        if (rxOfflineOcrCancelled) return;
-        const badge = document.getElementById('localOcrConnBadge');
-        if (badge) { badge.className = 'src-badge red'; badge.textContent = '🔴 連線失敗'; }
-        status.innerHTML = `<div class="rx-progress-box is-error">❌ 無法連線至本機 RapidOCR（${escapeHtml(err.message || '')}）。請確認電腦已執行 <code>3_啟動手機連線OCR(免費HTTPS).bat</code> 且配對網址正確。</div>`;
-      } finally {
-        rxRapidOcrAbort = null;
-        btnRun.disabled = false;
-        btnCancel.style.display = 'none';
-      }
-    }
-
-    function reparseFromEditedOcrText() {
-      const txt = document.getElementById('rxRawOcrText')?.value || '';
-      const parsed = parseHospitalRxText(txt);
-      showParsedRxReview(parsed.items, { sourceLabel: '已依修改文字重新比對資料庫', patientMeta: parsed.meta });
     }
 
     // --- 模式 3：批次貼上解析（自動辨識 QR 字串 / 純健保碼清單 / 醫院處方明細） ---
@@ -8518,6 +7483,7 @@ ${JSON.stringify(items)}
       if (m.age) document.getElementById('p_age').value = m.age;
       if (m.sex) document.getElementById('p_sex').value = m.sex;
       syncAutoSheetTitle();
+      syncRenalAutoFields('age');
       runBeersAndRender();
       const btn = document.getElementById('btnApplyRxMeta');
       if (btn) { btn.textContent = '✅ 已套用病人資料'; btn.disabled = true; }
@@ -8715,6 +7681,7 @@ ${JSON.stringify(items)}
         if (m.surname && !document.getElementById('p_surname').value.trim()) document.getElementById('p_surname').value = m.surname;
         if (m.age && !document.getElementById('p_age').value.trim()) document.getElementById('p_age').value = m.age;
         if (m.sex && document.getElementById('p_sex').value === 'any') document.getElementById('p_sex').value = m.sex;
+        syncRenalAutoFields('age');
         syncAutoSheetTitle();
       }
       for (const it of list) {
@@ -8757,6 +7724,8 @@ ${JSON.stringify(items)}
       if (sur) sur.value = '';
       if (age) age.value = '';
       if (sex) sex.value = 'any';
+      const wtEl = document.getElementById('p_weight');
+      if (wtEl) wtEl.value = '';
       if (egfr) egfr.value = '';
       if (crcl) crcl.value = '';
       setRenalAutoBadge('egfr', false);
@@ -9517,9 +8486,13 @@ ${JSON.stringify(items)}
       const app = rxAppearance(m, 'zh');
       const box = el.closest('.rx-edit');
       if (box) {
-        const thumb = box.querySelector('.rx-thumb');
+        const thumb = box.querySelector('.rx-thumb-inline');
+        const sum = box.querySelector('.rx-more-appearance > summary');
+        if (sum) sum.textContent = '外觀：' + (app.label || '未提供');
+        const hint = box.querySelector('.rx-appearance-hint');
+        if (hint) hint.style.display = (String(value).trim() && !rxParseAppearance(String(value).trim(), m)) ? 'block' : 'none';
         const res = box.querySelector('.rx-appearance-result');
-        if (thumb) thumb.innerHTML = app.icon + '<span>' + escapeHtml(app.label) + '</span>' + (m.imgUrl ? `<img class="rx-official-photo-mini" src="${escapeAttr(m.imgUrl)}" alt="實拍參考" onerror="this.style.display='none'">` : '');
+        if (thumb) thumb.innerHTML = app.icon + (m.imgUrl ? `<img class="rx-official-photo-mini" src="${escapeAttr(m.imgUrl)}" alt="實拍參考" onerror="this.style.display='none'">` : '');
         if (res) res.textContent = rxAppearanceSource(m).source + '｜' + app.label;
       }
       renderPreview();
@@ -9533,11 +8506,21 @@ ${JSON.stringify(items)}
         ${a.text && a.source !== '藥師自訂' ? `<details><summary>查看外觀原文</summary><div style="margin-top:3px;color:#374151;">${escapeHtml(a.text)}</div></details>` : ''}
         <label>自訂外觀（留空則自動帶入官方外觀，可輸入如：白色八角錠、紅白雙色膠囊、外用藥膏）</label>
         <input type="text" value="${escapeAttr(m.rxAppearanceManual || '')}" placeholder="例：白色圓形錠、藍白膠囊、外用乳膏..." oninput="rxManualAppearance('${m.id}',this.value,this)">
+        <div class="rx-appearance-hint" style="display:${String(m.rxAppearanceManual || '').trim() && !rxParseAppearance(String(m.rxAppearanceManual).trim(), m) ? 'block' : 'none'}">沒有辨識出形狀，衛教單會直接印你打的文字；圖示改用一般藥品圖。加上形狀（圓形、橢圓形、長形、膠囊…）可以畫出對應圖示。</div>
       </div>`;
     }
 
     let rxIconSerial = 0;
+    // 藥師自訂外觀若無法解析出形狀／劑型，仍以藥師打的字為準（不改成「請核對藥袋」）
     function rxAppearance(m, lang = 'zh') {
+      const res = _rxAppearanceCore(m, lang);
+      const manual = String(m.rxAppearanceManual || '').trim();
+      if (manual && !rxParseAppearance(manual, m)) {
+        return { ...res, label: lang === 'zh' ? manual : translateCustomField(manual, lang), isManualText: true };
+      }
+      return res;
+    }
+    function _rxAppearanceCore(m, lang = 'zh') {
       const src = rxAppearanceSource(m);
       const d = src.data || {};
       if (d.nonOral && RX_NONORAL_I18N[d.nonOral]) {
@@ -9952,15 +8935,8 @@ ${JSON.stringify(items)}
           else if (uTok === '次') unit = 'application';
           else if (uTok === '顆' || uTok === '錠' || uTok === '粒') unit = isInsulin ? 'iu' : 'tablet';
         }
-        const isAC = /飯前|空腹/.test(seg);
-        const hasBedtime = /睡前/.test(seg);
-        const hasExplicitEvening = /晚餐|晚飯|早晚|三餐/.test(seg);
-        const segSlots = [];
-        if (/早|三餐/.test(seg)) segSlots.push(isAC ? '0' : '1');
-        if (/午|中|三餐/.test(seg)) segSlots.push(isAC ? '2' : '3');
-        if (hasExplicitEvening || (/晚/.test(seg) && !hasBedtime)) segSlots.push(isAC ? '4' : '5');
-        if (hasBedtime) segSlots.push('6');
-        if (/需要時|痛時|不適時/.test(seg) && !segSlots.length) segSlots.push('7');
+        const segSlots = rxUsageSegmentSlots(seg);
+        if (RX_PRN_RE.test(seg) && !segSlots.length) segSlots.push('7');
         if (!segSlots.length) segSlots.push(isNtgSublingual ? '7' : '1');
         return segSlots.map(sl => ({ slot: sl, qty, unit, extra: extraDefault }));
       };
@@ -9974,7 +8950,7 @@ ${JSON.stringify(items)}
       }
       if (!r.freq) {
         if (isMtx) r.freq = '5';
-        else if (isNtgSublingual || slots.includes('7')) r.freq = '4';
+        else if (isNtgSublingual || slots.includes('7') || RX_PRN_RE.test(String(m.usage || ''))) r.freq = '4';
         else if (slots.length >= 1 && slots.length <= 4) r.freq = String(slots.length - 1);
         else r.freq = '0';
       }
@@ -11138,7 +10114,7 @@ ${JSON.stringify(payload)}`
     }
 
     function rxCustom(id, k, v, el) {
-      const r = rxState(rxFind(id));
+      const _m = rxFind(id); if (!_m) return; const r = rxState(_m);
       r[k] = v;
       renderPreview();
     }
@@ -11200,44 +10176,131 @@ ${JSON.stringify(payload)}`
       return r.freq === '12' ? translateCustomField(r.customFreq || '', lang) : (RX_FREQ[lang][Number(r.freq)] || '');
     }
 
+    // 用法編輯區（2026-12 改版）：處方對照 → 每次用量 → 時段表 → 方式 → 用途；外觀與進階收合
+    const RX_QTY_BTNS = [['0.25', '¼'], ['0.5', '½'], ['1', '1'], ['1.5', '1½'], ['2', '2']];
+    function rxMode(r) {
+      const k = String(r.freq);
+      if (k === '4') return 'prn';
+      if (RX_SPECIAL_FREQ_KEYS.includes(k) && !r.freqAuto) return 'other';
+      return 'daily';
+    }
+    // 處方原文 vs 目前設定：回傳不一致的項目（只比對時段、需要時、用量三件事）
+    function rxUsageCheck(m) {
+      const u = String(m.usage || '').trim();
+      if (!u || u === '依醫師指示服用') return null;
+      const r = rxState(m);
+      const segs = u.split(/[；;]/).map(x => x.trim()).filter(Boolean);
+      const expSlots = new Set(segs.flatMap(rxUsageSegmentSlots));
+      const gotSlots = new Set(r.rows.map(x => x.slot).filter(x => x !== '' && Number(x) <= 6));
+      const issues = [];
+      if (expSlots.size && [...expSlots].sort().join() !== [...gotSlots].sort().join()) issues.push('時段');
+      if (RX_PRN_RE.test(u) !== (rxMode(r) === 'prn')) issues.push(RX_PRN_RE.test(u) ? '處方有「需要時」' : '處方沒有「需要時」');
+      const dm = u.match(/(半|[0-9]+(?:\.[0-9]+)?)\s*(單位|IU|unit|顆|錠|粒|包|滴|噴|貼|支|毫升|mL|次)/i);
+      if (dm) {
+        const q = dm[1] === '半' ? 0.5 : parseFloat(dm[1]);
+        if (r.rows.some(x => x.qty !== '' && parseFloat(x.qty) !== q)) issues.push('用量');
+      }
+      return { issues };
+    }
+    function rxReapplyUsage(id) {
+      const m = rxFind(id); if (!m) return;
+      const r = rxState(m);
+      r.rows = [{ slot: '', qty: '', unit: '', extra: '' }];
+      r.freq = ''; r.freqAuto = undefined; r.customFreq = '';
+      rxAutoInitMed(m);
+      renderMedEditorList(); renderPreview();
+    }
+    function rxSetMode(id, mode, val) {
+      const m = rxFind(id); if (!m) return;
+      const r = rxState(m);
+      const base = r.rows[0] || { qty: '1', unit: 'tablet', extra: '' };
+      const timed = r.rows.filter(x => x.slot !== '' && x.slot !== '7');
+      if (mode === 'prn') {
+        r.freq = '4'; r.freqAuto = false;
+        r.rows = timed.length ? timed : [{ slot: '7', qty: base.qty || '1', unit: base.unit || 'tablet', extra: base.extra || '' }];
+      } else {
+        r.rows = timed.length ? timed : [{ slot: '', qty: base.qty || '1', unit: base.unit || 'tablet', extra: base.extra || '' }];
+        if (mode === 'other') { r.freq = val || (RX_SPECIAL_FREQ_KEYS.includes(String(r.freq)) && String(r.freq) !== '4' ? String(r.freq) : '5'); r.freqAuto = false; }
+        else { r.freqAuto = true; r.freq = ''; rxSyncFreqFromSlots(r); }
+      }
+      renderMedEditorList(); renderPreview();
+    }
+
     function rxEditor(m) {
       const r = rxState(m), id = m.id, lang = currentPrintLang || 'zh', n = rxNoteState(m, lang), a = r.rows[0] || {};
-      const qtys = ['0.25','0.5','0.75','1','1.5','2','2.5','3','4','5','10'];
-      if (a.qty && !qtys.includes(a.qty)) qtys.push(a.qty);
       const app = rxAppearance(m, 'zh');
       const isNonOral = Boolean(app.isNonOral || rxDetectNonOralForm(m));
+      const mode = rxMode(r);
+      const on = i => r.rows.some(x => x.slot === String(i));
+      const chk = rxUsageCheck(m);
+      const curQty = a.qty || '';
+      const qtyIsPreset = RX_QTY_BTNS.some(([v]) => v === curQty);
+      const cell = (i, lbl) => `<button type="button" class="rx-cell ${on(i) ? 'on' : ''}" aria-pressed="${on(i)}" aria-label="${lbl}" title="${lbl}" onclick="rxToggleSlot('${id}',${i})">${on(i) ? '✓' : ''}</button>`;
+      const usageLine = m.usage
+        ? `<div class="rx-src"><span class="rx-src-k">處方</span><span>${escapeHtml(m.usage)}</span></div>
+           <div class="rx-src"><span class="rx-src-k">解讀</span><span>${escapeHtml(rxSummaryZh(m))}</span>
+             ${chk ? (chk.issues.length
+               ? `<span class="rx-chk warn">與處方不同：${escapeHtml(chk.issues.join('、'))}</span>`
+               : '<span class="rx-chk ok">✓ 與處方一致</span>') : ''}
+             <button type="button" class="rx-link" onclick="rxReapplyUsage('${id}')">依處方重帶</button></div>`
+        : `<div class="rx-src"><span class="rx-src-k">解讀</span><span>${escapeHtml(rxSummaryZh(m))}</span></div>`;
+      const otherOpts = RX_SPECIAL_FREQ_KEYS.filter(k => k !== '4').map(k => [k, RX_FREQ.zh[Number(k)]]);
 
-      return `<div class="rx-edit">
-        <div class="rx-compact-head"><strong>處方用法</strong><span>${escapeHtml(m.generic || m.nameEn || '')}</span></div>
-        <div class="rx-status">處方參考：${escapeHtml(m.usage || '未填')}</div>
-        <div class="rx-choices">
-          <div class="rx-thumb">
-            ${app.icon}
-            <span>${escapeHtml(app.label)}</span>
-            ${m.imgUrl ? `<img class="rx-official-photo-mini" src="${escapeAttr(m.imgUrl)}" alt="官方實拍" title="TFDA 官方實拍參考" onerror="this.style.display='none'">` : ''}
+      return `<div class="rx-edit rx-edit-v2">
+        ${usageLine}
+        <div class="rx-row">
+          <span class="rx-k">每次</span>
+          <div class="rx-seg" role="group" aria-label="每次用量">
+            ${RX_QTY_BTNS.map(([v, l]) => `<button type="button" class="${curQty === v ? 'on' : ''}" aria-pressed="${curQty === v}" onclick="rxCommon('${id}','qty','${v}')">${l}</button>`).join('')}
+            <button type="button" class="${(curQty && !qtyIsPreset) || r.qtyCustomOpen ? 'on' : ''}" onclick="rxCommonQty('${id}','custom')">${curQty && !qtyIsPreset ? escapeHtml(curQty) : '其他'}</button>
           </div>
-          <div><label>每次用量</label>${rxPick(qtys.map(x => [x, x]).concat([['custom', '其他／自訂']]), a.qty || '', `rxCommonQty('${id}',this.value)`)}</div>
-          <div><label>單位</label>${rxPick(RX_UNITS, a.unit || '', `rxCommon('${id}','unit',this.value)`)}${r.rows.some(x => x.unit === 'other') ? rxCustomInput(id, 'customUnit', r.customUnit, '自行輸入單位') : ''}</div>
-          <div><label>用途（選填）</label>${rxPick(RX_PURPOSES.zh.map(x => [x, x]), r.purpose || '', `rxSet('${id}','purpose',this.value)`)}${r.purpose === '其他' ? rxCustomInput(id, 'customPurpose', r.customPurpose, '自行輸入用途') : ''}</div>
+          ${r.qtyCustomOpen ? `<input type="text" id="rxQtyCustom_${id}" class="rx-qty-input" inputmode="decimal" placeholder="例：3、0.75、1/3" value="${curQty && !qtyIsPreset ? escapeAttr(curQty) : ''}" onkeydown="if(event.key==='Enter'){event.preventDefault();rxCommitCustomQty('${id}',this.value);}" onchange="rxCommitCustomQty('${id}',this.value)" aria-label="自訂每次用量">` : ''}
+          <span class="rx-unit-pair"><span class="rx-k rx-k2">單位</span>${rxPick(RX_UNITS, a.unit || '', `rxCommon('${id}','unit',this.value)`)}</span>
+          ${r.rows.some(x => x.unit === 'other') ? rxCustomInput(id, 'customUnit', r.customUnit, '自行輸入單位') : ''}
         </div>
-        ${rxAppearanceField(m)}
-        <div class="rx-chips">${RX_TEXT.zh.slice(2, 11).map((t, i) => {
-          const on = r.rows.some(x => x.slot === String(i));
-          return `<button type="button" class="rx-chip ${on ? 'on' : ''}" aria-pressed="${on}" onclick="rxToggleSlot('${id}',${i})">${rxSlotIconSvg(i)}<span>${t}</span></button>`;
-        }).join('')}</div>
-        <div class="rx-frequency"><label>頻次</label>${rxPick(RX_FREQ.zh.map((x, i) => [i, x]), r.freq, `rxSet('${id}','freq',this.value)`)}</div>
-        ${r.freq === '12' ? rxCustomInput(id, 'customFreq', r.customFreq, '自行輸入頻次（例：每週一三五）') : ''}
-        ${isNonOral ? `<div class="rx-nonoral-box"><label>非口服藥使用方式／塗抹或注射部位（直接顯示於時間表）</label><input type="text" value="${escapeAttr(a.extra || '')}" placeholder="例：薄塗於患處、左眼點1滴、腹部皮下注射..." oninput="rxCommonExtra('${id}',this.value)"></div>` : ''}
-        <details ${r.rows.length > 1 && r.rows.some(x => x.qty !== a.qty) ? 'open' : ''}>
-          <summary>進階：各時段個別劑量或補充說明</summary>
+        <div class="rx-row rx-row-top">
+          <span class="rx-k">時間</span>
+          <div class="rx-grid" role="group" aria-label="服藥時間">
+            <span></span><span class="rx-gh">早餐</span><span class="rx-gh">午餐</span><span class="rx-gh">晚餐</span><span class="rx-gh">睡前</span>
+            <span class="rx-gl">飯前</span>${cell(0, '早餐前')}${cell(2, '午餐前')}${cell(4, '晚餐前')}<span class="rx-bed">${cell(6, '睡前')}</span>
+            <span class="rx-gl">飯後</span>${cell(1, '早餐後')}${cell(3, '午餐後')}${cell(5, '晚餐後')}
+          </div>
+          <div class="rx-other-time">
+            <button type="button" class="rx-tag ${on(8) ? 'on' : ''}" aria-pressed="${on(8)}" onclick="rxToggleSlot('${id}',8)">其他時間</button>
+            ${on(8) ? (() => { const oi = r.rows.findIndex(x => x.slot === '8'); return `<input type="text" class="rx-other-time-input" value="${escapeAttr(r.rows[oi].extra || '')}" placeholder="例：下午 3 點、洗腎後、運動前 30 分" oninput="rxRow('${id}',${oi},'extra',this.value,this)" aria-label="其他時間說明">`; })() : ''}
+          </div>
+        </div>
+        <div class="rx-row">
+          <span class="rx-k">方式</span>
+          <div class="rx-seg" role="radiogroup" aria-label="服藥方式">
+            <button type="button" role="radio" aria-checked="${mode === 'daily'}" class="${mode === 'daily' ? 'on' : ''}" onclick="rxSetMode('${id}','daily')">每天</button>
+            <button type="button" role="radio" aria-checked="${mode === 'prn'}" class="${mode === 'prn' ? 'on' : ''}" onclick="rxSetMode('${id}','prn')">需要時才吃</button>
+            <button type="button" role="radio" aria-checked="${mode === 'other'}" class="${mode === 'other' ? 'on' : ''}" onclick="rxSetMode('${id}','other')">其他頻次</button>
+          </div>
+          ${mode === 'other' ? rxPick(otherOpts, String(r.freq), `rxSetMode('${id}','other',this.value)`) : ''}
+          ${mode === 'daily' ? `<span class="rx-hint">${escapeHtml(rxFreqAutoLabel(r))}</span>` : ''}
+        </div>
+        ${mode === 'other' && String(r.freq) === '12' ? rxCustomInput(id, 'customFreq', r.customFreq, '自行輸入頻次（例：每週一三五）') : ''}
+        <div class="rx-row">
+          <span class="rx-k">用途</span>${rxPick(RX_PURPOSES.zh.map(x => [x, x]), r.purpose || '', `rxSet('${id}','purpose',this.value)`)}
+          ${r.purpose === '其他' ? rxCustomInput(id, 'customPurpose', r.customPurpose, '自行輸入用途') : ''}
+        </div>
+        ${isNonOral ? `<div class="rx-nonoral-box"><label>非口服藥使用方式／塗抹或注射部位（直接顯示於時間表）</label><input type="text" value="${escapeAttr(a.extra || '')}" placeholder="例：薄塗於患處、左眼點1滴、腹部皮下注射" oninput="rxCommonExtra('${id}',this.value)"></div>` : ''}
+        <details class="rx-more rx-more-appearance">
+          <summary>外觀：${escapeHtml(app.label || '未提供')}</summary>
+          <div class="rx-thumb-inline">${app.icon}${m.imgUrl ? `<img class="rx-official-photo-mini" src="${escapeAttr(m.imgUrl)}" alt="官方實拍" onerror="this.style.display='none'">` : ''}</div>
+          ${rxAppearanceField(m)}
+        </details>
+        <details class="rx-more" ${r.rows.length > 1 && r.rows.some(x => x.qty !== a.qty) ? 'open' : ''}>
+          <summary>進階：各時段不同劑量、補充說明</summary>
           ${r.rows.map((x, i) => `<div class="rx-slot">
             <div><label>${RX_TEXT.zh[Number(x.slot) + 2] || '時間'}</label><input type="text" value="${escapeAttr(x.qty)}" inputmode="decimal" oninput="rxRow('${id}',${i},'qty',this.value,this)"></div>
             <div><label>單位</label>${rxPick(RX_UNITS, x.unit, `rxRow('${id}',${i},'unit',this.value)`)}</div>
             <div><label>補充說明</label><input type="text" value="${escapeAttr(x.extra)}" placeholder="選填" oninput="rxRow('${id}',${i},'extra',this.value,this)"></div>
           </div>`).join('')}
         </details>
-        <details>
-          <summary>單藥注意事項來源（${lang.toUpperCase()}）</summary>
+        <details class="rx-more">
+          <summary>單藥注意事項（${lang.toUpperCase()}）</summary>
           <p class="rx-status">修改後可至「③ 最後確認與列印」做整單統一勾選與調整。</p>
           <textarea class="rx-note" oninput="rxNote('${id}','${lang}',this.value,this)">${escapeHtml(n.text)}</textarea>
           <div class="grounding-actions">
@@ -11248,38 +10311,80 @@ ${JSON.stringify(payload)}`
       </div>`;
     }
 
-    function rxCommon(id, k, v) { const r = rxState(rxFind(id)); r.rows.forEach(a => a[k] = v); renderMedEditorList(); renderPreview(); }
-    function rxCommonExtra(id, v) { const r = rxState(rxFind(id)); r.rows.forEach(a => a.extra = v); renderPreview(); }
+    function rxCommon(id, k, v) { const _m = rxFind(id); if (!_m) return; const r = rxState(_m); r.rows.forEach(a => a[k] = v); renderMedEditorList(); renderPreview(); }
+    function rxCommonExtra(id, v) { const _m = rxFind(id); if (!_m) return; const r = rxState(_m); r.rows.forEach(a => a.extra = v); renderPreview(); }
+    // 「其他」用量：改在畫面上直接輸入（部分瀏覽器／App 會擋 prompt 跳窗）
     function rxCommonQty(id, v) {
-      if (v === 'custom') { v = prompt('輸入處方每次用量（數字）', ''); if (v === null) { renderMedEditorList(); return; } }
+      const m = rxFind(id); if (!m) return;
+      if (v === 'custom') { rxState(m).qtyCustomOpen = true; renderMedEditorList(); setTimeout(() => document.getElementById('rxQtyCustom_' + id)?.focus(), 30); return; }
+      rxState(m).qtyCustomOpen = false;
       rxCommon(id, 'qty', v);
     }
+    function rxCommitCustomQty(id, v) {
+      const val = String(v || '').trim().replace(/[^0-9./]/g, '');
+      if (!val) return;
+      let q = val;
+      if (val.includes('/')) {
+        const [n, d] = val.split('/').map(Number);
+        if (!(n > 0) || !(d > 0)) return;
+        q = String(Math.round(n / d * 100) / 100);
+      } else if (!(Number(val) > 0)) return;
+      rxCommonQty(id, q);
+    }
     function rxToggleSlot(id, i) {
+      if (!rxFind(id)) return;
       const r = rxState(rxFind(id)), slot = String(i), base = r.rows[0] || { qty: '1', unit: 'tablet', extra: '' };
+      const isPrn = String(r.freq) === '4';
       if (r.rows.some(a => a.slot === slot)) {
         r.rows = r.rows.filter(a => a.slot !== slot);
-        if (!r.rows.length) r.rows = [{ slot: '', qty: base.qty, unit: base.unit, extra: base.extra }];
+        if (!r.rows.length) r.rows = [{ slot: isPrn ? '7' : '', qty: base.qty, unit: base.unit, extra: base.extra }];
       } else {
-        r.rows = r.rows.filter(a => a.slot !== '');
+        r.rows = r.rows.filter(a => a.slot !== '' && !(isPrn && a.slot === '7'));
         r.rows.push({ slot, qty: base.qty || '1', unit: base.unit || 'tablet', extra: base.extra || '' });
         r.rows.sort((a, b) => Number(a.slot) - Number(b.slot));
       }
-      if (r.rows.every(a => a.slot !== '') && r.rows.length >= 1 && r.rows.length <= 4 && !RX_SPECIAL_FREQ_KEYS.includes(r.freq)) {
-        r.freq = String(r.rows.length - 1);
-      }
+      rxSyncFreqFromSlots(r);
       renderMedEditorList();
       renderPreview();
     }
-    function rxSet(id, k, v) { const r = rxState(rxFind(id)); r[k] = v; renderMedEditorList(); renderPreview(); }
-    function rxRow(id, i, k, v, el) { const r = rxState(rxFind(id)); r.rows[i][k] = v; if (!el) renderMedEditorList(); renderPreview(); }
+    // 建議 3：每日頻次由勾選的時段決定（早餐前～睡前，共 7 個時段；「需要時」「其他時間」不算每日次數）
+    // 非每日的頻次（需要時、每週一次、隔日…）由下拉選單指定，選了就不會被時段覆蓋
+    function rxSyncFreqFromSlots(r) {
+      const fixedNonDaily = RX_SPECIAL_FREQ_KEYS.includes(String(r.freq)) && !r.freqAuto;
+      if (fixedNonDaily) return;
+      const daily = r.rows.filter(a => a.slot !== '' && Number(a.slot) <= 6).length;
+      const prn = r.rows.some(a => a.slot === '7');
+      if (daily >= 1 && daily <= 4) { r.freq = String(daily - 1); r.freqAuto = true; }
+      else if (daily > 4) { r.freq = '12'; r.customFreq = `每日 ${daily} 次`; r.freqAuto = true; }
+      else if (prn) { r.freq = '4'; r.freqAuto = true; }
+    }
+    function rxFreqAutoLabel(r) {
+      const k = String(r.freq);
+      if (k === '') return '請勾選時段';
+      const txt = k === '12' ? (r.customFreq || '其他') : (RX_FREQ.zh[Number(k)] || '');
+      const auto = !RX_SPECIAL_FREQ_KEYS.includes(k) || r.freqAuto;
+      return auto ? `${txt}（依時段自動）` : txt;
+    }
+    function rxSetFreqMode(id, v) {
+      const m = rxFind(id); if (!m) return;
+      const r = rxState(m);
+      if (v === 'auto') { r.freqAuto = true; r.freq = ''; rxSyncFreqFromSlots(r); }
+      else { r.freq = v; r.freqAuto = false; }
+      if (v === '12' && !r.customFreq) r.customFreq = '';
+      renderMedEditorList();
+      renderPreview();
+    }
+    function rxSet(id, k, v) { const _m = rxFind(id); if (!_m) return; const r = rxState(_m); r[k] = v; renderMedEditorList(); renderPreview(); }
+    function rxRow(id, i, k, v, el) { const _m = rxFind(id); if (!_m) return; const r = rxState(_m); r.rows[i][k] = v; if (!el) renderMedEditorList(); renderPreview(); }
     function rxNote(id, lang, v) {
+      if (!rxFind(id)) return;
       const n = rxNoteState(rxFind(id), lang);
       n.text = v;
       n.ok = true;
       syncFinalNotesIfAuto();
       renderPreview();
     }
-    function rxNoteConfirm(id, lang, v) { const n = rxNoteState(rxFind(id), lang); n.ok = v; renderPreview(); }
+    function rxNoteConfirm(id, lang, v) { if (!rxFind(id)) return; const n = rxNoteState(rxFind(id), lang); n.ok = v; renderPreview(); }
 
     function rxDraft(id) {
       const m = rxFind(id);
@@ -11296,6 +10401,7 @@ ${JSON.stringify(payload)}`
 
     async function rxTranslate(id, btn) {
       const m = rxFind(id), lang = currentPrintLang || 'zh';
+      if (!m) return;
       const raw = String(m.rawLeafletText || '').trim();
       const zhNote = rxNoteState(m, 'zh').text.trim();
       const fallbackSrc = zhNote || [m.specialAlertText, m.diet, m.lifestyle, m.sideEffects].filter(Boolean).join('\n');
@@ -11615,6 +10721,69 @@ ${sourceText.slice(0, 4000)}`
 
     function rxPrint() {
       window.print();
+    }
+
+    // =========================================================================
+    // 階段 0：自我測試。在瀏覽器 console 輸入 CareRxSelfTest()，會列出通過／失敗，不會改動目前的病人資料
+    // =========================================================================
+    function CareRxSelfTest() {
+      const results = [];
+      const check = (name, ok, got) => results.push({ 項目: name, 結果: ok ? '通過' : '失敗', 實際: ok ? '' : JSON.stringify(got) });
+      const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+      // 1. 成分拆分（A5）
+      const splitCases = [
+        ['Amlodipine/Valsartan', ['Amlodipine', 'Valsartan']],
+        ['Losartan/HCTZ', ['Losartan', 'HCTZ']],
+        ['Sitagliptin / Metformin', ['Sitagliptin', 'Metformin']],
+        ['Insulin aspart 30/70', ['Insulin aspart 30/70']],
+        ['Lidocaine 20 mg/ml', ['Lidocaine 20 mg/ml']],
+        ['Salmeterol 50 mcg/dose', ['Salmeterol 50 mcg/dose']],
+        ['Budesonide 160 mcg/Formoterol 4.5 mcg', ['Budesonide 160 mcg', 'Formoterol 4.5 mcg']],
+        ['Paracetamol 500 mg/tablet', ['Paracetamol 500 mg/tablet']]
+      ];
+      splitCases.forEach(([inp, exp]) => { const got = splitIngredientsOutsideParens(inp); check(`拆分 ${inp}`, eq(got, exp), got); });
+      check('HCTZ 同義字', normalizeSingleIngredient('HCTZ') === 'hydrochlorothiazide', normalizeSingleIngredient('HCTZ'));
+
+      // 2. 腎功能換算不再用預設體重（A3）
+      check('無體重不換算 CrCl', estimateCrclFromEgfr(50, 80, 'F', 0) === null, estimateCrclFromEgfr(50, 80, 'F', 0));
+      check('無年齡不換算 CrCl', estimateCrclFromEgfr(50, 0, 'F', 40) === null, estimateCrclFromEgfr(50, 0, 'F', 40));
+      const est40 = estimateCrclFromEgfr(50, 80, 'F', 40);
+      check('80 歲 40 kg 女性 eGFR 50 → CrCl < 35', !!est40 && est40.value < 35, est40);
+
+      // 3. 腎功能規則（A1、A2、A4）：在暫存狀態下執行，結束後還原
+      const ids = ['p_surname', 'p_age', 'p_sex', 'p_weight', 'p_egfr', 'p_crcl'];
+      const saved = ids.map(id => { const el = document.getElementById(id); return el ? [el.value, el.dataset.auto] : null; });
+      const savedMeds = medList;
+      const runCase = (meds, p) => {
+        ids.forEach(id => { const el = document.getElementById(id); if (el) { el.value = p[id] != null ? String(p[id]) : (id === 'p_sex' ? 'any' : ''); el.dataset.auto = '0'; } });
+        medList = meds.map((d, i) => ({ id: 'selftest_' + i, nameZh: d.name, nameEn: d.generic, generic: d.generic, dosageForm: '', beersLevel: 'none', beersTags: [] }));
+        runBeersCriteria2023();
+        return { alerts: latestBeersAlerts.slice(), meds: medList };
+      };
+      try {
+        const jan = runCase([{ name: '捷糖穩', generic: 'Sitagliptin/Metformin' }], { p_age: 80, p_sex: 'F', p_egfr: 25 });
+        const ra = jan.alerts.filter(a => /腎功能/.test(a.tableTag));
+        check('Janumet 只出一條腎功能警示', ra.length === 1, ra.length);
+        check('Janumet 同時列出 Metformin 與 Sitagliptin', ra.length === 1 && /Metformin/.test(ra[0].detail) && /Sitagliptin/.test(ra[0].detail), ra[0] && ra[0].detail);
+        check('Janumet 取最嚴重等級（避免）', jan.meds[0].renalStatus === 'avoid', jan.meds[0].renalStatus);
+        check('腎功能警示有劑量建議', ra.length === 1 && /25 mg QD/.test(ra[0].detail), ra[0] && ra[0].detail);
+        const dapa = runCase([{ name: 'Forxiga', generic: 'Dapagliflozin' }], { p_age: 70, p_sex: 'M', p_egfr: 40 });
+        check('Dapagliflozin eGFR 40 → 需調整（R003 新門檻 45）', dapa.meds[0].renalStatus === 'adjust', dapa.meds[0].renalStatus);
+        const dup = runCase([{ name: '可悅您', generic: 'Losartan/HCTZ' }, { name: '服爾伊得安', generic: 'Hydrochlorothiazide' }], { p_age: 75, p_sex: 'M' });
+        check('Losartan/HCTZ ＋ Hydrochlorothiazide 抓到重複', dup.alerts.some(a => a.level === 'dup'), dup.alerts.map(a => a.title));
+        const nsaid = runCase([{ name: 'Ibuprofen', generic: 'Ibuprofen' }], { p_age: 75, p_sex: 'M', p_crcl: 25 });
+        check('NSAID 只出一條腎功能警示', nsaid.alerts.filter(a => /腎功能/.test(a.tableTag)).length === 1, nsaid.alerts.filter(a => /腎功能/.test(a.tableTag)).length);
+      } finally {
+        medList = savedMeds;
+        ids.forEach((id, i) => { const el = document.getElementById(id); if (el && saved[i]) { el.value = saved[i][0]; el.dataset.auto = saved[i][1] || '0'; } });
+        runBeersCriteria2023();
+      }
+
+      const failed = results.filter(r => r.結果 === '失敗').length;
+      console.table(results);
+      console.log(failed ? `CareRx 自我測試：${failed} 項失敗` : `CareRx 自我測試：全部 ${results.length} 項通過`);
+      return { total: results.length, failed, results };
     }
 
     // 切換語言時同步刷新最終注意事項清單與編輯器
