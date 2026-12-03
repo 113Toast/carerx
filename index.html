@@ -4213,6 +4213,33 @@
       return { cats: RX_CARE_ORDER.filter(k => cats.has(k)), dupWith: Array.from(dupWith) };
     }
 
+    // 時間表藥名下方的重點：先放安全檢核的照護重點，不足 2 句再從這顆藥自己的注意事項（紅→黃→綠）補
+    function rxScheduleHints(m, info, lang = 'zh', max = 2) {
+      const out = rxCareText(info, 'short', lang, max);
+      if (out.length >= max) return out;
+      const nm = rxShortName(m, lang);
+      const skipThemes = new Set(['dup_check', 'renal_followup', 'beers_followup', 'routine_followup']);
+      const order = { red: 0, amber: 1, green: 2 };
+      const own = (finalNotes || [])
+        .filter(x => x.checked && Array.isArray(x.meds) && x.meds.includes(nm) && !skipThemes.has(x.themeKey))
+        .sort((a, b) => (order[a.tier] ?? 3) - (order[b.tier] ?? 3));
+      for (const it of own) {
+        const t = String(it.text || '').trim();
+        const idx = t.search(/[:：]/);
+        let key = idx > 0 && idx <= 18 ? t.slice(0, idx).trim() : (t.length <= (lang === 'zh' ? 16 : 48) ? t.replace(/[。.]$/, '') : '');
+        key = key.replace(/[（(][^）)]*[）)]/g, '').trim();
+        // 與已有提示意思重疊（中文共用兩個字以上的詞，例如都有「跌倒」；外文共用長字）就跳過
+        const overlaps = out.some(h => {
+          if (lang === 'zh') { for (let i = 0; i < key.length - 1; i++) { const bi = key.slice(i, i + 2); if (/[\u4e00-\u9fff]{2}/.test(bi) && h.includes(bi)) return true; } return false; }
+          const ws = key.toLowerCase().split(/\W+/).filter(w => w.length > 4);
+          return ws.some(w => h.toLowerCase().includes(w));
+        });
+        if (key && !overlaps && !out.includes(key)) out.push(key);
+        if (out.length >= max) break;
+      }
+      return out;
+    }
+
     function rxCareText(info, kind, lang = 'zh', max = 9) {
       const L = RX_CARE.general[kind][lang] ? lang : 'zh';
       const q = L === 'zh' ? ['「', '」'] : ['"', '"'];
@@ -9654,11 +9681,11 @@ ${JSON.stringify(items)}
         guard: (ctx) => ctx.isMetformin,
         re: /對比劑|contrast scan|chụp cản quang|pemeriksaan kontras|ฉีดสี/i,
         i18n: {
-          zh: '打對比劑檢查先告知：若要做電腦斷層等需打對比劑的檢查，請先告訴醫師有吃 Metformin。',
-          en: 'Tell doctor before dye scans: Inform your doctor you take Metformin before any contrast-dye imaging.',
-          vi: 'Báo bác sĩ trước khi chụp cản quang: Hãy nói với bác sĩ bạn đang uống Metformin trước khi tiêm thuốc cản quang.',
-          id: 'Beri tahu sebelum tes kontras: Informasikan ke dokter Anda minum Metformin sebelum pemeriksaan kontras.',
-          th: 'แจ้งแพทย์ก่อนฉีดสีตรวจร่างกาย: แจ้งแพทย์ว่าใช้ยา Metformin อยู่ก่อนเข้ารับการตรวจที่ต้องฉีดสี'
+          zh: '打對比劑檢查先告知：做電腦斷層等需打對比劑的檢查前，請先告訴醫師有吃降血糖藥。',
+          en: 'Tell doctor before dye scans: Before any contrast-dye imaging, tell your doctor you take a diabetes medicine and show them your medicine bag.',
+          vi: 'Báo bác sĩ trước khi chụp cản quang: Trước khi tiêm thuốc cản quang, hãy báo bác sĩ bạn đang uống thuốc tiểu đường và đưa túi thuốc cho bác sĩ xem.',
+          id: 'Beri tahu sebelum tes kontras: Sebelum pemeriksaan kontras, beri tahu dokter bahwa Anda minum obat diabetes dan tunjukkan kantong obat Anda.',
+          th: 'แจ้งแพทย์ก่อนฉีดสีตรวจร่างกาย: ก่อนตรวจที่ต้องฉีดสี แจ้งแพทย์ว่ากำลังกินยาเบาหวาน และนำถุงยาให้แพทย์ดู'
         }
       },
       {
@@ -10645,7 +10672,7 @@ ${sourceText.slice(0, 4000)}`
           <ul class="rx-tier-list">${items.map(it => {
           const t = it.text.trim();
           const idx = t.search(/[:：]/);
-          const tag = (it.meds && it.meds.length) ? `<span class="rx-med-tag">【${esc(it.meds.join(lang === 'zh' ? '、' : ', '))}】</span>` : '';
+          const tag = '';  // 重要注意事項不顯示藥名（藥名僅內部記錄，供時間表帶出該藥重點）
           if (idx > 0 && idx <= 18) {
             return `<li>${tag}<strong class="rx-kw">${esc(t.slice(0, idx + 1))}</strong>${esc(t.slice(idx + 1).trim())}</li>`;
           }
@@ -10749,7 +10776,7 @@ ${sourceText.slice(0, 4000)}`
           const qtyTxt = a.qty ? esc(a.qty) : '1';
           const unitTxt = esc(rxUnit(r, a, units) || units.tablet);
           const extraTr = a.extra ? translateExtraPhrase(a.extra, lang) : '';
-          const careShort = rxCareText(medCareCache, 'short', lang, 2).join(lang === 'zh' ? '、' : '; ');
+          const careShort = rxCareText(medCareCache, 'short', lang, 2).join(lang === 'zh' ? '；' : '; ');  // 只有左側檢核抓到警示的藥才顯示
           const extraLine = [freqTxt ? esc(freqTxt) : '', extraTr ? esc(extraTr) : ''].filter(Boolean).join(' · ')
             + (careShort ? `<span class="rx-care">${extraTr || freqTxt ? '｜' : ''}${esc(careShort)}</span>` : '');
           groups[slotIdx].push(`<div class="rx-line">${icon}<span class="rx-med-text"><b class="rx-dose">${look}${qtyTxt} ${unitTxt}</b>${purpose ? `<span class="rx-purpose-badge">${esc(purpose)}</span>` : ''}<span class="rx-med-name">${titleTxt}</span>${extraLine ? '<span class="rx-extra">' + extraLine + '</span>' : ''}</span></div>`);
