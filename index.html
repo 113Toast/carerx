@@ -2122,6 +2122,224 @@
 .rx-care{font-weight:600}
 .rx-med-tag{font-weight:700;margin-right:2px}
 </style>
+<style id="swissThemeLayer">
+/* =========================================================================
+   P1-2 & P1-3：統一 Design Tokens（沿用原暖米白＋森綠配色，保留俐落字體與 1px 細線排版）
+   （嚴格限定於 @media screen，不更動 .a4-sheet / .a4-page 與 @media print）
+   ========================================================================= */
+:root {
+  --primary: #2f6b63;
+  --primary-dark: #1f4a44;
+  --primary-light: #e4efec;
+  --primary-border: #cfd8d5;
+  --primary-soft: #e4efec;
+
+  /* 保留紅／黃／紫三級臨床警訊 Token */
+  --danger: #b3261e;
+  --danger-light: #f9dedb;
+  --danger-border: #f1b9b4;
+  --warn-bg: #f7efd9;
+  --warn-text: #a06d0c;
+  --warn-border: #ebcf8f;
+  --purple: #6D28D9;
+  --purple-bg: #F5F3FF;
+  --purple-border: #D8B4FE;
+  --ok-bg: #e3f0e8;
+  --ok-text: #165c40;
+  --ok-border: #b4d9c5;
+
+  /* 原暖米白＋森綠中性色階 */
+  --bg: #f4f2ec;
+  --bg-app: #f4f2ec;
+  --card: #fdfcf9;
+  --surface: #fdfcf9;
+  --surface-2: #f4f2ec;
+  --field: #ffffff;
+  --seg: #ece8de;
+  --hover: #f3f0e8;
+  --white: #ffffff;
+  --ink: #1f2e2b;
+  --ink-2: #4d5a57;
+  --text-main: #1f2e2b;
+  --text-muted: #4d5a57;
+  --muted: #7d8784;
+  --line: #e3dfd5;
+  --line-2: #d2ccbf;
+  --line-strong: #d2ccbf;
+  --teal: #2f6b63;
+  --teal-hover: #1f4a44;
+  --teal-l: #e4efec;
+  --teal-ink: #1f4a44;
+  --heading: #1f4a44;
+  --rust: #a5502a;
+  --rust-l: #f6e7de;
+  --ring: 0 0 0 2px rgba(47, 107, 99, 0.22);
+  --shadow-sm: none;
+  --shadow-md: 0 2px 8px rgba(40, 50, 45, 0.06);
+  --radius: 4px;
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@media screen {
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); }
+  .editor-panel { background: var(--bg); border-right: 1px solid var(--line); }
+  .editor-header {
+    background: var(--card);
+    color: var(--heading);
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: none;
+  }
+  .brand-eyebrow {
+    color: var(--rust);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .editor-header h1 {
+    font-family: var(--font);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--heading);
+  }
+  .db-status {
+    background: var(--teal-l);
+    color: var(--teal-ink);
+    border: 1px solid var(--primary-border);
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .btn-help-header {
+    background: var(--field);
+    color: var(--ink-2);
+    border: 1px solid var(--line-2);
+    border-radius: 3px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .btn-help-header:hover { background: var(--teal-l); border-color: var(--teal); color: var(--heading); }
+
+  /* 1px 細線分頁導覽 */
+  .tabs {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 0 14px;
+    gap: 0;
+  }
+  .tab-btn, .tab-btn.tab-compact {
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: transparent;
+  }
+  .tab-btn:hover { color: var(--heading); background: var(--hover); }
+  .tab-btn.active {
+    background: transparent;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    font-weight: 700;
+  }
+  .tab-pill { border-radius: 3px; font-variant-numeric: tabular-nums; }
+
+  /* 卡片採 1px 細線網格，保留原暖米白底色 */
+  .editor-body { padding: 14px 16px 24px; }
+  .section-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: none;
+  }
+  .section-box h3 {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+  .step-num {
+    color: var(--rust);
+    font-size: 13px;
+    font-weight: 800;
+    margin-right: 7px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 表單與按鈕：俐落小圓角（3px-4px）＋ 臨床等寬數字 */
+  .editor-body input[type=text],
+  .editor-body input[type=number],
+  .editor-body input[type=password],
+  .editor-body textarea,
+  .editor-body select {
+    border: 1px solid var(--line-2);
+    border-radius: 3px;
+    background: var(--field);
+    font-size: 14px;
+    padding: 7px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .editor-body input:focus,
+  .editor-body textarea:focus,
+  .editor-body select:focus {
+    border-color: var(--primary);
+    box-shadow: var(--ring);
+  }
+  .btn { border-radius: 3px; font-size: 13px; font-weight: 600; padding: 6px 12px; }
+  .btn-sm { font-size: 12px; padding: 4px 10px; }
+  .btn-primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .btn-outline { background: var(--field); border: 1px solid var(--line-2); color: var(--ink); }
+  .btn-outline:hover { background: var(--teal-l); border-color: var(--primary); color: var(--heading); }
+  .btn-danger { background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger-border); }
+  .btn-danger:hover { background: #f5ceca; border-color: var(--danger); }
+
+  .comorb-details { border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 8px 10px; }
+  .check-pill, .lang-btn, .filter-chip { border-radius: 3px; font-size: 12.5px; }
+  .rx-inline-panel { border-radius: 4px; border: 1px solid var(--primary-border); background: var(--card); }
+  .rx-mode-tab { border-radius: 3px; border: 1px solid var(--line-2); }
+  .rx-mode-tab.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+  /* 藥品列與三級警示雙重編碼（色條＋文字標籤） */
+  .med-editor-card { border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: 4px; box-shadow: none; }
+  .med-editor-card:hover { border-color: var(--line-2); box-shadow: none; }
+  .med-editor-card.has-avoid { border-left: 4px solid var(--danger); }
+  .med-editor-card.has-caution { border-left: 4px solid #D97706; }
+  .med-editor-card.has-dup { border-left: 4px solid var(--purple); }
+  .med-editor-head { background: var(--card); padding: 9px 11px; }
+  .med-editor-title { font-family: var(--font); font-size: 14px; font-weight: 700; }
+  .safety-quick-banner { border-radius: 4px; box-shadow: none; }
+  .beers-alert { border-radius: 4px; box-shadow: none; }
+  .beers-tag, .src-badge, .nhi-tag, .combo-badge, .page-badge { border-radius: 3px; }
+  .med-list-summary .mls { border-radius: 3px; font-variant-numeric: tabular-nums; }
+
+  /* 右側預覽工具列 */
+  .preview-panel { background: var(--bg); }
+  .preview-toolbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+  }
+  .preview-scroll { background: var(--bg); padding: 16px; }
+  .font-size-group { background: var(--seg); border: 1px solid var(--line-2); border-radius: 3px; padding: 2px; }
+  .font-size-btn { border-radius: 2px; font-size: 12px; color: var(--ink-2); }
+  .font-size-btn.active { background: var(--primary); color: #FFFFFF; }
+  .split-resizer { background: var(--line); border: none; width: 5px; }
+  .split-resizer::after { background: var(--line-2); }
+  .modal-dialog { border-radius: 6px; }
+  .modal-header { background: var(--teal-l); color: var(--heading); border-bottom: 1px solid var(--primary-border); }
+  .modal-close-btn { color: var(--heading); }
+}
+</style>
 </head>
 <body>
 
@@ -2137,8 +2355,8 @@
       <div><div class="brand-eyebrow">社區藥局 · 長者用藥評估</div><h1>長者用藥小卡</h1></div>
       <div class="header-actions">
         <span id="dbStatus" class="db-status">載入資料庫...</span>
-        <button type="button" class="btn-help-header" onclick="openHelpModal()">❓ 說明</button>
-        <button type="button" class="btn-help-header" onclick="openReportModal()">🛠️ 回報</button>
+        <button type="button" class="btn-help-header" onclick="openHelpModal()">說明</button>
+        <button type="button" class="btn-help-header" onclick="openReportModal()">問題回報</button>
       </div>
     </div>
 
@@ -2154,7 +2372,7 @@
         ③ 最後確認與列印
       </button>
       <button type="button" id="tabBtnSettings" class="tab-btn tab-compact" onclick="switchTab('settings', this)" title="系統與 API 設定">
-        ⚙️ 設定
+        設定
       </button>
     </nav>
 
@@ -2166,8 +2384,8 @@
           <h3>
             <span><span class="step-num">01</span>病人資料</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="clearPatientInfo()" title="清空姓氏、年齡、性別、腎功能與共病勾選">🧹 清空資料</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="loadDemoPolypharmacy()">📋 載入高齡範例</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearPatientInfo()" title="清空姓氏、年齡、性別、腎功能與共病勾選">清空資料</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadDemoPolypharmacy()">載入範例</button>
             </div>
           </h3>
           <div class="grid-2" style="margin-bottom:10px;">
@@ -2223,8 +2441,8 @@
           <h3>
             <span><span class="step-num">02</span>使用藥物</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" id="btnToggleRx" class="btn btn-outline btn-sm" onclick="toggleRxPanel()">📷 掃碼／貼上處方</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="clearRxImportBuffer()" title="清除上次掃碼或貼上讀取出來的暫存藥品（不影響下方已加入的正式用藥清單）">🧹 清除匯入暫存</button>
+              <button type="button" id="btnToggleRx" class="btn btn-outline btn-sm" onclick="toggleRxPanel()">掃碼／匯入藥歷</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearRxImportBuffer()" title="清除上次掃碼或貼上讀取出來的暫存藥品（不影響下方已加入的正式用藥清單）">清除暫存</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="addCustomMed()">＋ 手動新增</button>
             </div>
           </h3>
@@ -2251,11 +2469,11 @@
               <div style="font-size:11.5px; background:var(--ok-bg); color:var(--ok-text); border:1px solid var(--ok-border); padding:6px 9px; border-radius:8px; margin-bottom:8px; line-height:1.45;">
                 ✅ <strong>本機離線解析，病人資料不上傳伺服器</strong>（自動忽略右下角「就醫識別碼」與身分證字號；慢箋超過 6 種藥可連續掃第 2 顆 QR Code 自動合併）。
               </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-                <button type="button" id="btnStartQrCam" class="btn btn-primary btn-sm" style="flex:1;" onclick="startQrCamera()">📷 開啟鏡頭掃描 QR</button>
-                <button type="button" id="btnSnapQrCam" class="btn btn-primary btn-sm" style="display:none; flex:1;" onclick="snapAndDecodeQrFrame()">📸 擷取目前畫面解析</button>
-                <button type="button" id="btnStopQrCam" class="btn btn-danger btn-sm" style="display:none;" onclick="stopQrCamera()">⏹️ 關閉</button>
-                <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+              <div style="display:flex; gap:5px; margin-bottom:8px;">
+                <button type="button" id="btnStartQrCam" class="btn btn-primary btn-sm" style="flex:1; min-width:0;" onclick="startQrCamera()">📷 開啟鏡頭掃描 QR</button>
+                <button type="button" id="btnSnapQrCam" class="btn btn-primary btn-sm" style="display:none; flex:1; min-width:0;" onclick="snapAndDecodeQrFrame()">📸 擷取目前畫面解析</button>
+                <button type="button" id="btnStopQrCam" class="btn btn-danger btn-sm" style="display:none; flex-shrink:0;" onclick="stopQrCamera()">⏹️ 關閉</button>
+                <label class="btn btn-outline btn-sm" style="flex:1; min-width:0; margin:0; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                   🖼️ 選取 QR 照片
                   <input type="file" id="rxQrImageInput" accept="image/*" style="display:none;" onchange="decodeQrFromImageFile(this)" />
                 </label>
@@ -2315,8 +2533,8 @@
           <h3>
             <span>病人用藥清單（<span id="medListCount">0</span> 種藥）<span id="medListSummary" class="med-list-summary"></span></span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('design', document.getElementById('tabBtnDesign'))">✅ 前往最後確認 →</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="clearAllMeds()">🗑️ 清空</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('design', document.getElementById('tabBtnDesign'))">前往最後確認 →</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearAllMeds()">清空清單</button>
             </div>
           </h3>
           <div id="medEditorList">
@@ -2507,7 +2725,7 @@
         </div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="rxPrint()">🖨️ 列印 / 匯出 PDF</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="rxPrint()">列印 / 匯出 PDF</button>
       </div>
     </div>
 
@@ -2873,11 +3091,11 @@
         th: { tag: 'ระวังกระเพาะ/ไต', text: 'ห้ามใช้ยาแก้ปวดต่อเนื่องหรือซ้ำซ้อน หากปวดท้อง ถ่ายดำ ปัสสาวะน้อยลง หรือขาบวม ให้หยุดยาและพบแพทย์' }
       },
       mtx: {
-        zh: { tag: '高警訊：每週一次', text: '極重要！此藥多數為「每週固定吃 1 次」，千萬不可每天吃，誤天天服用可能致命！' },
-        en: { tag: 'HIGH ALERT: WEEKLY', text: 'CRITICAL: Usually taken ONCE A WEEK only (not daily). Taking daily by mistake can be fatal!' },
-        vi: { tag: 'CẢNH BÁO: 1 LẦN/TUẦN', text: 'RẤT QUAN TRỌNG: Thuốc thường chỉ uống 1 LẦN/TUẦN (không uống hàng ngày). Uống nhầm mỗi ngày rất nguy hiểm!' },
-        id: { tag: 'BAHAYA: 1x SEMINGGU', text: 'SANGAT PENTING: Umumnya hanya diminum 1 KALI SEMINGGU (bukan tiap hari). Salah minum tiap hari bisa fatal!' },
-        th: { tag: 'ยาอันตราย: สัปดาห์ละครั้ง', text: 'สำคัญมาก! ยานี้มักกินเพียงสัปดาห์ละ 1 ครั้ง ห้ามกินทุกวันเด็ดขาด อาจเป็นอันตรายถึงชีวิต!' }
+        zh: { tag: '非每日服用', text: '此藥並非每天吃，請依醫師處方固定天數服用，切勿每天服用。' },
+        en: { tag: 'NOT DAILY', text: 'This medicine is NOT taken daily. Follow your doctor’s exact weekly schedule.' },
+        vi: { tag: 'KHÔNG UỐNG HÀNG NGÀY', text: 'Thuốc này KHÔNG uống hàng ngày. Hãy uống đúng các ngày cố định theo đơn bác sĩ.' },
+        id: { tag: 'TIDAK TIAP HARI', text: 'Obat ini TIDAK diminum setiap hari. Ikuti jadwal hari tetap dari dokter.' },
+        th: { tag: 'ไม่ได้กินทุกวัน', text: 'ยานี้ไม่ได้กินทุกวัน กรุณากินตามวันที่แพทย์กำหนดเท่านั้น' }
       },
       allopurinol: {
         zh: { tag: '嚴重過敏警訊', text: '若出現皮膚紅疹、水泡、嘴破、眼睛紅腫或發燒，請立刻停藥並馬上就醫！' },
@@ -4130,9 +4348,11 @@
           tabBadge.className = 'tab-pill ok';
           tabBadge.textContent = '✓';
         }
+        const quickFollowBtn = document.getElementById('safetyQuickFollowUpBtn');
+        if (quickFollowBtn) quickFollowBtn.style.display = 'none';
         if (quickBanner) {
           quickBanner.className = 'safety-quick-banner ok';
-          quickText.textContent = `🛡️ 安全檢核通過：目前 ${medList.length} 種用藥無重複成分，亦無 Beers 警示`;
+          quickText.textContent = `安全檢核通過：目前 ${medList.length} 種用藥無重複成分，亦無 Beers 警示`;
           quickAction.textContent = '檢視 →';
         }
         if (filterBar) filterBar.style.display = 'none';
@@ -4154,9 +4374,11 @@
         tabBadge.className = 'tab-pill ' + (dupCnt > 0 ? 'dup' : (avoidCnt > 0 ? 'danger' : 'warn'));
         tabBadge.textContent = String(totalAlerts);
       }
+      const quickFollowBtn2 = document.getElementById('safetyQuickFollowUpBtn');
+      if (quickFollowBtn2) quickFollowBtn2.style.display = 'inline-block';
       if (quickBanner) {
         quickBanner.className = 'safety-quick-banner ' + (dupCnt > 0 ? 'dup' : (avoidCnt > 0 ? 'danger' : 'warn'));
-        quickText.textContent = `🛡️ 安全檢核提醒：${summaryLine}`;
+        quickText.textContent = `安全檢核提醒：${summaryLine}`;
         quickAction.textContent = '查看詳情 →';
       }
       if (filterBar) {
@@ -4386,33 +4608,7 @@
       const lg = i18n.safe[lang] ? lang : 'zh';
       if (!latestBeersAlerts.length) return i18n.safe[lg];
 
-      // ① 逐藥點名：同樣建議的藥合併成一行
-      const groupsMap = new Map();
-      const checkedMeds = medList.filter(m => m.checked !== false);
-      const medLabel = m => {
-        const purpose = rxPurpose(rxState(m), lg);
-        return lg === 'zh' ? `${purpose || ''}「${rxShortName(m, lg)}」` : `${rxShortName(m, lg)}${purpose ? ` (${purpose})` : ''}`;
-      };
-      // 英文等語言：第二句以後首字小寫（接在分號後）
-      const joinAdvice = arr => arr.map((t, i) => (i > 0 && lg !== 'zh' && lg !== 'th') ? t.charAt(0).toLowerCase() + t.slice(1) : t).join(i18n.sep[lg]);
-      checkedMeds.forEach(m => {
-        const info = rxMedCare(m, lg);
-        info.cats = info.cats.filter(k => k !== 'dup');   // 重複用藥另外整組寫一行
-        if (!info.cats.length) return;
-        const advice = joinAdvice(rxCareText(info, 'full', lg));
-        if (!groupsMap.has(advice)) groupsMap.set(advice, []);
-        groupsMap.get(advice).push(medLabel(m));
-      });
-      const DUP_GROUP = { zh: '這幾種含有相同成分，請把藥都拿給藥師確認，不要重複吃', en: 'These contain the same ingredient—show them to your pharmacist and do not take them together', vi: 'Các thuốc này có cùng hoạt chất—hãy đưa cho dược sĩ xem, không uống trùng', id: 'Obat-obat ini kandungannya sama—tunjukkan ke apoteker, jangan diminum bersamaan', th: 'ยาเหล่านี้มีตัวยาเหมือนกัน กรุณานำให้เภสัชกรตรวจ อย่ากินซ้ำ' };
-      const dupLines = [];
-      latestBeersAlerts.filter(a => a.level === 'dup').forEach(a => {
-        const ms = (a.medIds || []).map(id => checkedMeds.find(x => x.id === id)).filter(Boolean);
-        if (ms.length >= 2) dupLines.push(`${ms.map(medLabel).join(lg === 'zh' ? '、' : ', ')}${lg === 'zh' ? '：' : ': '}${DUP_GROUP[lg] || DUP_GROUP.zh}${i18n.endDot[lg].trim()}`);
-      });
-      if (groupsMap.size || dupLines.length) {
-        const lines = Array.from(groupsMap.entries()).map(([advice, names]) => `${names.join(lg === 'zh' ? '、' : ', ')}${lg === 'zh' ? '：' : ': '}${advice}${i18n.endDot[lg].trim()}`).concat(Array.from(new Set(dupLines)));
-        return `${lines.join('\n')}\n${i18n.closing[lg]}`;
-      }
+      // 精簡摘要模式：將重點濃縮為 1～2 句白話回診提醒，避免與下方注意事項重複冗長
 
       const keys = [];
       const addKey = k => { if (!keys.includes(k)) keys.push(k); };
@@ -4545,9 +4741,9 @@
       },
       {
         key: 'methotrexate', re: /\bmethotrexate/i,
-        zh: { purpose: '免疫調節用藥（常用於類風濕性關節炎等）', sideEffects: '口腔潰瘍、噁心疲倦；若發燒、嚴重喉嚨痛、異常瘀青或喘請立刻就醫', lifestyle: '請在月曆圈出固定服藥日（多數為每週 1 次），絕不可每天服用', diet: '服藥期間避免飲酒，按醫師指示補充葉酸' },
-        en: { purpose: 'Immune-modulating medicine (e.g., rheumatoid arthritis)', sideEffects: 'Mouth sores, nausea; seek urgent care for fever, sore throat, bruising, or shortness of breath', lifestyle: 'Mark your fixed WEEKLY day on calendar—NEVER take daily', diet: 'Avoid alcohol; take folic acid if prescribed by your doctor' },
-        vi: { purpose: 'Thuốc điều hòa miễn dịch (trị viêm khớp dạng thấp...)', sideEffects: 'Loét miệng, buồn nôn; đi khám ngay nếu sốt, đau họng nặng, bầm tím hoặc khó thở', lifestyle: 'Khoanh tròn ngày uống cố định HÀNG TUẦN trên lịch—TUYỆT ĐỐI không uống mỗi ngày', diet: 'Tránh rượu bia; bổ sung axit folic theo chỉ định bác sĩ' },
+        zh: { purpose: '免疫調節用藥（常用於類風濕性關節炎等）', sideEffects: '口腔潰瘍、噁心疲倦；若發燒、嚴重喉嚨痛、異常瘀青或喘請立刻就醫', lifestyle: '請在月曆圈出醫師指示的固定服藥日（非每日服用），切勿每天吃', diet: '服藥期間避免飲酒，按醫師指示補充葉酸' },
+        en: { purpose: 'Immune-modulating medicine (e.g., rheumatoid arthritis)', sideEffects: 'Mouth sores, nausea; seek urgent care for fever, sore throat, bruising, or shortness of breath', lifestyle: 'Mark your prescribed weekly day(s) on calendar—NEVER take daily', diet: 'Avoid alcohol; take folic acid if prescribed by your doctor' },
+        vi: { purpose: 'Thuốc điều hòa miễn dịch (trị viêm khớp dạng thấp...)', sideEffects: 'Loét miệng, buồn nôn; đi khám ngay nếu sốt, đau họng nặng, bầm tím hoặc khó thở', lifestyle: 'Khoanh tròn các ngày uống cố định theo đơn trên lịch—TUYỆT ĐỐI không uống hàng ngày', diet: 'Tránh rượu bia; bổ sung axit folic theo chỉ định bác sĩ' },
         id: { purpose: 'Obat pengatur imun (mis. rematik sendi)', sideEffects: 'Sariawan, mual; segera ke dokter jika demam, sakit tenggorokan berat, memar, atau sesak', lifestyle: 'Tandai hari tetap MINGGUAN di kalender—JANGAN diminum setiap hari', diet: 'Hindari alkohol; konsumsi asam folat sesuai anjuran dokter' },
         th: { purpose: 'ยาปรับภูมิคุ้มกัน (เช่น โรคข้ออักเสบรูมาตอยด์)', sideEffects: 'แผลในปาก คลื่นไส้ หากมีไข้ เจ็บคอรุนแรง ฟกช้ำ หรือหายใจลำบากให้รีบพบแพทย์', lifestyle: 'วงวันกินยาประจำสัปดาห์ในปฏิทิน (มักกินสัปดาห์ละครั้ง ห้ามกินทุกวัน)', diet: 'งดดื่มแอลกอฮอล์ และกินกรดโฟลิกตามที่แพทย์สั่ง' }
       },
@@ -9996,14 +10192,14 @@ ${JSON.stringify(items)}
         }
       },
       {
-        key: 'mtx_weekly', tier: 'red',
-        re: /每週.*1\s*次|ONCE A WEEK|1 LẦN\/TUẦN|1 KALI SEMINGGU|สัปดาห์ละ\s*1\s*ครั้ง/i,
+        key: 'mtx_weekly', tier: 'amber',
+        re: /每週.*1\s*次|每週固定|ONCE A WEEK|1 LẦN\/TUẦN|1 KALI SEMINGGU|สัปดาห์ละ\s*1\s*ครั้ง/i,
         i18n: {
-          zh: '每週只吃一次：這種藥一週固定吃 1 天就好，千萬別每天吃！',
-          en: 'Once a week ONLY: Take on 1 fixed day per week—never daily!',
-          vi: 'Chỉ uống 1 lần/tuần: Uống 1 ngày cố định mỗi tuần, tuyệt đối không uống hàng ngày!',
-          id: 'Hanya 1x seminggu: Minum di 1 hari tetap tiap minggu—jangan setiap hari!',
-          th: 'กินสัปดาห์ละ 1 ครั้งเท่านั้น: เลือกกินสัปดาห์ละ 1 วัน ห้ามกินทุกวันเด็ดขาด!'
+          zh: '照指示天數服用：此藥非每日服用，請依醫師處方固定天數吃，切勿每天吃。',
+          en: 'Follow prescribed days: This medicine is NOT taken daily—follow your doctor’s exact weekly schedule.',
+          vi: 'Uống đúng ngày chỉ định: Thuốc không uống hàng ngày—hãy uống đúng các ngày cố định theo đơn bác sĩ.',
+          id: 'Ikuti hari resep: Obat ini tidak diminum tiap hari—ikuti jadwal hari tetap dari dokter.',
+          th: 'กินตามวันที่แพทย์สั่ง: ยานี้ไม่ได้กินทุกวัน กรุณากินตามวันที่แพทย์กำหนดเท่านั้น'
         }
       },
       {
@@ -11052,6 +11248,7 @@ ${JSON.stringify(payload)}`
     const RX_EXTRA_I18N = {
       '皮下注射，每次輪替注射部位': { en: 'Inject under skin; rotate injection sites each time', vi: 'Tiêm dưới da, đổi vị trí tiêm mỗi lần', id: 'Suntik di bawah kulit, ganti titik suntik tiap kali', th: 'ฉีดใต้ผิวหนัง เปลี่ยนจุดฉีดทุกครั้ง' },
       '每週固定 1 天服用，切勿每天吃': { en: 'Take ONCE a week on a fixed day — NEVER daily', vi: 'Uống 1 ngày cố định mỗi tuần, TUYỆT ĐỐI không uống hàng ngày', id: 'Minum 1 hari tetap per minggu — JANGAN setiap hari', th: 'กินสัปดาห์ละ 1 วันเท่านั้น ห้ามกินทุกวันเด็ดขาด' },
+      '依醫師指示每週固定天數服用，切勿每天吃': { en: 'Take on prescribed weekly day(s) only — NEVER daily', vi: 'Uống đúng các ngày cố định mỗi tuần theo đơn — TUYỆT ĐỐI không uống hàng ngày', id: 'Minum hanya di hari tetap mingguan sesuai resep — JANGAN setiap hari', th: 'กินเฉพาะวันที่แพทย์กำหนดในแต่ละสัปดาห์เท่านั้น ห้ามกินทุกวันเด็ดขาด' },
       '胸痛時先坐下再含於舌下溶解，不可吞服': { en: 'Sit down & dissolve under tongue for chest pain — do NOT swallow', vi: 'Ngồi xuống và ngậm tan dưới lưỡi khi đau ngực, không nuốt', id: 'Duduk & larutkan di bawah lidah saat nyeri dada — jangan ditelan', th: 'นั่งลงแล้วอมใต้ลิ้นเมื่อเจ็บหน้าอก ห้ามกลืน' },
       '噴於舌下／口腔，勿吸入': { en: 'Spray under tongue/mouth — do NOT inhale', vi: 'Xịt dưới lưỡi/miệng, không hít vào', id: 'Semprot di bawah lidah/mulut — jangan dihirup', th: 'พ่นใต้ลิ้นหรือในช่องปาก ห้ามสูดดม' },
       '噴於鼻腔內，使用前輕搖': { en: 'Spray into nose; shake gently before use', vi: 'Xịt vào mũi, lắc nhẹ trước khi dùng', id: 'Semprot ke dalam hidung, kocok pelan dulu', th: 'พ่นเข้าทางจมูก เขย่าขวดเบา ๆ ก่อนใช้' },
