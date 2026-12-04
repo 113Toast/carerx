@@ -2172,7 +2172,7 @@
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
               <label title="輸入姓氏後會自動產生衛教單稱謂">姓氏／稱呼</label>
-              <input type="text" id="p_surname" placeholder="例：陳、林、王阿嬤" oninput="syncAutoSheetTitle(); renderPreview();" />
+              <input type="text" id="p_surname" placeholder="例：陳、林、王阿嬤" oninput="syncAutoSheetTitle(); renderPreviewDebounced();" />
             </div>
             <div>
               <label title="填體重才會在 eGFR 與 CrCl 之間自動換算">年齡、性別、體重（kg）</label>
@@ -2223,6 +2223,7 @@
             <span><span class="step-num">02</span>使用藥物</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" id="btnToggleRx" class="btn btn-outline btn-sm" onclick="toggleRxPanel()">📷 掃碼／貼上處方</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearRxImportBuffer()" title="清除上次掃碼或貼上讀取出來的暫存藥品（不影響下方已加入的正式用藥清單）">🧹 清除匯入暫存</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="addCustomMed()">＋ 手動新增</button>
             </div>
           </h3>
@@ -2233,18 +2234,21 @@
           <div id="rxInlinePanel" class="rx-inline-panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px;">
               <strong style="font-size:13.5px; color:var(--primary-dark);">📷 處方箋快速匯入 <span class="rx-free-badge">離線無上限</span></strong>
-              <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;" onclick="toggleRxPanel(false)">收合</button>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;" onclick="clearRxImportBuffer()" title="清空上次讀取的藥品與輸入框">🧹 一鍵清空</button>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;" onclick="toggleRxPanel(false)">收合</button>
+              </div>
             </div>
 
             <div class="rx-mode-tabs" role="tablist">
               <button type="button" class="rx-mode-tab active" data-rxmode="qr" onclick="switchRxInputMode('qr', this)">📱 健保 QR 掃碼</button>
-              <button type="button" class="rx-mode-tab" data-rxmode="paste" onclick="switchRxInputMode('paste', this)">📋 批次貼上</button>
+              <button type="button" class="rx-mode-tab" data-rxmode="paste" onclick="switchRxInputMode('paste', this)">📂 匯入藥歷／貼上</button>
             </div>
 
             <!-- 模式 1：台灣健保處方箋 QR Code（支援藥局 2D 條碼槍 ＋ 手機鏡頭 ＋ 上傳照片） -->
             <div id="rxPane_qr" class="rx-mode-pane active">
               <div style="font-size:11.5px; background:var(--ok-bg); color:var(--ok-text); border:1px solid var(--ok-border); padding:6px 9px; border-radius:8px; margin-bottom:8px; line-height:1.45;">
-                ✅ <strong>0 元、無次數上限、100% 離線不外洩個資</strong>（自動忽略右下角「就醫識別碼」與身分證字號；慢箋超過 6 種藥可連續掃第 2 顆 QR Code 自動合併）。
+                ✅ <strong>本機離線解析，病人資料不上傳伺服器</strong>（自動忽略右下角「就醫識別碼」與身分證字號；慢箋超過 6 種藥可連續掃第 2 顆 QR Code 自動合併）。
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
                 <button type="button" id="btnStartQrCam" class="btn btn-primary btn-sm" style="flex:1;" onclick="startQrCamera()">📷 開啟鏡頭掃描 QR</button>
@@ -2270,13 +2274,27 @@
               </div>
             </div>
 
-            <!-- 模式 3：批次貼上（調劑系統藥單／10碼健保碼清單／QR 字串） -->
+            <!-- 模式 2：匯入 Excel / CSV 藥歷檔 或 批次貼上（調劑系統藥單／10碼健保碼／QR 字串） -->
             <div id="rxPane_paste" class="rx-mode-pane">
-              <div style="font-size:11.5px; background:var(--ok-bg); color:var(--ok-text); border:1px solid var(--ok-border); padding:6px 9px; border-radius:8px; margin-bottom:8px; line-height:1.45;">
-                ✅ <strong>0 秒匯入、無次數上限</strong>：可直接從藥局調劑軟體複製藥品清單、貼上一排 10 碼健保碼（如 <code>BC21571100</code>），或貼上醫院處方文字（如 <code>Mirabegron 25mg (Betmiga) 1 TAB QD PO</code>）。
+              <div id="rxFileDropZone" style="border:1.5px dashed var(--teal); background:var(--teal-l); border-radius:10px; padding:10px 12px; margin-bottom:9px; text-align:center; transition:background 0.15s;"
+                   ondragover="event.preventDefault(); this.style.background='#d4e7e2';"
+                   ondragleave="this.style.background='var(--teal-l)';"
+                   ondrop="event.preventDefault(); this.style.background='var(--teal-l)'; if(event.dataTransfer?.files?.[0]) handleRxFileImport(event.dataTransfer.files[0]);">
+                <div style="font-size:12.5px; font-weight:700; color:var(--heading); margin-bottom:4px;">📂 匯入調劑系統藥歷檔（.xlsx / .xls / .csv）</div>
+                <div style="font-size:11.5px; color:var(--ink-2); margin-bottom:7px; line-height:1.4;">
+                  拖曳檔案至此或點擊選取。本機離線解析，自動依日期分組、預設選最新處方，並自動遮罩姓名與證號。
+                </div>
+                <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
+                  選取 Excel / CSV 檔案
+                  <input type="file" id="rxExcelFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" style="display:none;" onchange="if(this.files?.[0]) handleRxFileImport(this.files[0]);" />
+                </label>
               </div>
-              <textarea id="rxPasteInput" style="min-height:92px; font-size:12.5px; margin-bottom:8px;" placeholder="例如貼上：&#10;01 21T012 TamOXIfen 10mg (Nolvadex) 1.00 TAB QD PO&#10;02 28M002 Mirabegron 25mg/tab (Betmiga) 1.00 TAB QD PO&#10;或直接貼健保碼：BC21571100  BC22792100"></textarea>
-              <button type="button" class="btn btn-primary btn-block" onclick="parseBatchPastedRx()">⚡ 立即解析並比對資料庫</button>
+              <div id="rxExcelDateGroups" style="display:none; margin-bottom:8px;"></div>
+              <div style="font-size:11.5px; background:var(--ok-bg); color:var(--ok-text); border:1px solid var(--ok-border); padding:6px 9px; border-radius:8px; margin-bottom:8px; line-height:1.45;">
+                ✅ <strong>批次貼上</strong>：亦可直接從調劑軟體複製藥品列、貼上 10 碼健保碼（如 <code>BC21571100</code>）或處方文字。
+              </div>
+              <textarea id="rxPasteInput" style="min-height:86px; font-size:12.5px; margin-bottom:8px;" placeholder="例如貼上：&#10;01 21T012 TamOXIfen 10mg (Nolvadex) 1.00 TAB QD PO&#10;02 28M002 Mirabegron 25mg/tab (Betmiga) 1.00 TAB QD PO&#10;或直接貼健保碼：BC21571100  BC22792100"></textarea>
+              <button type="button" class="btn btn-primary btn-block" onclick="parseBatchPastedRx()">⚡ 解析貼上文字並比對資料庫</button>
             </div>
 
             <!-- 共用辨識進度與比對結果核對區 -->
@@ -2347,7 +2365,7 @@
             </div>
             <div>
               <label>藥局／機構名稱</label>
-              <input type="text" id="f_orgName" value="藥劑部高齡用藥照護" oninput="renderPreview()" />
+              <input type="text" id="f_orgName" value="藥劑部高齡用藥照護" oninput="renderPreviewDebounced()" />
             </div>
           </div>
           <label>列印語言（方便外籍看護／家屬閱讀）</label>
@@ -2447,6 +2465,19 @@
           <label>或舊版 tfda_drugs_full_part*.json（可一次多選）</label>
           <input type="file" accept=".json" multiple onchange="loadLocalJson(event, 'full')" style="font-size:12px;" />
         </div>
+
+        <div class="section-box">
+          <h3>🔒 共用電腦清理與隱私免責</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin:0 0 8px 0; line-height:1.5;">
+            CareRx 為純前端工具，病人資料、QR 掃碼與批次匯入皆於本機瀏覽器處理，不上傳伺服器。<span id="settingsRuleVersionText"></span>
+          </p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearLocalAppDataStep1()">🧹 清除本機資料與 API Key</button>
+            <button type="button" id="btnUnregisterSw" class="btn btn-outline btn-sm" style="display:none;" onclick="clearLocalAppDataStep2()">🗑️ 進階：一併清除離線快取並註銷 SW</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openHelpModal()">📄 查看完整隱私與免責聲明</button>
+          </div>
+          <div id="clearLocalStatus" style="font-size:12px; line-height:1.5;"></div>
+        </div>
       </div>
     </div>
   </aside>
@@ -2484,7 +2515,7 @@
     <div class="modal-dialog">
       <div class="modal-header">
         <h2>📖 高齡多重用藥檢核與衛教系統 — 使用說明</h2>
-        <button type="button" class="modal-close-btn" onclick="closeHelpModal()">&times;</button>
+        <button type="button" class="modal-close-btn" onclick="closeHelpModal()" aria-label="關閉使用說明">&times;</button>
       </div>
       <div class="modal-body">
         <h4>一、臨床操作 3 步驟</h4>
@@ -2498,6 +2529,24 @@
           <li>Beers Criteria 標示的是「潛在不適當用藥（PIM）」，並非絕對禁忌，應結合長輩治療目標與醫師共同討論，切勿讓病人自行突然停藥。</li>
           <li>本系統內建高齡白話衛教字典與生活飲食模板，免 API 即可使用；填入 Gemini API Key 後可啟用「AI 一鍵白話改寫」與翻譯。</li>
         </ul>
+        <h4>三、隱私權說明與外部連線揭露</h4>
+        <ul>
+          <li><strong>純前端零後端架構</strong>：健保 QR 掃碼、批次文字解析與衛教單排版全程於您的本機瀏覽器執行，本工具不收集、不儲存、亦不上傳任何病人可識別個資，亦無埋設任何分析追蹤碼。</li>
+          <li><strong>外部連線說明</strong>：
+            <ul>
+              <li><code>generativelanguage.googleapis.com</code>：僅於使用者自行填入 Gemini API Key 並主動點擊 AI 翻譯／改寫功能時才傳送請求。</li>
+              <li><code>mcp.fda.gov.tw</code>：點擊檢視 TFDA 官方仿單時開啟（僅傳送藥品許可證字號，無個資）。</li>
+              <li><code>script.google.com</code>：僅於主動送出「問題回報」時傳送您填寫的回報內容。</li>
+              <li><code>./vendor/</code>（本機自架，若未放置則備援連至官方 <code>cdn.sheetjs.com</code> / <code>cdn.jsdelivr.net</code>）：僅於匯入 Excel 或掃碼時延遲載入離線解碼函式庫。</li>
+            </ul>
+          </li>
+          <li>共用電腦使用完畢後，可至「⚙️ 設定 → 共用電腦清理」一鍵清空本機設定、API Key 與目前藥單。</li>
+        </ul>
+        <h4>四、臨床免責聲明與規則版本</h4>
+        <ul>
+          <li>本工具僅供藥師用藥衛教與輔助核對參考，<strong>不取代藥師專業臨床判斷或醫師處方</strong>。</li>
+          <li>內建檢核規則依據：<span id="helpRuleVersionText">2023 AGS Beers Criteria；腎功能規則庫查核日期 2026-12</span>。臨床用藥仍請以最新官方仿單與病人實際檢驗數據為準。</li>
+        </ul>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary btn-sm" onclick="closeHelpModal()">我知道了</button>
@@ -2510,9 +2559,12 @@
     <div class="modal-dialog">
       <div class="modal-header">
         <h2>🛠️ 問題回報與建議</h2>
-        <button type="button" class="modal-close-btn" onclick="closeReportModal()">&times;</button>
+        <button type="button" class="modal-close-btn" onclick="closeReportModal()" aria-label="關閉問題回報">&times;</button>
       </div>
       <div class="modal-body">
+        <div style="background:var(--danger-light); border:1px solid var(--danger-border); color:var(--danger); border-radius:8px; padding:8px 10px; font-size:12px; line-height:1.45; margin-bottom:10px;">
+          ⚠️ <strong>個資保護提醒</strong>：送出回報時系統<strong>不會</strong>自動附帶病人資料，請您於下方文字欄<strong>切勿填寫病人姓名、身分證字號、病歷號或任何可識別個資</strong>。
+        </div>
         <label for="rep_type">問題類型</label>
         <select id="rep_type">
           <option value="Beers 檢核規則異常">Beers 檢核規則異常</option>
@@ -2527,6 +2579,10 @@
         <textarea id="rep_desc" style="min-height:90px;" placeholder="請簡述您遇到的狀況..."></textarea>
         <label for="rep_contact">聯絡方式（選填）</label>
         <input type="text" id="rep_contact" placeholder="稱呼或 Email（選填）" />
+        <label style="display:flex; align-items:flex-start; gap:7px; margin-top:10px; font-size:12px; color:var(--text-main); cursor:pointer;">
+          <input type="checkbox" id="rep_no_pii_confirm" style="width:auto; margin-top:2px;" />
+          <span>我已確認本次回報內容<strong>不含任何病人姓名、身分證字號或病歷號</strong>等可識別個資。</span>
+        </label>
         <div id="rep_status" style="font-size:12.5px; margin-top:8px; font-weight:600;"></div>
       </div>
       <div class="modal-footer">
@@ -2539,6 +2595,13 @@
   <script>
     // Google Apps Script 問題回報接收端（已沿用你的部署連結）
     const REPORT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwX8EdvJ3aVjZvKaupdVzcU9V5t2SdI1VYNCmJ4ZXhupb6AdvS9AnSqhgmfV2PRxcT1fg/exec';
+
+    // 臨床檢核規則與版本常數（單一修改點，供免責聲明、設定頁與回報環境共用）
+    const CLINICAL_RULE_VERSIONS = Object.freeze({
+      appVersion: 'CareRx-v55',
+      beersCriteria: '2023 AGS Beers Criteria（Tables 2–7）',
+      renalRulesChecked: '2026-12（70 品項規則庫）'
+    });
 
     let dbManifest = null;
     let dbBasePath = './data/';
@@ -4366,7 +4429,7 @@
       const autoNow = buildAutoGentleFollowUp(currentPrintLang || 'zh').trim();
       const autoZh = buildAutoGentleFollowUp('zh').trim();
       followUpEditedByUser = Boolean(cur && cur !== autoNow && cur !== autoZh);
-      renderPreview();
+      renderPreviewDebounced();
     }
 
     function autoFillGentleFollowUp(goToDesign = false) {
@@ -4909,6 +4972,11 @@
         renderPreview();
       });
 
+      const verText = `檢核依據：${CLINICAL_RULE_VERSIONS.beersCriteria}；腎功能規則查核：${CLINICAL_RULE_VERSIONS.renalRulesChecked}。`;
+      const helpVerEl = document.getElementById('helpRuleVersionText');
+      const setVerEl = document.getElementById('settingsRuleVersionText');
+      if (helpVerEl) helpVerEl.textContent = `${CLINICAL_RULE_VERSIONS.beersCriteria}；腎功能規則查核 ${CLINICAL_RULE_VERSIONS.renalRulesChecked}`;
+      if (setVerEl) setVerEl.textContent = verText;
       renderMedEditorList();
       runBeersAndRender();
       await tryAutoLoadDatabase();
@@ -4965,6 +5033,28 @@
           setTimeout(() => { document.getElementById('rxQrTextInput')?.focus(); }, 60);
         }
       }
+    }
+
+    function clearRxImportBuffer() {
+      window._lastRxParsed = [];
+      window._lastRxMeta = null;
+      const resEl = document.getElementById('rxResults');
+      const stEl = document.getElementById('rxStatus');
+      const pasteEl = document.getElementById('rxPasteInput');
+      const qrTxtEl = document.getElementById('rxQrTextInput');
+      const qrImgEl = document.getElementById('rxQrImageInput');
+      const xlsInputEl = document.getElementById('rxExcelFileInput');
+      const xlsGrpEl = document.getElementById('rxExcelDateGroups');
+      window._lastExcelImport = null;
+      if (resEl) resEl.innerHTML = '';
+      if (xlsInputEl) xlsInputEl.value = '';
+      if (xlsGrpEl) { xlsGrpEl.innerHTML = ''; xlsGrpEl.style.display = 'none'; }
+      if (stEl) stEl.innerHTML = '';
+      if (pasteEl) pasteEl.value = '';
+      if (qrTxtEl) qrTxtEl.value = '';
+      if (qrImgEl) qrImgEl.value = '';
+      if (typeof clearQrBatchBuffer === 'function') clearQrBatchBuffer();
+      if (typeof stopQrCamera === 'function') stopQrCamera();
     }
 
     function setMobileView(mode) {
@@ -6575,6 +6665,42 @@ ${JSON.stringify(items)}
       return window._extScriptPromises[url];
     }
 
+    async function loadVendorScriptWithFallback(localPath, fallbackUrl, globalCheckFn) {
+      if (globalCheckFn()) return;
+      try {
+        await loadExternalScriptOnce(localPath, globalCheckFn);
+        if (globalCheckFn()) return;
+      } catch (_) {}
+      if (fallbackUrl) {
+        await loadExternalScriptOnce(fallbackUrl, globalCheckFn);
+      }
+    }
+
+    // --- P0-3a 統一拉丁文處方縮寫字典（單一來源：QR、文字解析、渲染共用；台灣臨床慣例：OD＝右眼、QD＝每日一次） ---
+    const LATIN_SIG = (() => {
+      const FREQ_GROUP = '((?:QDAM|QDPM|QAM|QPM|QWK|QD|BID|TID|QID|QHS|HS|QN|NOCT|PRN|SOS|QOD|TIW|QW|STAT|UD|EMP|QS|Q\\d+H)(?:AC|PC|IC)?)';
+      const ROUTE_GROUP = '(PO|EXT|INH|OPH|OTIC|TOP|SC|IM|IV|ID|SL|VAG|RECT|SUPP|NASAL|OD|OS|OU|O2|AD|AL|AS|AU|IE)';
+      const UNIT_GROUP = '(TABS?|CAPS?|PILL|ML|CC|TSP|TBSP|OZ|PACK|PKT|PULV|BOT|DROP|GTTS?|PUFF|PATCH|SUPP|GM|AMP|VIAL|INJ|SYR|SUSP|SOL|LIQ|LOT|EMULS|PEN|UNITS?|IU)';
+      const normalizeLatinAbbr = (s) => String(s || '')
+        .replace(/\b([a-z])\.([a-z])\.([a-z])\.?(?=\s|$|[,;])/gi, '$1$2$3')
+        .replace(/\b([a-z])\.([a-z])\.?(?=\s|$|[,;])/gi, '$1$2')
+        .replace(/\bsi\s+op\.?\s*sit\b/gi, 'SOS')
+        .replace(/\but\.?\s*dict\.?\b/gi, 'UD')
+        .replace(/\b(top|noct|pulv|lot|emuls|inj|cap|caps|tab|tabs|gtt|gtts|supp|susp|syr|sol|liq)\.(?=\s|$|[,;])/gi, '$1');
+      return Object.freeze({
+        FREQ_GROUP,
+        ROUTE_GROUP,
+        UNIT_GROUP,
+        FREQ_EXACT_RE: new RegExp('^' + FREQ_GROUP + '$', 'i'),
+        ROUTE_EXACT_RE: new RegExp('^' + ROUTE_GROUP + '$', 'i'),
+        FREQ_PAT: new RegExp('\\b' + FREQ_GROUP + '\\b', 'i'),
+        ROUTE_PAT: new RegExp('\\b' + ROUTE_GROUP + '\\b', 'i'),
+        // 僅允許緊鄰頻次之前的途徑（如 PO BID），避免掃進藥名本體（如 Ginkgo biloba Ext.）
+        ROUTE_ADJACENT_BEFORE_PAT: new RegExp('\\b' + ROUTE_GROUP + '\\s*$', 'i'),
+        normalizeLatinAbbr
+      });
+    })();
+
     // --- v50 醫囑頻次、智慧劑型單位（修掉胰島素「注射 30 顆」）與分次劑量格式化 ---
     function inferSmartUnitVerb(drug, rawUnitStr, rawRouteStr) {
       const uRaw = String(rawUnitStr || '').toUpperCase().replace(/[^A-Z]/g, '');
@@ -6585,9 +6711,12 @@ ${JSON.stringify(items)}
 
       const explicitUnitMap = {
         TAB: '顆', TABS: '顆', CAP: '顆', CAPS: '顆', PILL: '顆',
-        ML: '毫升', CC: '毫升', PACK: '包', PKT: '包', BAG: '包', SACHET: '包',
+        ML: '毫升', CC: '毫升', SOL: '毫升', LIQ: '毫升', SUSP: '毫升', SYR: '毫升',
+        TSP: '茶匙', TBSP: '湯匙', OZ: '盎司',
+        PACK: '包', PKT: '包', BAG: '包', SACHET: '包', PULV: '包',
         DROP: '滴', GTT: '滴', GTTS: '滴', PUFF: '噴', SPRAY: '噴',
-        PATCH: '貼', SUPP: '顆', BOT: '瓶', AMP: '支', VIAL: '支', SYR: '支', PEN: '支',
+        PATCH: '貼', SUPP: '顆', BOT: '瓶', AMP: '支', VIAL: '支', INJ: '支', PEN: '支',
+        LOT: '次', EMULS: '次',
         IU: '單位', U: '單位', UNIT: '單位', UNITS: '單位'
       };
 
@@ -6596,13 +6725,13 @@ ${JSON.stringify(items)}
 
       if (!unitZh) {
         if (isInsulin) unitZh = '單位';
-        else if (/點眼|眼藥水|點耳|耳滴|ophthalmic.*(?:sol|drop)|eye.*drop|ear.*drop/i.test(meta) || ['OPH','EYE','OU','OD','OS','OTIC'].includes(rRaw)) unitZh = '滴';
+        else if (/點眼|眼藥水|點耳|耳滴|ophthalmic.*(?:sol|drop)|eye.*drop|ear.*drop/i.test(meta) || ['OPH','EYE','OU','OD','OS','O2','OTIC','AD','AL','AS','AU'].includes(rRaw)) unitZh = '滴';
         else if (/吸入|噴霧|鼻噴|口腔噴|舌下噴|inhaler|spray/i.test(meta) || ['INH','NASAL'].includes(rRaw)) unitZh = '噴';
         else if (/貼片|貼布|patch/i.test(meta)) unitZh = '貼';
-        else if (/軟膏|乳膏|凝膠|藥膏|cream|ointment|gel/i.test(meta) || ['EXT','TOP','SKIN'].includes(rRaw)) unitZh = '次';
+        else if (/軟膏|乳膏|凝膠|藥膏|洗劑|乳液|cream|ointment|gel|lotion|emulsion/i.test(meta) || ['EXT','TOP','SKIN'].includes(rRaw)) unitZh = '次';
         else if (/糖漿|口服液|內服液|懸液|止咳水|syrup|susp|solu|mixture/i.test(meta)) unitZh = '毫升';
         else if (/散劑|粉劑|顆粒|powder|granule|sachet/i.test(meta)) unitZh = '包';
-        else if (/注射|針劑|injection|syringe/i.test(meta) || ['SC','IM','IV'].includes(rRaw)) unitZh = '支';
+        else if (/注射|針劑|injection|syringe/i.test(meta) || ['SC','IM','IV','ID'].includes(rRaw)) unitZh = '支';
         else unitZh = '顆';
       } else if (isInsulin && (unitZh === '顆' || unitZh === '支')) {
         // 健保 QR 若未給單位或誤給顆，胰島素一律顯示「單位」
@@ -6610,43 +6739,52 @@ ${JSON.stringify(items)}
       }
 
       let verb = '吃';
-      if (isInsulin || ['SC','IM','IV'].includes(rRaw) || (/注射|針劑|injection/i.test(meta) && !/口服|錠|膠囊/.test(meta))) verb = '注射';
+      if (isInsulin || ['SC','IM','IV','ID'].includes(rRaw) || (/注射|針劑|injection/i.test(meta) && !/口服|錠|膠囊/.test(meta))) verb = '注射';
+      else if (rRaw === 'SL') verb = '舌下含服';
       else if (['EXT','TOP','SKIN'].includes(rRaw) || unitZh === '次') verb = '塗抹';
-      else if (['OPH','EYE','OTIC','OU','OD','OS'].includes(rRaw) || unitZh === '滴') verb = '點';
+      else if (['OPH','EYE','OTIC','OU','OD','OS','O2','AD','AL','AS','AU'].includes(rRaw) || unitZh === '滴') verb = '點';
       else if (['INH','NASAL'].includes(rRaw) || unitZh === '噴') verb = '噴';
       else if (unitZh === '貼') verb = '貼';
       else if (['VAG','RECT','SUPP'].includes(rRaw) || /栓劑|塞劑|陰道/.test(meta)) verb = '使用';
-      else if (unitZh === '毫升') verb = '喝';
+      else if (unitZh === '毫升' || unitZh === '茶匙' || unitZh === '湯匙') verb = '喝';
 
-      return { unitZh, verb };
+      const sitePrefix = ({ OD: '右眼', OS: '左眼', OU: '雙眼', O2: '雙眼', AD: '右耳', AL: '左耳', AS: '左耳', AU: '雙耳' })[rRaw] || '';
+      const isNonOral = ['SC','IM','IV','ID','EXT','TOP','SKIN','OPH','EYE','OTIC','OU','OD','OS','O2','AD','AL','AS','AU','INH','NASAL','VAG','RECT','SUPP'].includes(rRaw);
+      return { unitZh, verb, sitePrefix, isNonOral };
     }
 
     function formatSigToPlainZh(doseStr, unitStr, freqStr, routeStr, matchedDrug = null) {
-      const doseNum = parseFloat(String(doseStr || '').replace(/[^0-9.]/g, ''));
+      const rawDose = String(doseStr || '').trim().toUpperCase();
+      const doseNum = rawDose === 'SS' ? 0.5 : parseFloat(rawDose.replace(/[^0-9.]/g, ''));
       const cleanDose = (!isNaN(doseNum) && doseNum > 0)
         ? (doseNum === 0.5 ? '半' : String(Number(doseNum.toFixed(2))))
         : '1';
       const fRaw = String(freqStr || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const { unitZh, verb } = inferSmartUnitVerb(matchedDrug, unitStr, routeStr);
+      const { unitZh, verb, sitePrefix = '', isNonOral = false } = inferSmartUnitVerb(matchedDrug, unitStr, routeStr);
+      const act = `${sitePrefix}${verb}`;
 
-      const mealSuffix = /AC$/.test(fRaw) ? '飯前' : (/PC$/.test(fRaw) ? '飯後' : '');
-      const baseFreq = fRaw.replace(/(?:AC|PC)$/, '');
+      const mealSuffix = isNonOral ? '' : (/AC$/.test(fRaw) ? '飯前' : (/PC$/.test(fRaw) ? '飯後' : (/IC$/.test(fRaw) ? '飯間' : '')));
+      const baseFreq = fRaw.replace(/(?:AC|PC|IC)$/, '');
 
-      if (baseFreq === 'PRN' || fRaw.includes('PRN')) return `需要時每次${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'HS' || baseFreq === 'QHS' || baseFreq === 'QN') return `晚上睡前${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'QD' || baseFreq === 'QDAM' || baseFreq === 'QAM') return `每天早上${mealSuffix}${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'QDPM' || baseFreq === 'QPM') return `每天晚上${mealSuffix}${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'BID') return `每天早晚${mealSuffix || '飯後'}各${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'TID') return `每天三餐${mealSuffix || '飯後'}各${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'QID') return `每天四次${mealSuffix}每次${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'QOD') return `每隔一天${mealSuffix}${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'QW' || baseFreq === 'QWK') return `每週固定一天${verb} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'STAT') return `立即${verb} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'PRN' || baseFreq === 'SOS' || baseFreq === 'SIOPSIT' || fRaw.includes('PRN')) return `需要時每次${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'UD' || baseFreq === 'UTDICT' || baseFreq === 'EMP') return `依醫師指示${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'QS') return `依醫師指示適量${act}`;
+      if (baseFreq === 'HS' || baseFreq === 'QHS') return `晚上睡前${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'QN' || baseFreq === 'NOCT') return `每天晚上${mealSuffix}${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'QD' || baseFreq === 'QDAM' || baseFreq === 'QAM') return `每天早上${mealSuffix}${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'QDPM' || baseFreq === 'QPM') return `每天晚上${mealSuffix}${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'BID') return `每天早晚${isNonOral ? '' : (mealSuffix || '飯後')}各${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'TID') return `${isNonOral ? '每天三次' : '每天三餐' + (mealSuffix || '飯後')}各${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'QID') return `每天四次${mealSuffix}每次${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'QOD') return `每隔一天${mealSuffix}${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'TIW') return `每週三次${mealSuffix}${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'QW' || baseFreq === 'QWK') return `每週固定一天${act} ${cleanDose} ${unitZh}`;
+      if (baseFreq === 'STAT') return `立即${act} ${cleanDose} ${unitZh}`;
       if (/^Q(\d+)H$/.test(baseFreq)) {
         const hrs = baseFreq.match(/^Q(\d+)H$/)[1];
-        return `每 ${hrs} 小時${verb} ${cleanDose} ${unitZh}`;
+        return `每 ${hrs} 小時${act} ${cleanDose} ${unitZh}`;
       }
-      return `依醫師指示每次${verb} ${cleanDose} ${unitZh}`;
+      return `依醫師指示每次${act} ${cleanDose} ${unitZh}`;
     }
 
     function renderSigsToPlainZh(sigs, matchedDrug = null) {
@@ -6765,8 +6903,8 @@ ${JSON.stringify(items)}
 
       const byCode = new Map();
       const orderedItems = [];
-      const FREQ_RE = /^(?:QD|QDAC|QDPC|QDAM|QDPM|BID|BIDAC|BIDPC|TID|TIDAC|TIDPC|QID|QIDAC|QIDPC|HS|QHS|QN|PRN|QOD|QW|QWK|STAT|Q\d+H)$/i;
-      const ROUTE_RE = /^(?:PO|EXT|INH|OPH|OTIC|TOP|SC|IM|IV|SL|VAG|RECT|SUPP|NASAL|AD|AS|AU|OD|OS|OU|IE)$/i;
+      const FREQ_RE = LATIN_SIG.FREQ_EXACT_RE;
+      const ROUTE_RE = LATIN_SIG.ROUTE_EXACT_RE;
 
       for (let k = 0; k < nhiIndices.length; k++) {
         const idx = nhiIndices[k];
@@ -6903,11 +7041,11 @@ ${JSON.stringify(items)}
 
     let rxZxingReader = null;
     async function initQrDecoders() {
-      await loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js', () => typeof window.jsQR === 'function');
+      await loadVendorScriptWithFallback('./vendor/jsQR.min.js', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js', () => typeof window.jsQR === 'function');
       // 針對 iOS Safari（不支援原生 BarcodeDetector）額外載入 ZXing 強化密集健保 QR 辨識
       if (!('BarcodeDetector' in window) || /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
         try {
-          await loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', () => Boolean(window.ZXing));
+          await loadVendorScriptWithFallback('./vendor/zxing.min.js', 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', () => Boolean(window.ZXing));
           if (window.ZXing && !rxZxingReader) {
             const hints = new Map();
             hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [window.ZXing.BarcodeFormat.QR_CODE]);
@@ -6982,7 +7120,9 @@ ${JSON.stringify(items)}
       return results;
     }
 
+    let rxQrCamSessionId = 0;
     async function startQrCamera() {
+      const mySession = ++rxQrCamSessionId;
       const status = document.getElementById('rxStatus');
       const wrap = document.getElementById('rxQrVideoWrap');
       const video = document.getElementById('rxQrVideo');
@@ -7015,6 +7155,10 @@ ${JSON.stringify(items)}
             video: { facingMode: 'environment' },
             audio: false
           });
+        }
+        if (mySession !== rxQrCamSessionId) {
+          if (rxQrStream) { rxQrStream.getTracks().forEach(t => t.stop()); rxQrStream = null; }
+          return;
         }
         video.setAttribute('playsinline', 'true');
         video.setAttribute('webkit-playsinline', 'true');
@@ -7141,6 +7285,7 @@ ${JSON.stringify(items)}
     }
 
     function stopQrCamera() {
+      rxQrCamSessionId++;
       if (rxQrRafId) { cancelAnimationFrame(rxQrRafId); rxQrRafId = null; }
       if (rxQrStream) {
         rxQrStream.getTracks().forEach(t => t.stop());
@@ -7177,6 +7322,8 @@ ${JSON.stringify(items)}
         const regions = [
           [0, 0, 1, 1],
           [0.15, 0.15, 0.70, 0.70],
+          [0.45, 0.0, 0.55, 0.55],
+          [0.0, 0.0, 0.55, 0.55],
           [0.45, 0.25, 0.55, 0.55],
           [0.45, 0.45, 0.55, 0.55],
           [0.0, 0.45, 0.55, 0.55]
@@ -7214,6 +7361,505 @@ ${JSON.stringify(items)}
         status.innerHTML = `<div class="rx-progress-box is-error">❌ 解析 QR 照片失敗：${escapeHtml(err.message || '')}</div>`;
       } finally {
         inputEl.value = '';
+      }
+    }
+
+    // =========================================================================
+    // P0-3b：通用 Excel / CSV / HTML(.xls) 藥歷匯入引擎（純前端離線、結構化解析、日期分組與個資遮罩）
+    // =========================================================================
+    const RX_COMPOUND_SURNAMES = new Set([
+      '司徒','歐陽','司馬','諸葛','上官','皇甫','尉遲','公孫','東方','夏侯','聞人',
+      '赫連','澹台','慕容','宇文','長孫','端木','鮮于','鍾離','太史','申屠','公冶',
+      '南宮','百里','軒轅','令狐','獨孤','仲孫','呼延','拓跋','申屠','段干','百里'
+    ]);
+
+    function isTaiwanIdOrArc(tok) {
+      const t = String(tok || '').trim().toUpperCase();
+      // 本國身分證／新式居留證 ([A-Z][1289]\d{8}) 或 舊式居留證 ([A-Z][A-D]\d{8})
+      return /^[A-Z][1289A-D]\d{8}$/.test(t);
+    }
+
+    function extractGenderFromTaiwanId(tok) {
+      const t = String(tok || '').trim().toUpperCase();
+      if (!/^[A-Z][1289A-D]\d{8}$/.test(t)) return '';
+      const c2 = t[1];
+      if (c2 === '1' || c2 === '8' || c2 === 'A' || c2 === 'C') return 'M';
+      if (c2 === '2' || c2 === '9' || c2 === 'B' || c2 === 'D') return 'F';
+      return '';
+    }
+
+    function extractSurnameSafe(fullName) {
+      const clean = String(fullName || '').replace(/[^\u4e00-\u9fff]/g, '');
+      if (clean.length < 2) return clean;
+      const firstTwo = clean.slice(0, 2);
+      if (RX_COMPOUND_SURNAMES.has(firstTwo)) return firstTwo;
+      return clean[0];
+    }
+
+    function decodeTextBytesSmart(uint8) {
+      if (!uint8 || !uint8.length) return '';
+      if (uint8.length >= 2 && uint8[0] === 0xFF && uint8[1] === 0xFE) {
+        return new TextDecoder('utf-16le').decode(uint8.subarray(2));
+      }
+      if (uint8.length >= 2 && uint8[0] === 0xFE && uint8[1] === 0xFF) {
+        return new TextDecoder('utf-16be').decode(uint8.subarray(2));
+      }
+      const slice = (uint8.length >= 3 && uint8[0] === 0xEF && uint8[1] === 0xBB && uint8[2] === 0xBF)
+        ? uint8.subarray(3) : uint8;
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(slice);
+      } catch (_) {
+        try { return new TextDecoder('big5').decode(slice); } catch (__) {}
+        return new TextDecoder('utf-8').decode(slice);
+      }
+    }
+
+    function parseDelimitedTextToRows(text) {
+      const norm = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const sampleLines = norm.split('\n').slice(0, 15).join('\n');
+      const tabCnt = (sampleLines.match(/\t/g) || []).length;
+      const commaCnt = (sampleLines.match(/,/g) || []).length;
+      const delim = tabCnt > commaCnt ? '\t' : ',';
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      for (let i = 0; i < norm.length; i++) {
+        const ch = norm[i];
+        if (inQuotes) {
+          if (ch === '"' && norm[i + 1] === '"') { field += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else field += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === delim) { row.push(field.trim()); field = ''; }
+          else if (ch === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
+          else field += ch;
+        }
+      }
+      if (field.length || row.length) { row.push(field.trim()); rows.push(row); }
+      return rows;
+    }
+
+    function parseHtmlTableToRows(htmlStr) {
+      const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+      const rows = [];
+      doc.querySelectorAll('tr').forEach(tr => {
+        const cells = Array.from(tr.querySelectorAll('th,td')).map(td => (td.textContent || '').replace(/\s+/g, ' ').trim());
+        if (cells.some(Boolean)) rows.push(cells);
+      });
+      return rows;
+    }
+
+    function parseRocOrIsoDateToObj(str) {
+      const s = String(str || '');
+      // 忽略報表列印日（Date: 2026-12-03）、日期區間（11501）、單號（1150113110027）
+      if (/^\s*(?:Date|列印|製表|日期區間)/i.test(s)) return null;
+      let y = 0, m = 0, d = 0, rocStr = '';
+      const mRocZh = s.match(/\b(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+      const mRocSlash = !mRocZh ? s.match(/(?:^|[\s:：])(\d{2,3})[\/\-](\d{1,2})[\/\-](\d{1,2})(?=$|[\s,，])/) : null;
+      const mIso = (!mRocZh && !mRocSlash) ? s.match(/(?:^|[\s:：])(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})(?=$|[\s,，])/) : null;
+      if (mRocZh) {
+        const ry = parseInt(mRocZh[1], 10);
+        if (ry >= 80 && ry <= 160) { y = ry + 1911; m = parseInt(mRocZh[2], 10); d = parseInt(mRocZh[3], 10); rocStr = `${ry}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`; }
+      } else if (mRocSlash) {
+        const ry = parseInt(mRocSlash[1], 10);
+        if (ry >= 80 && ry <= 160) { y = ry + 1911; m = parseInt(mRocSlash[2], 10); d = parseInt(mRocSlash[3], 10); rocStr = `${ry}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`; }
+      } else if (mIso) {
+        y = parseInt(mIso[1], 10); m = parseInt(mIso[2], 10); d = parseInt(mIso[3], 10);
+        rocStr = `${y - 1911}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`;
+      }
+      if (!y || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const iso = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const ts = new Date(y, m - 1, d).getTime();
+      return { iso, rocStr, ts, y, m, d };
+    }
+
+    function parseStructuredPharmacyRows(rows, nowDate = new Date()) {
+      const meta = { surname: '', age: '', sex: '', orgName: '' };
+      const groups = [];
+      let currentGroup = null;
+      let colMap = null;
+
+      const NOISE_ROW_RE = /^(?:Count\s*:|合\s*計|Summary\s*:|Page\s+\d+\s+of\s+\d+|\.\.<本表印完>\.\.|主\s*管|覆\s*核|製\s*表|日期區間|Date\s*:)/i;
+      const HEADER_PII_RE = /(?:患者姓名|病人姓名|病患姓名|身分證|證號|病歷號)/;
+      const FREQ_DAILY_MAP = { 1: 'QD', 2: 'BID', 3: 'TID', 4: 'QID' };
+      const FREQ_EXPECTED_DAILY = { QD: 1, QDAM: 1, QDPM: 1, QAM: 1, QPM: 1, HS: 1, QHS: 1, QN: 1, BID: 2, TID: 3, QID: 4 };
+
+      const ensureGroup = (dateInfo, extra = {}) => {
+        const key = dateInfo ? `${dateInfo.iso}|${extra.orderNo || extra.clinic || ''}` : 'UNDATED';
+        let g = groups.find(x => x.key === key);
+        if (!g) {
+          g = {
+            key,
+            dateIso: dateInfo ? dateInfo.iso : '',
+            dateRoc: dateInfo ? dateInfo.rocStr : '未標示日期',
+            dateTs: dateInfo ? dateInfo.ts : 0,
+            clinic: extra.clinic || '',
+            dept: extra.dept || '',
+            days: extra.days || 0,
+            orderNo: extra.orderNo || '',
+            items: []
+          };
+          groups.push(g);
+        } else {
+          if (extra.days && !g.days) g.days = extra.days;
+          if (extra.clinic && !g.clinic) g.clinic = extra.clinic;
+        }
+        return g;
+      };
+
+      for (let rIdx = 0; rIdx < (rows || []).length; rIdx++) {
+        const rawRow = Array.isArray(rows[rIdx]) ? rows[rIdx] : [];
+        const cleanCells = rawRow.map(c => String(c == null ? '' : c).trim());
+        const nonEmpty = cleanCells.filter(Boolean);
+        if (!nonEmpty.length) continue;
+        const joined = nonEmpty.join(' ');
+
+        // 1. 擷取機構名稱（如「康富聯合藥局 患者藥歷記錄表」）
+        if (!meta.orgName && /(?:藥局|藥師藥局|藥劑部|診所|醫院)/.test(joined) && !/醫療機構[:：]/.test(joined) && nonEmpty.length <= 2) {
+          const om = joined.match(/([\u4e00-\u9fff]{2,12}(?:聯合藥局|藥局|藥劑部|診所|醫院))/);
+          if (om) meta.orgName = om[1];
+        }
+
+        // 2. 表頭個資列：僅提取姓氏與性別，立刻遮罩整列、不進入藥品解析（避免舊式居留證誤判健保碼）
+        if (HEADER_PII_RE.test(joined)) {
+          const idMatches = joined.match(/\b[A-Z][1289A-D]\d{8}\b/gi) || [];
+          if (idMatches.length && !meta.sex) {
+            meta.sex = extractGenderFromTaiwanId(idMatches[0]);
+          }
+          const strippedForName = joined
+            .replace(/(?:患者姓名|病人姓名|病患姓名|姓名|身分證字?號|證號|病歷號碼?)\s*[:：]?/g, ' ')
+            .replace(/\b[A-Z][1289A-D]\d{8}\b/gi, ' ');
+          const nameM = strippedForName.match(/([\u4e00-\u9fff]{2,5})/);
+          if (nameM && !meta.surname) {
+            meta.surname = extractSurnameSafe(nameM[1]);
+          }
+          const sexAgeM = joined.match(/(男|女)\s*(\d{1,3})\s*歲/);
+          if (sexAgeM) {
+            if (!meta.sex) meta.sex = sexAgeM[1] === '男' ? 'M' : 'F';
+            if (!meta.age) meta.age = sexAgeM[2];
+          }
+          continue;
+        }
+
+        // 3. 偵測表頭列建立欄位對映（若各欄位分開置於不同欄）
+        const compactNoSpace = joined.replace(/\s+/g, '');
+        if (/(?:處方用藥|藥品名稱|藥名).*(?:次劑量|劑量|使用頻率|頻率)/.test(compactNoSpace)) {
+          const map = {};
+          cleanCells.forEach((cell, idx) => {
+            const c = cell.replace(/\s+/g, '');
+            if (!c) return;
+            if (/^(?:健保碼|藥品代碼|代碼)$/.test(c)) map.nhi = idx;
+            else if (/^(?:處方用藥|藥品名稱|品名|藥名)$/.test(c)) map.name = idx;
+            else if (/^(?:次劑量|每次劑量|單次劑量|次量|劑量)$/.test(c)) map.dose = idx;
+            else if (/^(?:單位)$/.test(c)) map.unit = idx;
+            else if (/^(?:使用頻率|頻率|用法)$/.test(c)) map.freq = idx;
+            else if (/^(?:服法|途徑|給藥途徑)$/.test(c)) map.route = idx;
+            else if (/^(?:總量|發藥總量)$/.test(c)) map.total = idx;
+            else if (/^(?:日份|天數)$/.test(c)) map.days = idx;
+            else if (/^(?:處方日期|調劑日期|看診日期|日期)$/.test(c)) map.date = idx;
+          });
+          if (Object.keys(map).length >= 3) colMap = map;
+          continue;
+        }
+
+        // 4. 剔除非藥品雜訊列
+        if (NOISE_ROW_RE.test(nonEmpty[0]) || NOISE_ROW_RE.test(joined)) continue;
+        if (/^(?:患者藥歷記錄表|藥歷記錄表)$/.test(compactNoSpace)) continue;
+
+        // 5. 偵測「日期群組標頭列」（如「115年01月13日  醫療機構:華平診所  科別:01.家醫科  日份:030  單號:...」）
+        const hasNhiInRow = (joined.match(/\b[A-Z]{1,2}[A-Z0-9]{8,9}\b/gi) || [])
+          .some(tok => !isTaiwanIdOrArc(tok) && isStrictTaiwanNhiCode(tok));
+        const dateInfo = parseRocOrIsoDateToObj(joined);
+        if (dateInfo && !hasNhiInRow && (nonEmpty.length <= 3 || /醫療機構|科別|日份|單號|處方日|調劑日/.test(joined))) {
+          const daysM = joined.match(/日份\s*[:：]\s*(\d{1,3})/);
+          const clinicM = joined.match(/醫療機構\s*[:：]\s*([^\s]+)/);
+          const deptM = joined.match(/科別\s*[:：]\s*([^\s]+)/);
+          const orderM = joined.match(/單號\s*[:：]\s*([A-Za-z0-9]+)/);
+          currentGroup = ensureGroup(dateInfo, {
+            days: daysM ? parseInt(daysM[1], 10) : 0,
+            clinic: clinicM ? clinicM[1] : '',
+            dept: deptM ? deptM[1] : '',
+            orderNo: orderM ? orderM[1] : ''
+          });
+          continue;
+        }
+
+        // 6. 解析藥品列（優先用表頭欄位對映，找不到再走結構化儲存格依序解析）
+        let nhiCode = '', drugName = '', dose = '', unit = '', freq = '', route = '', totalQty = 0, rowDays = 0;
+        let rowDateInfo = null;
+
+        if (colMap) {
+          const getC = (k) => (colMap[k] != null ? (cleanCells[colMap[k]] || '') : '');
+          const rawNhi = getC('nhi');
+          const nhiM = (rawNhi || joined).match(/\b([A-Z]{1,2}[0-9A-Z]{8,9})\b/gi) || [];
+          const validNhi = nhiM.find(t => !isTaiwanIdOrArc(t) && isStrictTaiwanNhiCode(t));
+          if (validNhi) nhiCode = validNhi.toUpperCase();
+          drugName = getC('name');
+          dose = getC('dose');
+          unit = getC('unit');
+          freq = LATIN_SIG.normalizeLatinAbbr(getC('freq'));
+          route = LATIN_SIG.normalizeLatinAbbr(getC('route'));
+          totalQty = parseFloat(getC('total')) || 0;
+          rowDays = parseInt(getC('days'), 10) || 0;
+          if (colMap.date != null) rowDateInfo = parseRocOrIsoDateToObj(getC('date'));
+        } else {
+          // 報表型 Excel（如林威成.xlsx）：各儲存格已天然切分，逐格辨識！
+          const cells = nonEmpty.slice();
+          let firstCell = cells[0];
+          // 若第一格是日期（平表無獨立群組列）
+          const d0 = parseRocOrIsoDateToObj(firstCell);
+          if (d0 && cells.length >= 3) {
+            rowDateInfo = d0;
+            cells.shift();
+            firstCell = cells[0];
+          }
+          // 找健保碼
+          for (const cell of cells) {
+            const cands = cell.match(/\b([A-Z]{1,2}[0-9A-Z]{8,9})\b/gi) || [];
+            const hit = cands.find(t => !isTaiwanIdOrArc(t) && isStrictTaiwanNhiCode(t));
+            if (hit) { nhiCode = hit.toUpperCase(); break; }
+          }
+          // 第一格通常是「01  A037598116  ACTEIN GRANULES 66.7MG/GM」或純序號
+          let restStart = 1;
+          if (/^\d{1,2}$/.test(firstCell) && cells.length >= 2) {
+            firstCell = cells[1];
+            restStart = 2;
+          }
+          drugName = firstCell
+            .replace(/^\d{1,2}\s+/, '')
+            .replace(nhiCode ? new RegExp('\\b' + nhiCode + '\\b', 'i') : /$^/, ' ')
+            .replace(/\s+/g, ' ').trim();
+          // 若健保碼與藥名分開在不同格
+          if (!drugName && cells[restStart] && /[A-Za-z\u4e00-\u9fff]{3,}/.test(cells[restStart])) {
+            drugName = cells[restStart];
+            restStart++;
+          }
+          // 其餘儲存格依序判讀：次劑量 → 頻率 → 服法 → 總量
+          const tailNums = [];
+          for (let ci = restStart; ci < cells.length; ci++) {
+            const rawTok = cells[ci];
+            const normTok = LATIN_SIG.normalizeLatinAbbr(rawTok).trim();
+            if (!normTok) continue;
+            if (/^-?\d+(?:\.\d+)?$/.test(normTok)) {
+              const nVal = parseFloat(normTok);
+              if (!dose && tailNums.length === 0) { dose = String(nVal); }
+              tailNums.push(nVal);
+              continue;
+            }
+            const duM = normTok.match(new RegExp(`^(\\d+(?:\\.\\d+)?)\\s*${LATIN_SIG.UNIT_GROUP}$`, 'i'));
+            if (duM && !dose) { dose = duM[1]; unit = duM[2]; continue; }
+            if (!freq && LATIN_SIG.FREQ_EXACT_RE.test(normTok)) { freq = normTok.toUpperCase(); continue; }
+            if (!route && LATIN_SIG.ROUTE_EXACT_RE.test(normTok)) { route = normTok.toUpperCase(); continue; }
+            if (!unit && new RegExp(`^${LATIN_SIG.UNIT_GROUP}$`, 'i').test(normTok)) { unit = normTok; continue; }
+          }
+          if (tailNums.length >= 2) totalQty = tailNums[tailNums.length - 1];
+        }
+
+        // 過濾退藥（負數總量／負數劑量）或無藥名與無健保碼之雜訊列
+        if (totalQty < 0 || (parseFloat(dose) < 0)) continue;
+        if (!nhiCode && (!drugName || !/[A-Za-z]{4,}|[\u4e00-\u9fff]{2,}/.test(drugName))) continue;
+
+        const targetGroup = rowDateInfo ? ensureGroup(rowDateInfo, { days: rowDays }) : (currentGroup || ensureGroup(null));
+        const effDays = rowDays || targetGroup.days || 0;
+        const doseNum = parseFloat(dose);
+        let crossCheckNote = '';
+
+        // 7. 總量 ÷ 日份 ÷ 次劑量 交叉驗證頻次
+        if (totalQty > 0 && effDays > 0 && doseNum > 0) {
+          const calcDaily = totalQty / effDays / doseNum;
+          const rounded = Math.round(calcDaily);
+          const isExactInt = Math.abs(calcDaily - rounded) < 0.05 && FREQ_DAILY_MAP[rounded];
+          if (!freq && isExactInt) {
+            freq = FREQ_DAILY_MAP[rounded];
+            crossCheckNote = `頻次欄缺漏，已依「總量 ${totalQty} ÷ ${effDays} 天 ÷ 每次 ${doseNum}」推算為 ${freq}`;
+          } else if (freq && isExactInt) {
+            const baseF = freq.toUpperCase().replace(/(?:AC|PC|IC)$/, '');
+            const expDaily = FREQ_EXPECTED_DAILY[baseF];
+            if (expDaily && expDaily !== rounded) {
+              crossCheckNote = `總量核算提示：頻次寫 ${freq}，但「總量 ${totalQty} ÷ ${effDays} 天 ÷ ${doseNum}」= 每日 ${rounded} 次，請確認`;
+            }
+          }
+        }
+
+        const sigs = (freq || dose) ? [{ dose: dose || '1', unit: unit || '', freq: freq || 'QD', route: route || 'PO' }] : [];
+        const dosageText = sigs.length ? renderSigsToPlainZh(sigs, null) : '依醫師指示按時服用';
+
+        targetGroup.items.push({
+          drug_name: drugName || nhiCode,
+          nhi_code: nhiCode,
+          sigs,
+          dosage_text: dosageText,
+          has_explicit_sig: sigs.length > 0,
+          raw_line: joined,
+          days: effDays,
+          totalQty,
+          crossCheckNote,
+          dateIso: targetGroup.dateIso,
+          dateRoc: targetGroup.dateRoc,
+          dateTs: targetGroup.dateTs
+        });
+      }
+
+      // 移除空群組，並計算每個群組的預估用畢日與是否過期
+      const todayTs = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+      const validGroups = groups
+        .filter(g => g.items.length > 0)
+        .map(g => {
+          let finishIso = '', isExpired = false, daysPast = 0;
+          if (g.dateTs && g.days > 0) {
+            const fin = new Date(g.dateTs + g.days * 86400000);
+            finishIso = `${fin.getFullYear()}/${String(fin.getMonth() + 1).padStart(2, '0')}/${String(fin.getDate()).padStart(2, '0')}`;
+            if (fin.getTime() < todayTs) {
+              isExpired = true;
+              daysPast = Math.floor((todayTs - fin.getTime()) / 86400000);
+            }
+          }
+          return { ...g, finishIso, isExpired, daysPast };
+        })
+        .sort((a, b) => b.dateTs - a.dateTs);
+
+      return { meta, groups: validGroups };
+    }
+
+    function mergeSelectedExcelGroups(groups, selectedKeys) {
+      const chosen = (groups || [])
+        .filter(g => selectedKeys.has(g.key))
+        .sort((a, b) => b.dateTs - a.dateTs); // 最新處方優先
+      const byKey = new Map();
+      const ordered = [];
+      for (const g of chosen) {
+        for (const it of g.items) {
+          const dedupKey = it.nhi_code || String(it.drug_name || '').toUpperCase().replace(/\s+/g, '');
+          const curFreq = (it.sigs && it.sigs[0] && it.sigs[0].freq) || '';
+          if (!byKey.has(dedupKey)) {
+            const copy = { ...it, _olderFreqs: [] };
+            byKey.set(dedupKey, copy);
+            ordered.push(copy);
+          } else {
+            const newest = byKey.get(dedupKey);
+            const newestFreq = (newest.sigs && newest.sigs[0] && newest.sigs[0].freq) || '';
+            if (curFreq && newestFreq && curFreq !== newestFreq && !newest._olderFreqs.includes(curFreq)) {
+              newest._olderFreqs.push(curFreq);
+              newest.freqChangeNote = `跨日期去重：頻次曾由 ${newest._olderFreqs.join('/')} 改為 ${newestFreq}（已採最新處方 ${newest.dateRoc}）`;
+            }
+          }
+        }
+      }
+      return ordered;
+    }
+
+    function renderExcelDateGroupSelector() {
+      const data = window._lastExcelImport;
+      const box = document.getElementById('rxExcelDateGroups');
+      if (!box || !data || !data.groups || !data.groups.length) {
+        if (box) { box.innerHTML = ''; box.style.display = 'none'; }
+        return;
+      }
+      const rowsHtml = data.groups.map((g, idx) => {
+        const checked = data.selectedKeys.has(g.key);
+        const infoParts = [`${g.items.length} 項藥`];
+        if (g.clinic) infoParts.push(g.clinic);
+        if (g.days) infoParts.push(`${g.days} 天`);
+        if (g.finishIso) infoParts.push(`預估用畢 ${g.finishIso}`);
+        const expTag = g.isExpired
+          ? `<span style="display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #fde68a; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:700; margin-left:4px;">已過期 ${g.daysPast} 天，請確認現況</span>`
+          : '';
+        const latestTag = idx === 0
+          ? `<span style="display:inline-block; background:var(--ok-bg); color:var(--ok-text); border:1px solid var(--ok-border); border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:700; margin-left:4px;">最新處方</span>`
+          : '';
+        return `
+          <label style="display:flex; align-items:flex-start; gap:7px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:${checked ? '#fff' : '#f8f7f3'}; margin-top:5px; cursor:pointer; font-size:12px;">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleExcelDateGroup('${escapeAttr(g.key)}', this.checked)" style="width:auto; margin-top:2px;" />
+            <div style="flex:1; min-width:0;">
+              <div><strong>${escapeHtml(g.dateRoc)}</strong>${latestTag}${expTag}</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:1px;">${escapeHtml(infoParts.join(' ｜ '))}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div style="background:#fff; border:1.5px solid var(--primary-border); border-radius:10px; padding:9px 11px;">
+          <div style="font-size:12px; font-weight:700; color:var(--primary-dark); margin-bottom:4px;">
+            📅 檔案共含 ${data.groups.length} 次處方紀錄（預設只勾選最新一次；多選時自動依健保碼去重並採最新頻次）：
+          </div>
+          ${rowsHtml}
+        </div>
+      `;
+      box.style.display = 'block';
+    }
+
+    function toggleExcelDateGroup(key, isChecked) {
+      const data = window._lastExcelImport;
+      if (!data) return;
+      if (isChecked) data.selectedKeys.add(key);
+      else data.selectedKeys.delete(key);
+      renderExcelDateGroupSelector();
+      const merged = mergeSelectedExcelGroups(data.groups, data.selectedKeys);
+      showParsedRxReview(merged, {
+        sourceLabel: `藥歷檔離線解析（${data.fileName}，已選 ${data.selectedKeys.size} 次處方）`,
+        patientMeta: data.meta
+      });
+    }
+
+    async function handleRxFileImport(file) {
+      if (!file) return;
+      const status = document.getElementById('rxStatus');
+      const box = document.getElementById('rxResults');
+      status.innerHTML = `<div class="rx-progress-box">⏳ 正在本機離線解析藥歷檔：<strong>${escapeHtml(file.name)}</strong>...</div>`;
+      if (box) box.innerHTML = '';
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const isOle = bytes.length >= 4 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+        const isZip = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4B;
+        let rows = [];
+
+        if (isOle || isZip) {
+          await loadVendorScriptWithFallback(
+            './vendor/xlsx.full.min.js',
+            'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+            () => Boolean(window.XLSX && window.XLSX.read)
+          );
+          const wb = window.XLSX.read(bytes, { type: 'array', codepage: 950 });
+          for (const sName of wb.SheetNames) {
+            const ws = wb.Sheets[sName];
+            const parsed = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+            if (parsed && parsed.length) { rows = parsed; break; }
+          }
+        } else {
+          const decoded = decodeTextBytesSmart(bytes);
+          const trimmed = decoded.trim();
+          if (trimmed.startsWith('<') && /<table[\s>]/i.test(trimmed)) {
+            rows = parseHtmlTableToRows(trimmed);
+          } else {
+            rows = parseDelimitedTextToRows(decoded);
+          }
+        }
+
+        const result = parseStructuredPharmacyRows(rows, new Date());
+        if (!result.groups.length) {
+          // 最後備援：改走自由文字解析
+          const fallbackText = rows.map(r => (Array.isArray(r) ? r.filter(Boolean).join(' ') : '')).filter(Boolean).join('\n');
+          const fb = parseHospitalRxText(fallbackText);
+          if (fb.items.length) {
+            showParsedRxReview(fb.items, { sourceLabel: `檔案文字備援解析（${file.name}）`, patientMeta: fb.meta });
+            return;
+          }
+          status.innerHTML = `<div class="rx-progress-box is-error">⚠️ 檔案中未偵測到藥品列或 10 碼健保碼，請確認此檔案為調劑系統匯出之處方／藥歷表。</div>`;
+          return;
+        }
+
+        const selectedKeys = new Set([result.groups[0].key]);
+        window._lastExcelImport = { fileName: file.name, meta: result.meta, groups: result.groups, selectedKeys };
+        renderExcelDateGroupSelector();
+        const merged = mergeSelectedExcelGroups(result.groups, selectedKeys);
+        showParsedRxReview(merged, {
+          sourceLabel: `藥歷檔離線解析（${file.name}，已選最新 1 次處方）`,
+          patientMeta: result.meta
+        });
+      } catch (err) {
+        status.innerHTML = `<div class="rx-progress-box is-error">❌ 檔案解析失敗：${escapeHtml(err.message || String(err))}</div>`;
       }
     }
 
@@ -7315,12 +7961,13 @@ ${JSON.stringify(items)}
         }
       }
 
+      const normalizeLatinAbbr = LATIN_SIG.normalizeLatinAbbr;
       const items = [];
-      const FREQ_PAT = /\b((?:QD|BID|TID|QID|QHS|HS|QN|PRN|QOD|QW|STAT|Q\d+H)(?:AC|PC)?)\b/i;
-      const ROUTE_PAT = /\b(PO|EXT|INH|OPH|OTIC|TOP|SC|IM|IV|SL|VAG|RECT|SUPP|NASAL)\b/i;
-      const UNIT_GROUP = '(TABS?|CAPS?|PILL|ML|CC|PACK|PKT|BOT|DROP|GTTS?|PUFF|PATCH|SUPP|GM|AMP|VIAL|PEN|UNITS?|IU)';
-      const FREQ_GROUP = '((?:QD|BID|TID|QID|QHS|HS|QN|PRN|QOD|QW|STAT|Q\\d+H)(?:AC|PC)?)';
-      const ROUTE_GROUP = '(PO|EXT|INH|OPH|OTIC|TOP|SC|IM|IV|SL|VAG|RECT|SUPP|NASAL)';
+      const FREQ_PAT = LATIN_SIG.FREQ_PAT;
+      const ROUTE_PAT = LATIN_SIG.ROUTE_PAT;
+      const UNIT_GROUP = LATIN_SIG.UNIT_GROUP;
+      const FREQ_GROUP = LATIN_SIG.FREQ_GROUP;
+      const ROUTE_GROUP = LATIN_SIG.ROUTE_GROUP;
       // 雙向醫囑格式：支援「1.00 TAB QD PO」「30. UNIT QD」「0.5 TAB QN」也支援「1 Tab PO BID」「8 ml PO HS」！
       const SIG_UNIT_FREQ_ROUTE = new RegExp(`(\\d+(?:\\.\\d+)?)\\.?\\s*${UNIT_GROUP}\\s+${FREQ_GROUP}(?:\\s+${ROUTE_GROUP})?`, 'i');
       const SIG_UNIT_ROUTE_FREQ = new RegExp(`(\\d+(?:\\.\\d+)?)\\.?\\s*${UNIT_GROUP}\\s+${ROUTE_GROUP}\\s+${FREQ_GROUP}`, 'i');
@@ -7338,7 +7985,7 @@ ${JSON.stringify(items)}
           continue;
         }
 
-        let work = row;
+        let work = normalizeLatinAbbr(row);
         const nhiCode = allNhi.length ? allNhi[0].toUpperCase() : '';
 
         work = work.replace(/^(?:0?[1-9]|1\d|20)\s+/, '');
@@ -7372,14 +8019,23 @@ ${JSON.stringify(items)}
             const beforeF = work.slice(0, fm.index);
             const afterF = work.slice(fm.index + fm[0].length);
             const duM = beforeF.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\.?\\s*${UNIT_GROUP}\\s*$`, 'i'));
+            const rmAfter = afterF.match(ROUTE_PAT);
+            const rmBefore = !rmAfter ? beforeF.match(LATIN_SIG.ROUTE_ADJACENT_BEFORE_PAT) : null;
+            if (rmAfter) route = rmAfter[1];
+            else if (rmBefore) route = rmBefore[1];
+            const cleanBefore = rmBefore ? beforeF.slice(0, rmBefore.index) : beforeF;
             if (duM) {
               dose = duM[1]; unit = duM[2];
-              namePart = beforeF.slice(0, duM.index);
+              namePart = cleanBefore.slice(0, duM.index);
             } else {
-              namePart = beforeF;
+              const bareDoseM = cleanBefore.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*$/);
+              if (bareDoseM && parseFloat(bareDoseM[1]) <= 100) {
+                dose = bareDoseM[1];
+                namePart = cleanBefore.slice(0, bareDoseM.index);
+              } else {
+                namePart = cleanBefore;
+              }
             }
-            const rm = afterF.match(ROUTE_PAT) || beforeF.match(ROUTE_PAT);
-            if (rm) route = rm[1];
           }
         }
 
@@ -7643,6 +8299,12 @@ ${JSON.stringify(items)}
       }
       if (m.age) document.getElementById('p_age').value = m.age;
       if (m.sex) document.getElementById('p_sex').value = m.sex;
+      if (m.orgName) {
+        const orgEl = document.getElementById('f_orgName');
+        if (orgEl && (!orgEl.value.trim() || orgEl.value.trim() === LANG_LABELS.zh.defaultOrg)) {
+          orgEl.value = m.orgName;
+        }
+      }
       syncAutoSheetTitle();
       syncRenalAutoFields('age');
       runBeersAndRender();
@@ -7765,14 +8427,16 @@ ${JSON.stringify(items)}
       `;
 
       let metaBannerHtml = '';
-      if (pMeta && (pMeta.age || pMeta.surname || pMeta.sex)) {
+      if (pMeta && (pMeta.age || pMeta.surname || pMeta.sex || pMeta.orgName)) {
         const mParts = [];
         if (pMeta.surname) mParts.push(`姓氏：${pMeta.surname}`);
         if (pMeta.sex) mParts.push(`性別：${pMeta.sex === 'M' ? '男' : '女'}`);
         if (pMeta.age) mParts.push(`年齡：${pMeta.age} 歲`);
+        else mParts.push('年齡：待補填（影響腎功能與 Beers 評估）');
+        if (pMeta.orgName) mParts.push(`機構：${pMeta.orgName}`);
         metaBannerHtml = `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--primary-light); border:1px solid var(--primary-border); border-radius:9px; padding:7px 10px; margin-bottom:8px; font-size:12px;">
-            <span>👤 偵測到病人資訊（已去個資）：<strong>${escapeHtml(mParts.join('、'))}</strong></span>
+            <span>👤 偵測到去個資資訊：<strong>${escapeHtml(mParts.join('、'))}</strong></span>
             <button type="button" id="btnApplyRxMeta" class="btn btn-outline btn-sm" onclick="applyDetectedPatientMeta()">套用至 01 病人資料</button>
           </div>
         `;
@@ -7797,9 +8461,17 @@ ${JSON.stringify(items)}
           const cleanDisplayTitle = (it.matched && (it.matched.name_zh || it.matched.name_en))
             ? `${it.matched.name_zh || it.matched.name_en}`
             : (it.drug_name || '');
-          const rawSubNote = (it.matched && it.drug_name && it.drug_name !== cleanDisplayTitle)
-            ? `<div style="font-size:11px; color:var(--muted); margin-top:2px; width:100%;">辨識原文：${escapeHtml(it.drug_name.slice(0, 72))}</div>`
-            : '';
+          const extraNotes = [];
+          if (it.matched && it.drug_name && it.drug_name !== cleanDisplayTitle) {
+            extraNotes.push(`<div style="font-size:11px; color:var(--muted); margin-top:2px; width:100%;">辨識原文：${escapeHtml(it.drug_name.slice(0, 72))}</div>`);
+          }
+          if (it.freqChangeNote) {
+            extraNotes.push(`<div style="font-size:11.5px; color:#92400e; background:#fef3c7; border:1px solid #fde68a; border-radius:6px; padding:2px 7px; margin-top:3px; width:100%;">⚠️ ${escapeHtml(it.freqChangeNote)}</div>`);
+          }
+          if (it.crossCheckNote) {
+            extraNotes.push(`<div style="font-size:11px; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:2px 7px; margin-top:3px; width:100%;">ℹ️ ${escapeHtml(it.crossCheckNote)}</div>`);
+          }
+          const rawSubNote = extraNotes.join('');
 
           return `
             <div class="rx-match-card">
@@ -7868,7 +8540,7 @@ ${JSON.stringify(items)}
           if (added) rxAutoInitMed(added);
         }
       }
-      stopQrCamera();
+      clearRxImportBuffer();
       toggleRxPanel(false);
       switchTab('meds', document.getElementById('tabBtnMeds'));
       runBeersAndRender();
@@ -7942,6 +8614,8 @@ ${JSON.stringify(items)}
     function closeHelpModal() { document.getElementById('helpModal').classList.remove('open'); }
     function openReportModal() {
       document.getElementById('rep_status').textContent = '';
+      const piiCb = document.getElementById('rep_no_pii_confirm');
+      if (piiCb) piiCb.checked = false;
       document.getElementById('rep_drug').value = medList.map(m => m.nameZh).slice(0, 5).join('、');
       document.getElementById('reportModal').classList.add('open');
     }
@@ -7952,7 +8626,7 @@ ${JSON.stringify(items)}
       const drug = document.getElementById('rep_drug').value.trim() || '（未指定）';
       const desc = document.getElementById('rep_desc').value.trim();
       const contact = document.getElementById('rep_contact').value.trim() || '（未填寫）';
-      const env = `CareRx-v54 | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
+      const env = `${CLINICAL_RULE_VERSIONS.appVersion} | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
       return { type, drug, desc, contact, env, plainText: `【類型】${type}\n【藥品】${drug}\n【描述】${desc}\n【聯絡】${contact}\n【環境】${env}` };
     }
 
@@ -7968,6 +8642,12 @@ ${JSON.stringify(items)}
       const st = document.getElementById('rep_status');
       const btn = document.getElementById('btnSubmitReport');
       if (!p.desc) { st.style.color = 'var(--danger)'; st.textContent = '⚠️ 請填寫問題描述！'; return; }
+      const piiCb = document.getElementById('rep_no_pii_confirm');
+      if (piiCb && !piiCb.checked) {
+        st.style.color = 'var(--danger)';
+        st.textContent = '⚠️ 請先勾選確認回報內容不含任何病人個資！';
+        return;
+      }
       btn.disabled = true; st.style.color = 'var(--primary)'; st.textContent = '⏳ 送出中...';
       try {
         const res = await fetch(REPORT_GAS_URL, {
@@ -9017,7 +9697,7 @@ ${JSON.stringify(items)}
       const el = document.getElementById('f_sheetTitle');
       const cur = (el?.value || '').trim();
       sheetTitleEditedByUser = Boolean(cur && cur !== buildAutoPatientTitle('zh') && cur !== LANG_LABELS.zh.defaultTitle);
-      renderPreview();
+      renderPreviewDebounced();
     }
 
     function resetAutoSheetTitle() {
@@ -10168,7 +10848,7 @@ ${JSON.stringify(items)}
       if (!it) return;
       it.text = val;
       finalNotesDirty = true;
-      renderPreview();
+      renderPreviewDebounced();
     }
 
     function deleteFinalNote(id) {
@@ -10553,7 +11233,7 @@ ${JSON.stringify(payload)}`
       n.text = v;
       n.ok = true;
       syncFinalNotesIfAuto();
-      renderPreview();
+      renderPreviewDebounced();
     }
     function rxNoteConfirm(id, lang, v) { if (!rxFind(id)) return; const n = rxNoteState(rxFind(id), lang); n.ok = v; renderPreview(); }
 
@@ -10895,6 +11575,7 @@ ${sourceText.slice(0, 4000)}`
     }
 
     function rxPrint() {
+      if (typeof flushPendingPreviewRender === 'function') flushPendingPreviewRender();
       window.print();
     }
 
@@ -10980,7 +11661,83 @@ ${sourceText.slice(0, 4000)}`
       renderFinalNotesEditor();
       renderMedEditorList();
       renderPreview();
+      if (typeof translateAllCustomFieldsWithAI === 'function') {
+        setTimeout(() => translateAllCustomFieldsWithAI(currentPrintLang), 60);
+      }
     };
+
+    // P0-2：高頻文字輸入防抖（150ms），避免打字時反覆觸發 A4 smartFit 重排卡頓
+    let _renderPreviewTimer = null;
+    function renderPreviewDebounced(delayMs = 150) {
+      if (_renderPreviewTimer) clearTimeout(_renderPreviewTimer);
+      _renderPreviewTimer = setTimeout(() => {
+        _renderPreviewTimer = null;
+        if (typeof renderPreview === 'function') renderPreview();
+      }, delayMs);
+    }
+    function flushPendingPreviewRender() {
+      if (_renderPreviewTimer) {
+        clearTimeout(_renderPreviewTimer);
+        _renderPreviewTimer = null;
+        if (typeof renderPreview === 'function') renderPreview();
+      }
+    }
+
+    // P0-2：兩段式清除本機資料（階段一清設定、API Key 與目前藥單；階段二確認後清快取並註銷 Service Worker）
+    function clearLocalAppDataStep1() {
+      if (!confirm('確定要清除本機儲存的 API Key、偏好設定，以及目前畫面上的病人資料與用藥清單嗎？')) return;
+      ['gemini_api_key', 'gemini_model_name', 'elder_sheet_font_size', 'elder_editor_width_pct'].forEach(k => {
+        try { localStorage.removeItem(k); } catch (_) {}
+      });
+      try { sessionStorage.clear(); } catch (_) {}
+      const keyEl = document.getElementById('apiKeyInput');
+      if (keyEl) keyEl.value = '';
+      initModelSelectorUI('auto');
+      setSheetFontSize('normal', false);
+      if (typeof clearRxImportBuffer === 'function') clearRxImportBuffer();
+      if (typeof clearPatientInfo === 'function') clearPatientInfo();
+      medList = [];
+      finalNotes = [];
+      finalNotesDirty = false;
+      finalNotesMedSig = '';
+      sheetTitleEditedByUser = false;
+      followUpEditedByUser = false;
+      const fuEl = document.getElementById('f_followUpSummary');
+      if (fuEl) fuEl.value = '';
+      syncAutoSheetTitle();
+      runBeersAndRender();
+      const st = document.getElementById('clearLocalStatus');
+      if (st) {
+        st.style.color = 'var(--ok-text)';
+        st.textContent = '✅ 已清除本機 API Key、偏好設定、暫存與目前藥單。若為共用電腦且需移除離線快取，可點上方「進階」按鈕註銷 Service Worker。';
+      }
+      const btnSw = document.getElementById('btnUnregisterSw');
+      if (btnSw) btnSw.style.display = 'inline-flex';
+    }
+
+    async function clearLocalAppDataStep2() {
+      if (!confirm('此動作將刪除瀏覽器離線快取（Cache Storage）並註銷 Service Worker，下次離線將需重新連線載入資料庫。確定要繼續嗎？')) return;
+      const st = document.getElementById('clearLocalStatus');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if (st) {
+          st.style.color = 'var(--ok-text)';
+          st.textContent = '✅ 已清除離線快取並註銷 Service Worker，建議重新整理或關閉分頁。';
+        }
+      } catch (e) {
+        if (st) {
+          st.style.color = 'var(--danger)';
+          st.textContent = '❌ 註銷失敗：' + (e.message || e);
+        }
+      }
+    }
 
     function escapeHtml(str) {
       return sanitizePharmaText(String(str || '')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
