@@ -1491,6 +1491,7 @@
  .section-box h3 {font-family:var(--font); font-size:19px; color:var(--heading); line-height:1.4;}
  .step-num {color:var(--rust); font-size:22px; font-weight:900; margin-right:9px;}
  .editor-body label {font-size:13px; color:var(--ink-2);}
+ .editor-body label.btn-primary {color:#ffffff;}
  .editor-body input[type=text],.editor-body input[type=number],.editor-body input[type=password],.editor-body textarea,.editor-body select {font:inherit; font-size:15px; padding:9px 11px; background:var(--field); border:1.5px solid var(--line); border-radius:10px; color:var(--ink);}
  .editor-body .grid-4 {grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;}
  .btn {font-family:var(--font); font-size:14px; border-radius:999px; padding:8px 15px; box-shadow:none;}
@@ -2284,7 +2285,7 @@
                 <div style="font-size:11.5px; color:var(--ink-2); margin-bottom:7px; line-height:1.4;">
                   拖曳檔案至此或點擊選取。本機離線解析，自動依日期分組、預設選最新處方，並自動遮罩姓名與證號。
                 </div>
-                <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
+                <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer; color:#ffffff;">
                   選取 Excel / CSV 檔案
                   <input type="file" id="rxExcelFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" style="display:none;" onchange="if(this.files?.[0]) handleRxFileImport(this.files[0]);" />
                 </label>
