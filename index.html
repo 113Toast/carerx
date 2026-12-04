@@ -2498,6 +2498,13 @@
           <button type="button" class="font-size-btn" data-size="lg" onclick="setSheetFontSize('lg')">放大 A+</button>
           <button type="button" class="font-size-btn" data-size="xl" onclick="setSheetFontSize('xl')">特大 A++</button>
         </div>
+        <div class="font-size-group" id="previewLangBar" role="group" aria-label="快速切換衛教單列印語言" title="快速切換列印語言（方便外籍看護／家屬閱讀）">
+          <button type="button" class="font-size-btn lang-btn active" data-lang="zh" onclick="setPrintLang('zh', this)">中</button>
+          <button type="button" class="font-size-btn lang-btn" data-lang="en" onclick="setPrintLang('en', this)">EN</button>
+          <button type="button" class="font-size-btn lang-btn" data-lang="vi" onclick="setPrintLang('vi', this)">越</button>
+          <button type="button" class="font-size-btn lang-btn" data-lang="id" onclick="setPrintLang('id', this)">印</button>
+          <button type="button" class="font-size-btn lang-btn" data-lang="th" onclick="setPrintLang('th', this)">泰</button>
+        </div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary btn-sm" onclick="rxPrint()">🖨️ 列印 / 匯出 PDF</button>
@@ -8666,6 +8673,69 @@ ${JSON.stringify(items)}
 
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeHelpModal(); closeReportModal(); } });
 
+    // P1-1：全域 Ctrl+V 智慧貼上路由（圖片→QR 解碼、Excel/CSV 檔→藥歷匯入、處方文字→批次解析）
+    document.addEventListener('paste', (e) => {
+      const cd = e.clipboardData;
+      if (!cd) return;
+      const activeEl = document.activeElement;
+      const isEditingField = Boolean(
+        activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        )
+      );
+
+      // 1. 檢查剪貼簿是否包含檔案或截圖
+      const files = Array.from(cd.files || []);
+      if (!files.length && cd.items) {
+        for (const it of Array.from(cd.items)) {
+          if (it.kind === 'file') {
+            const f = it.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+      }
+
+      if (files.length) {
+        const rxFile = files.find(f => /\.(xlsx|xls|csv|tsv)$/i.test(f.name || ''));
+        if (rxFile) {
+          e.preventDefault();
+          switchTab('meds', document.getElementById('tabBtnMeds'));
+          toggleRxPanel(true);
+          const pasteTabBtn = document.querySelector('#rxInlinePanel .rx-mode-tab[data-rxmode="paste"]');
+          switchRxInputMode('paste', pasteTabBtn);
+          handleRxFileImport(rxFile);
+          return;
+        }
+        const imgFile = files.find(f => /^image\//i.test(f.type || ''));
+        if (imgFile) {
+          e.preventDefault();
+          switchTab('meds', document.getElementById('tabBtnMeds'));
+          toggleRxPanel(true);
+          const qrTabBtn = document.querySelector('#rxInlinePanel .rx-mode-tab[data-rxmode="qr"]');
+          switchRxInputMode('qr', qrTabBtn);
+          decodeQrFromImageFile({ files: [imgFile] });
+          return;
+        }
+      }
+
+      // 2. 純文字貼上：僅在游標未停留於任何輸入框時觸發，避免干擾正常打字與條碼槍
+      if (isEditingField) return;
+      const text = (cd.getData('text/plain') || '').trim();
+      if (text.length < 6) return;
+
+      e.preventDefault();
+      switchTab('meds', document.getElementById('tabBtnMeds'));
+      toggleRxPanel(true);
+      const pasteTabBtn = document.querySelector('#rxInlinePanel .rx-mode-tab[data-rxmode="paste"]');
+      switchRxInputMode('paste', pasteTabBtn);
+      const pasteEl = document.getElementById('rxPasteInput');
+      if (pasteEl) pasteEl.value = text;
+      parseBatchPastedRx();
+    });
+
     // =========================================================================
     // V41 CareRx Clean Engine:
     // - Lazy-loaded appearance_extra.json (keeps index.html ~320KB instead of 2.8MB)
@@ -9735,8 +9805,17 @@ ${JSON.stringify(items)}
       const isErEc = !nonOral && /腸溶|腸衣|緩釋|控釋|持續性藥效|持續釋放|長效錠|extended[\s-]release|sustained[\s-]release|enteric|\b(?:xr|er|sr|cr|xl|oros)\b/i.test(formSearch);
       const isSuspension = nonOral === 'liquid' && /懸液|懸浮|懸濁|止咳水|合劑|suspension|mixture/i.test(formSearch);
 
+      const usageRawStr = String(m.usage || '');
+      const explicitSpecialFreq = /每週三次|每周三次|每週3次|每周3次|\btiw\b/i.test(usageRawStr) ? '10'
+        : (/每週兩次|每週二次|每周兩次|每周二次|每週2次|每周2次|\bbiw\b/i.test(usageRawStr) ? '9'
+        : (/每兩週一次|每兩周一次|每2週一次|每2周一次|\bq2w\b/i.test(usageRawStr) ? '6'
+        : (/每隔一天|隔日一次|隔天一次|\bqod\b/i.test(usageRawStr) ? '7'
+        : (/每三天一次|每3天一次|\bq3d\b/i.test(usageRawStr) ? '8'
+        : (/每月一次|每月1次|每個月一次/i.test(usageRawStr) ? '11'
+        : (/每週一次|每周一次|每週1次|每周1次|每週固定一天|\bqw\b|\bqwk\b/i.test(usageRawStr) ? '5' : ''))))));
+
       const extraDefault = isInsulin ? '皮下注射，每次輪替注射部位'
-        : isMtx ? '每週固定 1 天服用，切勿每天吃'
+        : isMtx ? ((explicitSpecialFreq && explicitSpecialFreq !== '5') ? '依醫師指示每週固定天數服用，切勿每天吃' : '每週固定 1 天服用，切勿每天吃')
         : isNtgSublingual ? '胸痛時先坐下再含於舌下溶解，不可吞服'
         : nonOral === 'oral_spray' ? '噴於舌下／口腔，勿吸入'
         : nonOral === 'nasal_spray' ? '噴於鼻腔內，使用前輕搖'
@@ -9791,8 +9870,9 @@ ${JSON.stringify(items)}
         r.rows = parsedRows;
       }
       if (!r.freq) {
-        if (isMtx) r.freq = '5';
-        else if (isNtgSublingual || slots.includes('7') || RX_PRN_RE.test(String(m.usage || ''))) r.freq = '4';
+        if (explicitSpecialFreq) r.freq = explicitSpecialFreq;
+        else if (isMtx) r.freq = '5';
+        else if (isNtgSublingual || slots.includes('7') || RX_PRN_RE.test(usageRawStr)) r.freq = '4';
         else if (slots.length >= 1 && slots.length <= 4) r.freq = String(slots.length - 1);
         else r.freq = '0';
       }
@@ -11647,8 +11727,9 @@ ${sourceText.slice(0, 4000)}`
     const rxOriginalLang = setPrintLang;
     setPrintLang = function(lang, btn) {
       currentPrintLang = lang || 'zh';
-      document.querySelectorAll('#langBar .lang-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.lang-btn[data-lang]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === currentPrintLang);
+      });
       if (!finalNotesDirty) {
         finalNotes = rxGenerateMergedFinalNotes(currentPrintLang);
         finalNotesLang = currentPrintLang;
