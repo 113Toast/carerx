@@ -4697,8 +4697,8 @@
         th: { purpose: 'บรรเทาอาการไอและขับเสมหะ (มีส่วนผสมของฝิ่นปริมาณน้อย)', sideEffects: 'ง่วงซึม เวียนหัว ท้องผูก หรือปากแห้ง', lifestyle: 'ห้ามขับรถหลังกินยาและลุกช้า ๆ ป้องกันหกล้ม ห้ามใช้เกินขนาดหรือใช้ต่อเนื่องนานเกินไป', diet: 'เขย่าขวดและตวงให้ตรงปริมาณ ห้ามดื่มแอลกอฮอล์' }
       },
       {
-        key: 'cough_cold', re: /\b(dextromethorphan|ambroxol|bromhexine|acetylcysteine|carbocisteine|guaifenesin|pseudoephedrine|phenylephrine)/i,
-        zh: { purpose: '止咳、化痰或緩解鼻塞（感冒呼吸道症狀）', sideEffects: '少數人輕微頭暈、腸胃不適（含緩解鼻塞成分者可能心悸或睡不著）', lifestyle: '多喝溫開水幫助化痰；症狀若超過一週未改善或發高燒請回診', diet: '多喝溫水，少吃甜食油炸與冰飲，避免喝酒' },
+        key: 'cough_cold', re: /\b(dextromethorphan|ambroxol|bromhexine|acetylcysteine|carbocisteine|guaifenesin)/i,
+        zh: { purpose: '止咳、化痰（幫助稀釋痰液、舒緩咳嗽）', sideEffects: '少數人輕微頭暈、腸胃不適（含緩解鼻塞成分者可能心悸或睡不著）', lifestyle: '多喝溫開水幫助化痰；症狀若超過一週未改善或發高燒請回診', diet: '多喝溫水，少吃甜食油炸與冰飲，避免喝酒' },
         en: { purpose: 'Relieves cough, loosens phlegm, or eases stuffy nose', sideEffects: 'Mild dizziness or stomach upset (decongestants may cause fast heartbeat or insomnia)', lifestyle: 'Drink warm water to loosen phlegm; see doctor if symptoms last over 1 week', diet: 'Drink plenty of warm water; limit cold drinks, sweets, and alcohol' },
         vi: { purpose: 'Giảm ho, long đờm hoặc giảm nghẹt mũi', sideEffects: 'Chóng mặt nhẹ hoặc khó chịu dạ dày (thuốc thông mũi có thể gây hồi hộp, khó ngủ)', lifestyle: 'Uống nhiều nước ấm giúp long đờm; đi khám nếu quá 1 tuần không đỡ', diet: 'Uống nhiều nước ấm; hạn chế đồ lạnh, đồ ngọt và rượu bia' },
         id: { purpose: 'Meredakan batuk, mengencerkan dahak, atau hidung tersumbat', sideEffects: 'Sedikit pusing atau mual (pelega hidung bisa membuat berdebar/sulit tidur)', lifestyle: 'Minum air hangat agar dahak encer; ke dokter jika >1 minggu tidak membaik', diet: 'Perbanyak air hangat; kurangi minuman dingin, manis, dan alkohol' },
@@ -7943,7 +7943,7 @@ ${JSON.stringify(items)}
         if (line.length < 3 || /^[\d.\s\-_=*#@|/\\]+$/.test(line)) continue;
 
         const hasStrictNhi = (line.match(/\b[A-Z]{1,2}[A-Z0-9]{8,9}\b/gi) || []).some(isStrictTaiwanNhiCode);
-        const hasSig = /\b(?:QD|BID|TID|QID|QHS|HS|QN|PRN|QOD|QW|Q\d+H)(?:AC|PC)?\b/i.test(line);
+        const hasSig = LATIN_SIG.FREQ_PAT.test(LATIN_SIG.normalizeLatinAbbr(line));
         const hasRowAnchor = ROW_ANCHOR_RE.test(line);
         // 例如 [OALLE](Fexofenadine HCl)、[LBROW](Glycyrrhiza...)、或純中文子品名列（艾胃逆服咀嚼錠、甘草止咳水）→ 一律併回上一筆！
         const isSubLine = BRACKET_GENERIC_CONT_RE.test(line) ||
@@ -9454,8 +9454,8 @@ ${JSON.stringify(items)}
       if (/攝護腺|排尿|tamsulosin|silodosin|doxazosin|terazosin/i.test(s)) return '攝護腺／排尿';
       if (/痛風|尿酸|allopurinol|febuxostat|colchicine|benzbromarone/i.test(s)) return '痛風／降尿酸';
       if (/抗生素|amoxicillin|cephalexin|cefuroxime|levofloxacin|ciprofloxacin|azithromycin|clarithromycin/i.test(s)) return '抗生素';
-      if (/感冒|綜合感冒|流鼻水|鼻炎|鼻噴|chlorpheniramine|cetirizine|loratadine|fexofenadine|pseudoephedrine|triprolidine/i.test(s)) return '過敏／流鼻水';
-      if (/止咳|化痰|dextromethorphan|ambroxol|bromhexine|acetylcysteine|guaifenesin|opium|甘草止咳/i.test(s)) return '化痰止咳';
+      if (/止咳|化痰|愛克痰|dextromethorphan|ambroxol|bromhexine|acetylcysteine|carbocisteine|guaifenesin|opium|甘草止咳/i.test(s)) return '化痰止咳';
+      if (/過敏|流鼻水|鼻炎|鼻塞|鼻噴|chlorpheniramine|cetirizine|levocetirizine|loratadine|desloratadine|fexofenadine|bilastine|pseudoephedrine|phenylephrine|triprolidine|感冒|綜合感冒/i.test(s)) return '過敏／流鼻水';
       if (/退燒|止痛|發炎|關節|acetaminophen|paracetamol|diclofenac|ibuprofen|naproxen|celecoxib|etoricoxib|meloxicam|tramadol/i.test(s)) return '退燒止痛';
       if (/骨質|alendronate|risedronate/i.test(s)) return '骨質疏鬆';
       if (/軟膏|乳膏|凝膠|外用|貼布|藥膠布/i.test(s) && !/陰道|vaginal|rivastigmine|fentanyl|nitroglycerin|estradiol/i.test(s)) return '外用消炎止癢';
