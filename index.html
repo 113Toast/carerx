@@ -2220,6 +2220,10 @@
     font-size: 12px;
   }
   .btn-help-header:hover { background: var(--teal-l); border-color: var(--teal); color: var(--heading); }
+  .btn-help-header.btn-clear-all { color: var(--danger); border-color: var(--danger); white-space: nowrap; }
+  .btn-help-header.btn-clear-all:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .final-note-row.needs-tr textarea { border-color: #d97706; background: #fffbeb; }
+  .final-tr-banner { font-size:12.5px; line-height:1.5; color:#92400e; background:#fef3c7; border:1px solid #fde68a; border-radius:6px; padding:7px 10px; margin-bottom:8px; }
 
   /* 1px 細線分頁導覽 */
   .tabs {
@@ -2355,6 +2359,7 @@
       <div><div class="brand-eyebrow">社區藥局 · 長者用藥評估</div><h1>長者用藥小卡</h1></div>
       <div class="header-actions">
         <span id="dbStatus" class="db-status">載入資料庫...</span>
+        <button type="button" id="btnClearEverything" class="btn-help-header btn-clear-all" onclick="clearEverything()" title="換下一位病人：一次清空病人資料、掃碼暫存、用藥清單、注意事項與衛教單">全部清除</button>
         <button type="button" class="btn-help-header" onclick="openHelpModal()">說明</button>
         <button type="button" class="btn-help-header" onclick="openReportModal()">問題回報</button>
       </div>
@@ -2391,7 +2396,8 @@
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
               <label title="輸入姓氏後會自動產生衛教單稱謂">姓氏／稱呼</label>
-              <input type="text" id="p_surname" placeholder="例：陳、林、王阿嬤" oninput="syncAutoSheetTitle(); renderPreviewDebounced();" />
+              <input type="text" id="p_surname" placeholder="例：陳、林、王阿嬤" autocomplete="off" oninput="syncAutoSheetTitle(); renderPreviewDebounced();" />
+              <div id="p_surname_hint" style="display:none; font-size:11.5px; color:var(--ok-text); margin-top:3px;"></div>
             </div>
             <div>
               <label title="填體重才會在 eGFR 與 CrCl 之間自動換算">年齡、性別、體重（kg）</label>
@@ -2484,7 +2490,7 @@
               </div>
               <label style="margin-top:2px;">藥局 USB 2D 條碼槍直接「嗶」這裡（或貼上 QR 內容後按 Enter）：</label>
               <div style="display:flex; gap:6px; align-items:stretch;">
-                <input type="text" id="rxQrTextInput" placeholder="游標點此直接用條碼槍掃描健保處方二維條碼..." onkeydown="if(event.key==='Enter'){event.preventDefault(); handleQrRawTextInput(true);}" oninput="handleQrRawTextInput(false)" />
+                <input type="text" id="rxQrTextInput" autocomplete="off" spellcheck="false" placeholder="游標點此直接用條碼槍掃描健保處方二維條碼..." onkeydown="if(event.key==='Enter'){event.preventDefault(); handleQrRawTextInput(true);}" oninput="handleQrRawTextInput(false)" />
                 <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="handleQrRawTextInput(true)">解析</button>
               </div>
               <div id="rxQrMergeBar" style="display:none; margin-top:6px; font-size:12px; color:var(--primary-dark); align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
@@ -2512,7 +2518,7 @@
               <div style="font-size:11.5px; background:var(--ok-bg); color:var(--ok-text); border:1px solid var(--ok-border); padding:6px 9px; border-radius:8px; margin-bottom:8px; line-height:1.45;">
                 ✅ <strong>批次貼上</strong>：亦可直接從調劑軟體複製藥品列、貼上 10 碼健保碼（如 <code>BC21571100</code>）或處方文字。
               </div>
-              <textarea id="rxPasteInput" style="min-height:86px; font-size:12.5px; margin-bottom:8px;" placeholder="例如貼上：&#10;01 21T012 TamOXIfen 10mg (Nolvadex) 1.00 TAB QD PO&#10;02 28M002 Mirabegron 25mg/tab (Betmiga) 1.00 TAB QD PO&#10;或直接貼健保碼：BC21571100  BC22792100"></textarea>
+              <textarea id="rxPasteInput" autocomplete="off" spellcheck="false" style="min-height:86px; font-size:12.5px; margin-bottom:8px;" placeholder="例如貼上：&#10;01 21T012 TamOXIfen 10mg (Nolvadex) 1.00 TAB QD PO&#10;02 28M002 Mirabegron 25mg/tab (Betmiga) 1.00 TAB QD PO&#10;或直接貼健保碼：BC21571100  BC22792100"></textarea>
               <button type="button" class="btn btn-primary btn-block" onclick="parseBatchPastedRx()">⚡ 解析貼上文字並比對資料庫</button>
             </div>
 
@@ -2638,7 +2644,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
             <button type="button" class="btn btn-outline btn-sm" onclick="rebuildFinalNotesFromMeds(true)">🔄 依目前用藥重新整理合併</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="addCustomFinalNote()">＋ 新增一條提醒</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="aiTranslateFinalNotes(this)">🌐 AI 翻譯清單為目前語言</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="aiTranslateFinalNotes(this)">🌐 AI 翻譯為目前語言</button>
           </div>
           <div id="aiRewriteStatus" style="font-size:12px; color:var(--primary); margin-bottom:6px;"></div>
           <div id="finalNotesList"></div>
@@ -2710,6 +2716,7 @@
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="pageEstimateBadge" class="page-badge ok">📄 共 1 頁 A4</span>
         <span id="safetyCheckBadge" class="page-badge warn" style="display:none;">⚠️ 尚有藥品待核對仿單</span>
+        <span id="untranslatedBadge" class="page-badge warn" style="display:none;"></span>
         <div class="font-size-group" title="調整給長輩看的單張字體大小">
           <button type="button" class="font-size-btn" data-size="compact" onclick="setSheetFontSize('compact')">精簡</button>
           <button type="button" class="font-size-btn active" data-size="normal" onclick="setSheetFontSize('normal')">標準</button>
@@ -2760,7 +2767,7 @@
           <li><strong>純前端零後端架構</strong>：健保 QR 掃碼、批次文字解析與衛教單排版全程於您的本機瀏覽器執行，本工具不收集、不儲存、亦不上傳任何病人可識別個資，亦無埋設任何分析追蹤碼。</li>
           <li><strong>外部連線說明</strong>：
             <ul>
-              <li><code>generativelanguage.googleapis.com</code>：僅於使用者自行填入 Gemini API Key 並主動點擊 AI 翻譯／改寫功能時才傳送請求。</li>
+              <li><code>generativelanguage.googleapis.com</code>：僅於使用者自行填入 Gemini API Key 後才會連線：點擊 AI 翻譯／改寫時，以及切換外語時自動翻譯「藥師自行輸入」的提醒、用途、頻次與機構名稱。送出前會自動遮蔽證號、電話與 Email；姓名無法自動辨識，請勿寫在提醒文字裡。病人姓氏、年齡與單張標題不會送出。</li>
               <li><code>mcp.fda.gov.tw</code>：點擊檢視 TFDA 官方仿單時開啟（僅傳送藥品許可證字號，無個資）。</li>
               <li><code>script.google.com</code>：僅於主動送出「問題回報」時傳送您填寫的回報內容。</li>
               <li><code>./vendor/</code>（本機自架，若未放置則備援連至官方 <code>cdn.sheetjs.com</code> / <code>cdn.jsdelivr.net</code>）：僅於匯入 Excel 或掃碼時延遲載入離線解碼函式庫。</li>
@@ -2824,7 +2831,7 @@
 
     // 臨床檢核規則與版本常數（單一修改點，供免責聲明、設定頁與回報環境共用）
     const CLINICAL_RULE_VERSIONS = Object.freeze({
-      appVersion: 'CareRx-v55',
+      appVersion: 'CareRx-v56',
       beersCriteria: '2023 AGS Beers Criteria（Tables 2–7）',
       renalRulesChecked: '2026-12（70 品項規則庫）'
     });
@@ -2946,6 +2953,48 @@
       return rec;
     }
 
+    // 外語譯文是否可用：空白、夾中文、只剩標點（「， 。」）、或文字系統不對，都視為「沒有翻譯」
+    function rxIsUsableTranslation(text, lang) {
+      const t = String(text || '').trim();
+      if (!t) return false;
+      if (lang === 'zh') return true;
+      if (/[\u3400-\u9fff\u3001\u3002\uff01\uff0c\uff1b\uff1f\ufffd]/.test(t)) return false;
+      const thai = /[\u0e00-\u0e7f]/.test(t);
+      return lang === 'th' ? thai : (!thai && /[a-z\u00c0-\u1ef9]{2}/i.test(t));
+    }
+
+    // ---------- 個資遮蔽共用函式 ----------
+    // 舊式居留證（兩碼英文＋8 碼數字）與健保藥碼（如 AC12345100）長得一樣，需以檢查碼＋藥品目錄區分
+    const nhiCodeSet = new Set();
+    function isOldArcNumber(tok) {
+      const t = String(tok || '').trim().toUpperCase();
+      if (!/^[A-Z][A-D]\d{8}$/.test(t) || nhiCodeSet.has(t)) return false;
+      const n = c => 'ABCDEFGHJKLMNPQRSTUVXYWZIO'.indexOf(c) + 10;
+      const a = n(t[0]);
+      const ds = [Math.floor(a / 10), a % 10, n(t[1]) % 10, ...t.slice(2).split('').map(Number)];
+      const w = [1, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1];
+      return ds.reduce((sum, v, i) => sum + v * w[i], 0) % 10 === 0;
+    }
+    // 遮蔽可識別號碼：身分證／居留證、手機市話、Email（保留一般文字與健保藥碼）
+    function maskIdentifiers(text) {
+      return String(text == null ? '' : text)
+        .replace(/(^|[^A-Za-z0-9])([A-Za-z][1289]\d{8})(?!\d)/g, '$1[證號已遮蔽]')
+        .replace(/(^|[^A-Za-z0-9])([A-Za-z][A-Da-d]\d{8})(?!\d)/g, (m, p, id) => isOldArcNumber(id) ? p + '[證號已遮蔽]' : m)
+        .replace(/(^|\D)(?:\+?886[-\s]?|0)9\d{2}[-\s]?\d{3}[-\s]?\d{3}(?!\d)/g, '$1[電話已遮蔽]')
+        .replace(/(^|\D)(?:\(0\d{1,2}\)\s?|0\d{1,2}[-\s])\d{3,4}[-\s]?\d{4}(?!\d)/g, '$1[電話已遮蔽]')
+        .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[Email 已遮蔽]');
+    }
+    function hasIdentifiers(text) { return maskIdentifiers(text) !== String(text == null ? '' : text); }
+    // 掃碼去重只需要比對「是不是同一顆」，不保留含姓名證號的原文
+    function rxDigest(str) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677);
+      }
+      return (h1 >>> 0).toString(36) + '_' + (h2 >>> 0).toString(36);
+    }
+
     function sanitizeCounselingDbObject(dbObj) {
       if (!dbObj || typeof dbObj !== 'object') return dbObj;
       for (const entry of Object.values(dbObj)) {
@@ -2954,7 +3003,7 @@
           if (typeof entry.purpose.zh === 'string') entry.purpose.zh = sanitizePharmaText(entry.purpose.zh);
           for (const lng of ['en', 'vi', 'id', 'th']) {
             if (typeof entry.purpose[lng] === 'string') {
-              entry.purpose[lng] = entry.purpose[lng].replace(/[\u4e00-\u9fff]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+              entry.purpose[lng] = rxIsUsableTranslation(entry.purpose[lng], lng) ? entry.purpose[lng].trim() : '';
             }
           }
         }
@@ -2964,7 +3013,7 @@
             if (typeof t.zh === 'string') t.zh = sanitizePharmaText(t.zh);
             for (const lng of ['en', 'vi', 'id', 'th']) {
               if (typeof t[lng] === 'string') {
-                t[lng] = t[lng].replace(/[\u4e00-\u9fff]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+                t[lng] = rxIsUsableTranslation(t[lng], lng) ? t[lng].trim() : '';
               }
             }
           }
@@ -3490,7 +3539,29 @@
       if (/午|中/.test(seg) || /三餐/.test(seg)) out.push(isAC ? '2' : '3');
       if (hasExplicitEvening || (/晚/.test(seg) && !hasBedtime)) out.push(isAC ? '4' : '5');
       if (hasBedtime) out.push('6');
+      // 只寫次數、沒寫時段（每天四次、每天三次、每天兩次）：依次數攤到餐次，不可以落回「每日一次」
+      if (!out.length) {
+        const n = /[每一][天日]\s*(?:四|4)\s*次/.test(seg) ? 4 : (/[每一][天日]\s*(?:三|3)\s*次/.test(seg) ? 3 : (/[每一][天日]\s*(?:兩|二|2)\s*次/.test(seg) ? 2 : 0));
+        if (n) {
+          out.push(isAC ? '0' : '1');
+          if (n >= 3) out.push(isAC ? '2' : '3');
+          out.push(isAC ? '4' : '5');
+          if (n === 4) out.push('6');
+        }
+      }
       return out;
+    }
+
+    // 沒有固定餐次的用法（每 N 小時、依醫師指示、立即使用、每 N 天／週／月、指定星期）→ 自訂頻次文字
+    function rxSpecialFreqText(usage) {
+      const u = String(usage || '');
+      let m;
+      if ((m = u.match(/每\s*(\d+)\s*(小時|分鐘)/))) return { text: `每 ${m[1]} ${m[2]}一次`, noSlot: true };
+      if ((m = u.match(/每[週周]([一二三四五六日](?:、[一二三四五六日])*)(?![一二三四五六日]*次)/)) && !/每[週周][一二三]次/.test(u)) return { text: `每週${m[1]}`, noSlot: false };
+      if ((m = u.match(/每\s*(\d+)\s*(天|週|個月)一次/))) return { text: `每 ${m[1]} ${m[2]}一次`, noSlot: false };
+      if (/立即/.test(u)) return { text: '立即使用一次', noSlot: true };
+      if (/^依醫師指示(?:每次|適量)?(?:右眼|左眼|雙眼|右耳|左耳|雙耳)?(?:吃|喝|點|噴|貼|注射|塗抹|使用|舌下含服)/.test(u)) return { text: '依醫師指示', noSlot: true, unknown: true };
+      return null;
     }
 
     function guessTimingFromUsage(usage) {
@@ -4413,6 +4484,8 @@
     }
 
     let followUpEditedByUser = false;
+    let followUpSrcLang = 'zh';   // 藥師手動修改時所用的語言
+    let followUpByLang = {};      // 手動修改後，各語言的版本（{ zh: '...', en: '...' }）
 
     // =========================================================================
     // 逐藥照護重點：把左側安全檢核結果轉成指名藥品的白話行動
@@ -4632,7 +4705,13 @@
       const cur = (box?.value || '').trim();
       const autoNow = buildAutoGentleFollowUp(currentPrintLang || 'zh').trim();
       const autoZh = buildAutoGentleFollowUp('zh').trim();
-      followUpEditedByUser = Boolean(cur && cur !== autoNow && cur !== autoZh);
+      const lang = currentPrintLang || 'zh';
+      const edited = Boolean(cur && cur !== autoNow && cur !== autoZh);
+      if (edited) {
+        if (!followUpEditedByUser || lang === followUpSrcLang || !followUpByLang[followUpSrcLang]) { followUpSrcLang = lang; followUpByLang = {}; }
+        followUpByLang[lang] = cur;
+      }
+      followUpEditedByUser = edited;
       renderPreviewDebounced();
     }
 
@@ -4651,7 +4730,7 @@
 
     async function aiTranslateFollowUpBox(btn) {
       const box = document.getElementById('f_followUpSummary');
-      const src = (box?.value || '').trim();
+      const src = ((followUpEditedByUser && followUpByLang[followUpSrcLang]) || box?.value || '').trim();
       const lang = currentPrintLang || 'zh';
       if (!src) {
         autoFillGentleFollowUp(false);
@@ -4669,7 +4748,10 @@
           text: `Translate this short pharmacist follow-up note for an elderly patient into ${langName}. Keep it warm, short, and accurate. Return strict JSON: {"text": "..."}.\n\nNote:\n${src}`
         }]);
         if (res && res.text) {
-          box.value = String(res.text).trim();
+          const out = String(res.text).trim();
+          if (lang !== 'zh' && !rxIsUsableTranslation(out, lang)) throw new Error('AI 回傳的內容不是目標語言，請再試一次');
+          followUpByLang[lang] = out;
+          if ((currentPrintLang || 'zh') === lang) box.value = out;
           renderPreview();
         }
       } catch (e) {
@@ -5357,7 +5439,9 @@
     function rebuildDrugIndexMap(arr) {
       drugIndex = Array.isArray(arr) ? arr : Object.values(arr || {});
       drugIndexMap = new Map();
+      nhiCodeSet.clear();
       for (const item of drugIndex) {
+        (item.nhi_codes || []).forEach(c => nhiCodeSet.add(String(c || '').toUpperCase()));
         sanitizeDrugRecord(item);
         const lid = String(item.license_id || '').trim();
         if (lid) drugIndexMap.set(lid, item);
@@ -5708,6 +5792,46 @@
       runBeersAndRender();
     }
 
+    // 一鍵全部清除（換下一位病人）：只清病人相關內容，保留 API Key、藥品資料庫、字級與機構名稱
+    function resetAllPatientState() {
+      clearRxImportBuffer();
+      const searchEl = document.getElementById('searchInput');
+      const searchBox = document.getElementById('searchResults');
+      if (searchEl) searchEl.value = '';
+      if (searchBox) { searchBox.innerHTML = ''; searchBox.style.display = 'none'; }
+      medList = [];
+      finalNotes = [];
+      finalNotesDirty = false;
+      finalNotesMedSig = '';
+      sheetTitleEditedByUser = false;
+      followUpEditedByUser = false;
+      followUpByLang = {};
+      const fuEl = document.getElementById('f_followUpSummary');
+      if (fuEl) fuEl.value = '';
+      const fuOpt = document.getElementById('opt_followUp');
+      if (fuOpt) fuOpt.checked = false;
+      const fuWrap = document.getElementById('followUpEditorWrap');
+      if (fuWrap) fuWrap.style.display = 'none';
+      ['rep_drug', 'rep_desc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      ['aiRewriteStatus', 'rep_status'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
+      Object.keys(rxCustomTransCache).forEach(k => { rxCustomTransCache[k] = {}; });
+      const comorb = document.getElementById('comorbDetails');
+      if (comorb) comorb.open = false;
+      currentBeersFilter = 'all';
+      clearPatientInfo(); // 內含重新檢核與重繪
+      setPrintLang('zh');
+    }
+
+    function clearEverything() {
+      const has = medList.length || finalNotes.length || (window._lastRxParsed || []).length || rxQrBufferItems.length
+        || ['p_surname', 'p_age', 'p_weight', 'p_egfr', 'p_crcl', 'rxPasteInput', 'rxQrTextInput', 'searchInput', 'f_followUpSummary'].some(id => (document.getElementById(id)?.value || '').trim())
+        || document.getElementById('p_sex')?.value !== 'any' || sheetTitleEditedByUser
+        || document.querySelector('#comorbidityChecks input:checked');
+      if (has && !confirm('要清除這位病人的全部內容嗎？\n\n會清掉：病人資料、掃碼／貼上暫存、用藥清單、注意事項、回診提醒與單張標題，列印語言回到中文。\n會保留：API Key、藥品資料庫、字級與機構名稱。\n\n清除後無法復原。')) return;
+      resetAllPatientState();
+      switchTab('meds', document.getElementById('tabBtnMeds'));
+    }
+
     function clearAllMeds() {
       if (medList.length && !confirm('確定要清空目前所有用藥清單嗎？')) return;
       medList = [];
@@ -5832,6 +5956,8 @@
       const tabMedCnt = document.getElementById('tabMedsCount');
       if (tabMedCnt) tabMedCnt.textContent = medList.length;
       if (!medList.length) {
+        const sumEl = document.getElementById('medListSummary');
+        if (sumEl) sumEl.innerHTML = '';
         box.innerHTML = '<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:18px 0;">尚未加入藥品。請由上方搜尋加入、點「📷 掃碼／貼上處方」，或按右上角「📋 載入高齡範例」。</div>';
         return;
       }
@@ -6515,6 +6641,8 @@
         alert('請先到「⚙️ 設定」填入你的 Gemini API Key！');
         return null;
       }
+      // 送出前最後一道：證號、電話、Email 一律遮蔽
+      parts = (parts || []).map(p => (p && typeof p.text === 'string') ? { ...p, text: maskIdentifiers(p.text) } : p);
 
       const timeoutMs = opts.timeoutMs || 15000;
       const totalBudgetMs = opts.totalBudgetMs || 32000;
@@ -6882,7 +7010,8 @@ ${JSON.stringify(items)}
 
     // --- P0-3a 統一拉丁文處方縮寫字典（單一來源：QR、文字解析、渲染共用；台灣臨床慣例：OD＝右眼、QD＝每日一次） ---
     const LATIN_SIG = (() => {
-      const FREQ_GROUP = '((?:QDAM|QDPM|QAM|QPM|QWK|QD|BID|TID|QID|QHS|HS|QN|NOCT|PRN|SOS|QOD|TIW|QW|STAT|UD|EMP|QS|Q\\d+H)(?:AC|PC|IC)?)';
+      // 依健保署「藥品使用頻率」代碼表：含 BID&HS、TID&HS、QAM&HS、QW(1,3,5)、QxH／QxD／QxW／QxM，並容許 BID-PC、BIDPCHS、BIDPRN 等院所寫法
+      const FREQ_GROUP = '((?:QDAM|QDPM|QDHS|QAM|QPM|QWK|QOD|QD|BID|TID|QID|QHS|HS|QN|NOCT|PRN|SOS|TIW|BIW|QW\\([1-7](?:,[1-7])*\\)|QW|QM|STAT|ONCE|UD|EMP|QS|ASORDER|Q\\d+(?:MN|[HDWM]))(?:-?(?:AC|PC|IC|CC|WM))?(?:&?(?:HS|PM|AM))?(?:[-\\s]?PRN)?)';
       const ROUTE_GROUP = '(PO|EXT|INH|OPH|OTIC|TOP|SC|IM|IV|ID|SL|VAG|RECT|SUPP|NASAL|OD|OS|OU|O2|AD|AL|AS|AU|IE)';
       const UNIT_GROUP = '(TABS?|CAPS?|PILL|ML|CC|TSP|TBSP|OZ|PACK|PKT|PULV|BOT|DROP|GTTS?|PUFF|PATCH|SUPP|GM|AMP|VIAL|INJ|SYR|SUSP|SOL|LIQ|LOT|EMULS|PEN|UNITS?|IU)';
       const normalizeLatinAbbr = (s) => String(s || '')
@@ -6897,7 +7026,7 @@ ${JSON.stringify(items)}
         UNIT_GROUP,
         FREQ_EXACT_RE: new RegExp('^' + FREQ_GROUP + '$', 'i'),
         ROUTE_EXACT_RE: new RegExp('^' + ROUTE_GROUP + '$', 'i'),
-        FREQ_PAT: new RegExp('\\b' + FREQ_GROUP + '\\b', 'i'),
+        FREQ_PAT: new RegExp('\\b' + FREQ_GROUP + '(?![A-Za-z0-9])', 'i'),
         ROUTE_PAT: new RegExp('\\b' + ROUTE_GROUP + '\\b', 'i'),
         // 僅允許緊鄰頻次之前的途徑（如 PO BID），避免掃進藥名本體（如 Ginkgo biloba Ext.）
         ROUTE_ADJACENT_BEFORE_PAT: new RegExp('\\b' + ROUTE_GROUP + '\\s*$', 'i'),
@@ -6957,21 +7086,96 @@ ${JSON.stringify(items)}
       return { unitZh, verb, sitePrefix, isNonOral };
     }
 
+    // 把處方上的頻次字串拆成「基本頻次＋飯前後＋睡前＋需要時」。認不得就回 known:false，絕不猜成 QD
+    function parseFreqToken(raw) {
+      const src = String(raw == null ? '' : raw).normalize('NFKC').toUpperCase().trim();
+      const res = { known: false, base: '', meal: '', hs: false, am: false, pm: false, prn: false, n: 0, u: '', days: [], code: '', daily: 0, leftover: '', raw: src };
+      if (!src) return res;
+      if (/[\u4e00-\u9fff]/.test(src)) {
+        const zh = parseChineseSigPhrase(src.replace(/一[天日]/, '每天'));
+        if (!zh) return res;
+        const meal = /飯前/.test(zh) ? 'AC' : (/飯後/.test(src) ? 'PC' : '');
+        const b = /需要時/.test(zh) ? 'PRN' : /睡前吃/.test(zh) ? 'HS' : /三餐/.test(zh) ? 'TID' : /早晚/.test(zh) ? 'BID' : /四次/.test(zh) ? 'QID' : 'QD';
+        return parseFreqToken(b + (/^(?:PRN|HS)$/.test(b) ? '' : meal));
+      }
+      let t = src.replace(/[\s.\-_\/]/g, '').replace(/\+/g, '&');
+      const wk = t.match(/^QW\(?([1-7](?:[,、]?[1-7])*)\)?$/);
+      const ev = t.match(/^Q(\d+)(MN|[HDWM])(.*)$/);
+      const b = t.match(/^(QDAM|QDPM|QDHS|QAM|QPM|QOD|QD|BID|TID|QID|BIW|TIW|QWK|QW|QHS|HS|QN|NOCT|QM|STAT|ONCE|SOS|SIOPSIT|UD|UTDICT|EMP|QS|ASORDER|PRN)(.*)$/);
+      let rest = '';
+      if (wk) { res.base = 'QWDAYS'; res.days = wk[1].replace(/[^1-7]/g, '').split(''); }
+      else if (ev) {
+        res.n = parseInt(ev[1], 10); res.u = ev[2]; rest = ev[3];
+        if (!res.n) return res;
+        res.base = 'EVERY';
+        if (res.u === 'D' && res.n === 1) res.base = 'QD';
+        else if (res.u === 'D' && res.n === 2) res.base = 'QOD';
+        else if ((res.u === 'W' && res.n === 1) || (res.u === 'D' && res.n === 7)) res.base = 'QW';
+        else if (res.u === 'M' && res.n === 1) res.base = 'QM';
+      } else if (b) { res.base = b[1]; rest = b[2]; }
+      else return res;
+      if (res.base === 'QDHS') res.base = 'HS';
+      if (res.base === 'PRN') res.prn = true;
+      let mm;
+      while (rest && (mm = rest.match(/^&?(?:(AC|PC|IC|CC|WM)(?:\dH)?|(QHS|HS)|(QPM|PM)|(QAM|AM)|(PRN))/))) {
+        if (mm[1]) res.meal = (mm[1] === 'CC' || mm[1] === 'WM') ? 'PC' : mm[1];
+        else if (mm[2]) res.hs = true;
+        else if (mm[3]) res.pm = true;
+        else if (mm[4]) res.am = true;
+        else if (mm[5]) res.prn = true;
+        rest = rest.slice(mm[0].length);
+      }
+      res.leftover = rest;
+      // QAM&PM ＝ 早晚各一次
+      if (res.pm && /^(?:QAM|QDAM|QD)$/.test(res.base)) { if (res.base === 'QD') res.base = 'QDPM'; else { res.base = 'BID'; } res.pm = false; }
+      if (res.am && res.base === 'QD') { res.base = 'QDAM'; res.am = false; }
+      res.known = true;
+      const baseDaily = { QD: 1, QDAM: 1, QDPM: 1, QAM: 1, QPM: 1, HS: 1, QHS: 1, QN: 1, NOCT: 1, BID: 2, TID: 3, QID: 4 }[res.base] || 0;
+      res.daily = res.prn ? 0 : (baseDaily ? baseDaily + (res.hs ? 1 : 0) : 0);
+      const stem = res.base === 'EVERY' ? `Q${res.n}${res.u}` : (res.base === 'QWDAYS' ? `QW(${res.days.join(',')})` : res.base);
+      res.code = stem + res.meal + (res.hs ? '&HS' : '') + (res.prn && res.base !== 'PRN' ? ' PRN' : '');
+      return res;
+    }
+
     function formatSigToPlainZh(doseStr, unitStr, freqStr, routeStr, matchedDrug = null) {
       const rawDose = String(doseStr || '').trim().toUpperCase();
       const doseNum = rawDose === 'SS' ? 0.5 : parseFloat(rawDose.replace(/[^0-9.]/g, ''));
       const cleanDose = (!isNaN(doseNum) && doseNum > 0)
         ? (doseNum === 0.5 ? '半' : String(Number(doseNum.toFixed(2))))
         : '1';
-      const fRaw = String(freqStr || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const fq = parseFreqToken(freqStr);
       const { unitZh, verb, sitePrefix = '', isNonOral = false } = inferSmartUnitVerb(matchedDrug, unitStr, routeStr);
       const act = `${sitePrefix}${verb}`;
 
-      const mealSuffix = isNonOral ? '' : (/AC$/.test(fRaw) ? '飯前' : (/PC$/.test(fRaw) ? '飯後' : (/IC$/.test(fRaw) ? '飯間' : '')));
-      const baseFreq = fRaw.replace(/(?:AC|PC|IC)$/, '');
+      const mealSuffix = isNonOral ? '' : ({ AC: '飯前', PC: '飯後', IC: '飯間' }[fq.meal] || '');
+      const baseFreq = fq.base;
+      const amt = `${act} ${cleanDose} ${unitZh}`;
 
-      if (baseFreq === 'PRN' || baseFreq === 'SOS' || baseFreq === 'SIOPSIT' || fRaw.includes('PRN')) return `需要時每次${act} ${cleanDose} ${unitZh}`;
-      if (baseFreq === 'UD' || baseFreq === 'UTDICT' || baseFreq === 'EMP') return `依醫師指示${act} ${cleanDose} ${unitZh}`;
+      if (!fq.known) return `依醫師指示每次${amt}`;
+      if (baseFreq === 'PRN' || baseFreq === 'SOS' || baseFreq === 'SIOPSIT') return `需要時每次${amt}`;
+      // 組合頻次：BID&HS、TID&HS、QAM&HS…，以及「BID PRN」這類有時段的需要時用藥
+      if (fq.hs || fq.prn) {
+        const part = { QD: '每天早上', QDAM: '每天早上', QAM: '每天早上', QDPM: '每天晚餐', QPM: '每天晚餐', QN: '每天晚餐', NOCT: '每天晚餐', BID: '每天早晚', TID: '每天三餐', QID: '每天四次', HS: '晚上睡前', QHS: '晚上睡前' }[baseFreq];
+        if (part) {
+          const meal = /睡前|四次/.test(part) ? (part.includes('四次') ? mealSuffix : '') : (mealSuffix || (!isNonOral && /早晚|三餐/.test(part) ? '飯後' : (/晚餐/.test(part) ? '後' : '')));
+          const hsTxt = fq.hs && !/睡前|四次/.test(part) ? '及睡前' : '';
+          const multi = hsTxt || /早晚|三餐|四次/.test(part);
+          return `${part}${meal}${hsTxt}${fq.prn ? '需要時' : ''}${multi ? '各' : ''}${amt}`;
+        }
+        if (baseFreq === 'EVERY' && fq.prn) return `需要時每 ${fq.n} ${fq.u === 'MN' ? '分鐘' : (fq.u === 'H' ? '小時' : (fq.u === 'D' ? '天' : (fq.u === 'W' ? '週' : '個月')))}${amt}`;
+        if (fq.prn) return `需要時每次${amt}`;
+      }
+      if (baseFreq === 'QWDAYS') return `每週${fq.days.map(d => '一二三四五六日'[d - 1]).join('、')}${mealSuffix}${amt}`;
+      if (baseFreq === 'EVERY') {
+        if (fq.u === 'H' || fq.u === 'MN') return `每 ${fq.n} ${fq.u === 'H' ? '小時' : '分鐘'}${amt}`;
+        if (fq.u === 'D' && fq.n === 3) return `每三天一次，每次${amt}`;
+        if (fq.u === 'W' && fq.n === 2) return `每兩週一次，每次${amt}`;
+        return `每 ${fq.n} ${{ D: '天', W: '週', M: '個月' }[fq.u]}一次，每次${amt}`;
+      }
+      if (baseFreq === 'QM') return `每月一次，每次${amt}`;
+      if (baseFreq === 'BIW') return `每週兩次${mealSuffix}${amt}`;
+      if (baseFreq === 'ONCE') return `立即${amt}`;
+      if (baseFreq === 'UD' || baseFreq === 'UTDICT' || baseFreq === 'EMP' || baseFreq === 'ASORDER') return `依醫師指示${act} ${cleanDose} ${unitZh}`;
       if (baseFreq === 'QS') return `依醫師指示適量${act}`;
       if (baseFreq === 'HS' || baseFreq === 'QHS') return `晚上睡前${act} ${cleanDose} ${unitZh}`;
       if (baseFreq === 'QN' || baseFreq === 'NOCT') return `每天晚上${mealSuffix}${act} ${cleanDose} ${unitZh}`;
@@ -6984,10 +7188,6 @@ ${JSON.stringify(items)}
       if (baseFreq === 'TIW') return `每週三次${mealSuffix}${act} ${cleanDose} ${unitZh}`;
       if (baseFreq === 'QW' || baseFreq === 'QWK') return `每週固定一天${act} ${cleanDose} ${unitZh}`;
       if (baseFreq === 'STAT') return `立即${act} ${cleanDose} ${unitZh}`;
-      if (/^Q(\d+)H$/.test(baseFreq)) {
-        const hrs = baseFreq.match(/^Q(\d+)H$/)[1];
-        return `每 ${hrs} 小時${act} ${cleanDose} ${unitZh}`;
-      }
       return `依醫師指示每次${act} ${cleanDose} ${unitZh}`;
     }
 
@@ -7023,15 +7223,31 @@ ${JSON.stringify(items)}
       return String(qrObj.data || '');
     }
 
+    // 非處方 QR 的內容摘要：證號、電話、生日與所有長數字、中文姓名、網址參數都遮掉，只留格式線索
     function redactSensitiveForPreview(raw) {
-      return String(raw || '')
-        .replace(/[A-Z][1289]\d{8}/gi, '[身分證已遮蔽]')
+      return maskIdentifiers(String(raw || '').slice(0, 400))
         .replace(/[\r\n]+/g, ' ')
+        .replace(/[?#]\S*/g, '?…')
+        .replace(/[A-Za-z][A-Da-d]\d{8}/g, '[號碼]')
+        .replace(/\d{2,4}[\/.\-年]\d{1,2}[\/.\-月]\d{1,2}日?/g, '[日期]')
+        .replace(/\d{5,}/g, '[號碼]')
+        .replace(/[A-Za-z0-9+\/=]{24,}/g, '[編碼]')
+        .replace(/[\u4e00-\u9fff○ＯO*＊●□]*[\u4e00-\u9fff][\u4e00-\u9fff○ＯO*＊●□]*/g, w => /已遮蔽|號碼|日期|編碼|醫院|診所|藥局|門診/.test(w) ? w : '○○')
         .slice(0, 72);
     }
 
+    function rocBirthToAge(tok) {
+      const m = String(tok || '').match(/^([01]\d{2})(\d{2})(\d{2})$/);
+      if (!m) return '';
+      const now = new Date(), mo = +m[2], d = +m[3];
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+      let age = now.getFullYear() - 1911 - (+m[1]);
+      if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
+      return (age >= 1 && age <= 120) ? String(age) : '';
+    }
+
     function parseTaiwanNhiQr(rawStr) {
-      const s = String(rawStr || '').trim();
+      const s = String(rawStr || '').normalize('NFKC').trim();
       if (!s) return { ok: false, reason: 'EMPTY' };
 
       let delim = ';';
@@ -7044,7 +7260,7 @@ ${JSON.stringify(items)}
       const isTaiwanId = (tok) => /^[A-Z][1289]\d{8}$/i.test(tok);
       const isNhiDrugCode = (tok) => {
         if (!/^[A-Z0-9]{10}$/i.test(tok)) return false;
-        if (isTaiwanId(tok)) return false;
+        if (isTaiwanId(tok) || isOldArcNumber(tok)) return false;
         if (/^\d{10}$/.test(tok)) return false;
         return /^[A-Z]{1,2}[A-Z0-9]{8,9}$/i.test(tok) && (tok.match(/\d/g) || []).length >= 5;
       };
@@ -7054,7 +7270,20 @@ ${JSON.stringify(items)}
         if (isNhiDrugCode(parts[i])) nhiIndices.push(i);
       }
 
-      if (!nhiIndices.length) {
+      // 健保署「QRcode 二維條碼處方箋資料欄位建置規則」：欄位順序固定，前 14 欄為表頭，
+      // 之後每 5 欄一種藥（藥品代號、用量、頻率、途徑、總數量）；藥品無代號時會放英文藥名
+      const isStdLayout = parts.length >= 17 && nhiIndices.every(i => i >= 14 && (i - 14) % 5 === 0)
+        && (nhiIndices.length > 0 || /^[A-Z][1289A-D][0-9*＊X○ＯO●□]{8}$/i.test(parts[4] || ''));
+      const drugStarts = [];
+      if (isStdLayout) {
+        for (let i = 14; i < parts.length; i += 5) {
+          if (parts[i] && (isNhiDrugCode(parts[i]) || /[A-Za-z]{3,}|[\u4e00-\u9fff]{2,}/.test(parts[i]))) drugStarts.push(i);
+        }
+      } else {
+        drugStarts.push(...nhiIndices);
+      }
+
+      if (!drugStarts.length) {
         const fallbackCodes = Array.from(s.matchAll(/\b([A-Z]{1,2}[A-Z0-9]{8,9})\b/gi))
           .map(m => m[1].toUpperCase())
           .filter(c => isNhiDrugCode(c));
@@ -7077,7 +7306,12 @@ ${JSON.stringify(items)}
       }
 
       const meta = { surname: '', age: '', sex: '' };
-      const headerSlice = parts.slice(0, Math.min(14, nhiIndices[0]));
+      if (isStdLayout) {
+        // 就醫日期（第 8 欄）也是民國日期，直接取第 6 欄生日，避免看錯欄位算錯年齡
+        meta.age = rocBirthToAge(parts[5]);
+        meta.surname = extractSurnameSafe(parts[3]);
+      }
+      const headerSlice = isStdLayout ? [parts[4]] : parts.slice(0, Math.min(14, drugStarts[0]));
       const curRocYear = new Date().getFullYear() - 1911;
 
       for (const tok of headerSlice) {
@@ -7095,37 +7329,62 @@ ${JSON.stringify(items)}
           const m = parseInt(tok.slice(3, 5), 10);
           const d = parseInt(tok.slice(5, 7), 10);
           if (y >= 1 && y <= curRocYear && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-            const calcAge = curRocYear - y;
-            if (calcAge >= 1 && calcAge <= 115) meta.age = String(calcAge);
+            meta.age = rocBirthToAge(tok);
           }
           continue;
         }
         if (!meta.surname && /^[\u4e00-\u9fff][\u4e00-\u9fff○ＯO*＊X●□]{1,3}$/.test(tok) && !/醫院|診所|藥局|門診|健保|處方|科$|部$/.test(tok)) {
-          meta.surname = tok[0];
+          meta.surname = extractSurnameSafe(tok);
         }
       }
 
       const byCode = new Map();
       const orderedItems = [];
-      const FREQ_RE = LATIN_SIG.FREQ_EXACT_RE;
       const ROUTE_RE = LATIN_SIG.ROUTE_EXACT_RE;
 
-      for (let k = 0; k < nhiIndices.length; k++) {
-        const idx = nhiIndices[k];
-        const nextIdx = (k + 1 < nhiIndices.length) ? nhiIndices[k + 1] : Math.min(parts.length, idx + 7);
-        const code = parts[idx].toUpperCase();
+      const rxDays = isStdLayout ? (parseInt(parts[9], 10) || 0) : 0;
+      for (let k = 0; k < drugStarts.length; k++) {
+        const idx = drugStarts[k];
+        const nextIdx = isStdLayout ? idx + 5 : ((k + 1 < drugStarts.length) ? drugStarts[k + 1] : Math.min(parts.length, idx + 7));
+        const hasCode = isNhiDrugCode(parts[idx]);
+        const code = hasCode ? parts[idx].toUpperCase() : parts[idx];
         const seg = parts.slice(idx + 1, nextIdx);
 
         let dose = '';
         let freq = '';
         let route = '';
-        for (const f of seg) {
-          if (!f) continue;
-          if (!dose && /^\d+(?:\.\d+)?$/.test(f)) { dose = f; continue; }
-          if (!freq && FREQ_RE.test(f)) { freq = f.toUpperCase(); continue; }
-          if (!route && ROUTE_RE.test(f)) { route = f.toUpperCase(); continue; }
+        let rawFreq = '';
+        let freqNote = '';
+        seg.forEach((f, fi) => {
+          if (!f) return;
+          if (!dose && (!isStdLayout || fi === 0) && /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(f)) { dose = String(parseFloat(f)); return; }
+          if (!freq && (!isStdLayout || fi === 1)) {
+            const fq = parseFreqToken(f);
+            if (fq.known) {
+              freq = fq.code;
+              if (fq.leftover) freqNote = `頻次原文「${f}」，系統以 ${fq.code} 解讀，請核對`;
+              return;
+            }
+          }
+          if (!route && ROUTE_RE.test(f)) { route = f.toUpperCase(); return; }
+          if (!freq && !rawFreq && /[A-Za-z\u4e00-\u9fff]/.test(f)) rawFreq = f;
+        });
+        // 總數量 ÷ 給藥日份 ÷ 用量 ＝ 每日次數：頻次缺漏時推算，有頻次時交叉核對
+        const total = isStdLayout ? parseFloat(seg[3]) : 0;
+        const calc = (total > 0 && rxDays > 0 && parseFloat(dose) > 0) ? total / rxDays / parseFloat(dose) : 0;
+        const perDay = Math.abs(calc - Math.round(calc)) < 0.05 && calc >= 0.95 && calc <= 4.05 ? Math.round(calc) : 0;
+        let crossNote = '';
+        if (!freq) {
+          const why = rawFreq ? `頻次「${rawFreq}」無法辨識` : 'QR Code 沒有頻次資料';
+          if (perDay) {
+            freq = ['', 'QD', 'BID', 'TID', 'QID'][perDay];
+            freqNote = `${why}，依「總量 ${total} ÷ ${rxDays} 天 ÷ 每次 ${dose}」推算為每日 ${perDay} 次，請核對處方`;
+          } else freqNote = `${why}，請依處方箋或藥袋填寫用法`;
+        } else if (perDay) {
+          const daily = parseFreqToken(freq).daily;
+          if (daily && daily !== perDay) crossNote = `總量核算提示：頻次寫 ${freq}，但「總量 ${total} ÷ ${rxDays} 天 ÷ ${dose}」＝每日 ${perDay} 次，請確認`;
         }
-        const sigObj = { dose: dose || '1', unit: '', freq: freq || 'QD', route: route || 'PO' };
+        const sigObj = { dose: dose || '1', unit: '', freq, route: route || 'PO' };
         const sigKey = `${sigObj.dose}|${sigObj.freq}|${sigObj.route}`;
 
         if (byCode.has(code)) {
@@ -7136,12 +7395,16 @@ ${JSON.stringify(items)}
             existing.sigs.push(sigObj);
             existing.dosage_text = renderSigsToPlainZh(existing.sigs, null);
             existing.raw_line += ' ; ' + [code, dose, freq, route].filter(Boolean).join(' ');
+            existing.freqChangeNote = [existing.freqChangeNote, freqNote].filter(Boolean).join('；');
+            existing.crossCheckNote = ''; // 早晚不同劑量時，總量是合計，不適用單筆核算
           }
         } else {
           const entry = {
             drug_name: code,
-            nhi_code: code,
+            nhi_code: hasCode ? code : '',
             sigs: [sigObj],
+            freqChangeNote: freqNote,
+            crossCheckNote: crossNote,
             _sigKeys: new Set([sigKey]),
             dosage_text: renderSigsToPlainZh([sigObj], null),
             has_explicit_sig: true,
@@ -7167,7 +7430,7 @@ ${JSON.stringify(items)}
         return false;
       }
 
-      const hash = rawStr.trim();
+      const hash = rxDigest(rawStr.trim());
       const isDupScan = rxQrScannedHashes.has(hash);
       rxQrScannedHashes.add(hash);
 
@@ -7181,7 +7444,7 @@ ${JSON.stringify(items)}
       let addedCnt = 0;
       if (!isDupScan) {
         for (const it of parsed.items) {
-          const existing = rxQrBufferItems.find(x => x.nhi_code === it.nhi_code);
+          const existing = rxQrBufferItems.find(x => (it.nhi_code ? x.nhi_code === it.nhi_code : x.drug_name === it.drug_name));
           if (!existing) {
             rxQrBufferItems.push({ ...it, sigs: Array.isArray(it.sigs) ? [...it.sigs] : [] });
             addedCnt++;
@@ -7217,6 +7480,7 @@ ${JSON.stringify(items)}
     }
 
     function clearQrBatchBuffer() {
+      if (rxQrInputTimer) { clearTimeout(rxQrInputTimer); rxQrInputTimer = null; }
       rxQrBufferItems = [];
       rxQrBufferMeta = null;
       rxQrScannedHashes.clear();
@@ -7228,15 +7492,21 @@ ${JSON.stringify(items)}
       document.getElementById('rxResults').innerHTML = '';
     }
 
+    // 條碼槍是「逐字打進來」的：一定要等整串打完（Enter，或停頓 0.4 秒）才解析。
+    // 過去邊打邊解析，會在頻次還沒進來時就把藥收走，BID 因此變成預設的 QD。
+    let rxQrInputTimer = null;
     function handleQrRawTextInput(forceParse) {
       const inp = document.getElementById('rxQrTextInput');
       if (!inp) return;
+      if (rxQrInputTimer) { clearTimeout(rxQrInputTimer); rxQrInputTimer = null; }
+      if (!forceParse) {
+        if (((inp.value.match(/[;；]/g)) || []).length >= 10) rxQrInputTimer = setTimeout(() => handleQrRawTextInput(true), 400);
+        return;
+      }
       const val = inp.value.trim();
       if (!val) return;
-      const semiCnt = (val.match(/;/g) || []).length;
-      if (!forceParse && semiCnt < 10) return;
       const ok = applyQrResultToBuffer(val);
-      if (ok) inp.value = '';
+      if (ok || hasIdentifiers(val)) inp.value = ''; // 含證號的原文不留在畫面上
     }
 
     let rxQrNativeDetector = null;
@@ -7431,13 +7701,13 @@ ${JSON.stringify(items)}
                 for (const val of foundValues) {
                   const trimmed = val.trim();
                   if (!trimmed) continue;
-                  if (!rxQrScannedHashes.has(trimmed)) {
+                  if (!rxQrScannedHashes.has(rxDigest(trimmed))) {
                     const ok = applyQrResultToBuffer(trimmed);
                     if (ok) {
                       lastNonNhiPreview = '';
                       if (navigator.vibrate) navigator.vibrate(90);
                     } else {
-                      lastNonNhiPreview = trimmed;
+                      lastNonNhiPreview = 'seen'; // 只記「看過非處方碼」，不留原文
                     }
                   }
                 }
@@ -7580,7 +7850,7 @@ ${JSON.stringify(items)}
     function isTaiwanIdOrArc(tok) {
       const t = String(tok || '').trim().toUpperCase();
       // 本國身分證／新式居留證 ([A-Z][1289]\d{8}) 或 舊式居留證 ([A-Z][A-D]\d{8})
-      return /^[A-Z][1289A-D]\d{8}$/.test(t);
+      return /^[A-Z][1289]\d{8}$/.test(t) || isOldArcNumber(t);
     }
 
     function extractGenderFromTaiwanId(tok) {
@@ -7686,7 +7956,6 @@ ${JSON.stringify(items)}
       const NOISE_ROW_RE = /^(?:Count\s*:|合\s*計|Summary\s*:|Page\s+\d+\s+of\s+\d+|\.\.<本表印完>\.\.|主\s*管|覆\s*核|製\s*表|日期區間|Date\s*:)/i;
       const HEADER_PII_RE = /(?:患者姓名|病人姓名|病患姓名|身分證|證號|病歷號)/;
       const FREQ_DAILY_MAP = { 1: 'QD', 2: 'BID', 3: 'TID', 4: 'QID' };
-      const FREQ_EXPECTED_DAILY = { QD: 1, QDAM: 1, QDPM: 1, QAM: 1, QPM: 1, HS: 1, QHS: 1, QN: 1, BID: 2, TID: 3, QID: 4 };
 
       const ensureGroup = (dateInfo, extra = {}) => {
         const key = dateInfo ? `${dateInfo.iso}|${extra.orderNo || extra.clinic || ''}` : 'UNDATED';
@@ -7721,7 +7990,10 @@ ${JSON.stringify(items)}
         // 1. 擷取機構名稱（如「康富聯合藥局 患者藥歷記錄表」）
         if (!meta.orgName && /(?:藥局|藥師藥局|藥劑部|診所|醫院)/.test(joined) && !/醫療機構[:：]/.test(joined) && nonEmpty.length <= 2) {
           const om = joined.match(/([\u4e00-\u9fff]{2,12}(?:聯合藥局|藥局|藥劑部|診所|醫院))/);
-          if (om) meta.orgName = om[1];
+          if (om) {
+            meta.orgName = om[1];
+            if (!/\d/.test(joined)) continue; // 單獨一列的機構名稱不是藥品
+          }
         }
 
         // 2. 表頭個資列：僅提取姓氏與性別，立刻遮罩整列、不進入藥品解析（避免舊式居留證誤判健保碼）
@@ -7862,6 +8134,9 @@ ${JSON.stringify(items)}
         // 過濾退藥（負數總量／負數劑量）或無藥名與無健保碼之雜訊列
         if (totalQty < 0 || (parseFloat(dose) < 0)) continue;
         if (!nhiCode && (!drugName || !/[A-Za-z]{4,}|[\u4e00-\u9fff]{2,}/.test(drugName))) continue;
+        // 沒有標題字樣的病人資料列（姓名＋證號／電話）不可被當成藥品
+        if (!freq && hasIdentifiers(joined)) continue;
+        drugName = maskIdentifiers(drugName);
 
         const targetGroup = rowDateInfo ? ensureGroup(rowDateInfo, { days: rowDays }) : (currentGroup || ensureGroup(null));
         const effDays = rowDays || targetGroup.days || 0;
@@ -7877,15 +8152,14 @@ ${JSON.stringify(items)}
             freq = FREQ_DAILY_MAP[rounded];
             crossCheckNote = `頻次欄缺漏，已依「總量 ${totalQty} ÷ ${effDays} 天 ÷ 每次 ${doseNum}」推算為 ${freq}`;
           } else if (freq && isExactInt) {
-            const baseF = freq.toUpperCase().replace(/(?:AC|PC|IC)$/, '');
-            const expDaily = FREQ_EXPECTED_DAILY[baseF];
+            const expDaily = parseFreqToken(freq).daily;
             if (expDaily && expDaily !== rounded) {
               crossCheckNote = `總量核算提示：頻次寫 ${freq}，但「總量 ${totalQty} ÷ ${effDays} 天 ÷ ${doseNum}」= 每日 ${rounded} 次，請確認`;
             }
           }
         }
 
-        const sigs = (freq || dose) ? [{ dose: dose || '1', unit: unit || '', freq: freq || 'QD', route: route || 'PO' }] : [];
+        const sigs = (freq || dose) ? [{ dose: dose || '1', unit: unit || '', freq: freq || '', route: route || 'PO' }] : [];
         const dosageText = sigs.length ? renderSigsToPlainZh(sigs, null) : '依醫師指示按時服用';
 
         targetGroup.items.push({
@@ -8001,7 +8275,7 @@ ${JSON.stringify(items)}
       renderExcelDateGroupSelector();
       const merged = mergeSelectedExcelGroups(data.groups, data.selectedKeys);
       showParsedRxReview(merged, {
-        sourceLabel: `藥歷檔離線解析（${data.fileName}，已選 ${data.selectedKeys.size} 次處方）`,
+        sourceLabel: `藥歷檔離線解析（已選 ${data.selectedKeys.size} 次處方）`,
         patientMeta: data.meta
       });
     }
@@ -8010,7 +8284,7 @@ ${JSON.stringify(items)}
       if (!file) return;
       const status = document.getElementById('rxStatus');
       const box = document.getElementById('rxResults');
-      status.innerHTML = `<div class="rx-progress-box">⏳ 正在本機離線解析藥歷檔：<strong>${escapeHtml(file.name)}</strong>...</div>`;
+      status.innerHTML = `<div class="rx-progress-box">⏳ 正在本機離線解析藥歷檔（不顯示檔名，避免露出病人姓名）...</div>`;
       if (box) box.innerHTML = '';
       try {
         const buf = await file.arrayBuffer();
@@ -8047,7 +8321,7 @@ ${JSON.stringify(items)}
           const fallbackText = rows.map(r => (Array.isArray(r) ? r.filter(Boolean).join(' ') : '')).filter(Boolean).join('\n');
           const fb = parseHospitalRxText(fallbackText);
           if (fb.items.length) {
-            showParsedRxReview(fb.items, { sourceLabel: `檔案文字備援解析（${file.name}）`, patientMeta: fb.meta });
+            showParsedRxReview(fb.items, { sourceLabel: '檔案文字備援解析', patientMeta: fb.meta });
             return;
           }
           status.innerHTML = `<div class="rx-progress-box is-error">⚠️ 檔案中未偵測到藥品列或 10 碼健保碼，請確認此檔案為調劑系統匯出之處方／藥歷表。</div>`;
@@ -8055,11 +8329,11 @@ ${JSON.stringify(items)}
         }
 
         const selectedKeys = new Set([result.groups[0].key]);
-        window._lastExcelImport = { fileName: file.name, meta: result.meta, groups: result.groups, selectedKeys };
+        window._lastExcelImport = { meta: result.meta, groups: result.groups, selectedKeys };
         renderExcelDateGroupSelector();
         const merged = mergeSelectedExcelGroups(result.groups, selectedKeys);
         showParsedRxReview(merged, {
-          sourceLabel: `藥歷檔離線解析（${file.name}，已選最新 1 次處方）`,
+          sourceLabel: `藥歷檔離線解析（已選最新 1 次處方）`,
           patientMeta: result.meta
         });
       } catch (err) {
@@ -8073,9 +8347,14 @@ ${JSON.stringify(items)}
       const status = document.getElementById('rxStatus');
       if (!raw) { alert('請先貼上處方內容或健保碼！'); return; }
 
+      // 解析後，貼上框裡的證號、電話立刻換成遮蔽字樣
+      const pasteBox = document.getElementById('rxPasteInput');
+      if (pasteBox && hasIdentifiers(raw)) pasteBox.value = maskIdentifiers(raw);
+
       if ((raw.match(/;/g) || []).length >= 10) {
         const qr = parseTaiwanNhiQr(raw);
         if (qr.ok) {
+          if (pasteBox) pasteBox.value = ''; // QR 原文含姓名與生日，解析完即清掉
           showParsedRxReview(qr.items, { sourceLabel: '已辨識健保 QR 格式文字', patientMeta: qr.meta });
           return;
         }
@@ -8135,8 +8414,16 @@ ${JSON.stringify(items)}
       const BRACKET_GENERIC_CONT_RE = /^\[[A-Z0-9]{3,10}\]\s*\(|^\([A-Za-z][A-Za-z0-9\s,./-]{3,}\)$/;
       const GENERIC_LABEL_RE = /^(?:學名|成分|主成分|Generic|Ingredient|i\s*\d+\s*#?\d*\s*[:：]|[^\u4e00-\u9fffA-Za-z]{0,4}[:：])/i;
 
-      for (const line of lines) {
-        if (STOP_RE.test(line)) break;
+      const NAME_LABEL_RE = /(?:病患|患者|病人)?姓\s*名\s*[:：]?\s*[\u4e00-\u9fff○Ｏ＊*]{2,5}/g;
+      for (const rawLine of lines) {
+        if (STOP_RE.test(rawLine)) break;
+        // 病人資料列（含證號、電話、生日或「男 78 歲」）且沒有頻次／健保碼 → 整列略過，不進藥品解析
+        const line = maskIdentifiers(rawLine).replace(NAME_LABEL_RE, ' ').trim();
+        const isPersonLine = line !== rawLine || /(?:男|女)性?\s*\d{1,3}\s*歲|生日|出生/.test(rawLine);
+        if (isPersonLine && !LATIN_SIG.FREQ_PAT.test(LATIN_SIG.normalizeLatinAbbr(line))
+          && !(line.match(/\b[A-Z]{1,2}[A-Z0-9]{8,9}\b/gi) || []).some(isStrictTaiwanNhiCode)) continue;
+        // 開頭單獨一行的姓名（不在藥品目錄內）
+        if (!mergedRows.length && /^[\u4e00-\u9fff]{3,4}$/.test(line) && TW_SURNAME_ROMAN[line[0]] && drugIndex.length && !drugIndex.some(d => String(d.name_zh || '').includes(line))) continue;
         if (ALLERGY_START_RE.test(line)) { inAllergySkip = true; continue; }
         if (inAllergySkip) {
           if (ROW_ANCHOR_RE.test(line) || /劑量|頻率|途徑/.test(line)) inAllergySkip = false;
@@ -8243,7 +8530,7 @@ ${JSON.stringify(items)}
           }
         }
 
-        const sigs = hasExplicitSig ? [{ dose: dose || '1', unit, freq: freq || 'QD', route }] : [];
+        const sigs = hasExplicitSig ? [{ dose: dose || '1', unit, freq: freq || '', route }] : [];
         let dosageText = hasExplicitSig ? renderSigsToPlainZh(sigs, null) : '';
         if (!dosageText) {
           const zhSig = parseChineseSigPhrase(row);
@@ -8827,8 +9114,8 @@ ${JSON.stringify(items)}
 
     function buildReportPayload() {
       const type = document.getElementById('rep_type').value;
-      const drug = document.getElementById('rep_drug').value.trim() || '（未指定）';
-      const desc = document.getElementById('rep_desc').value.trim();
+      const drug = maskIdentifiers(document.getElementById('rep_drug').value.trim()) || '（未指定）';
+      const desc = maskIdentifiers(document.getElementById('rep_desc').value.trim());
       const contact = document.getElementById('rep_contact').value.trim() || '（未填寫）';
       const env = `${CLINICAL_RULE_VERSIONS.appVersion} | ${window.innerWidth}x${window.innerHeight} | ${new Date().toLocaleString('zh-TW')}`;
       return { type, drug, desc, contact, env, plainText: `【類型】${type}\n【藥品】${drug}\n【描述】${desc}\n【聯絡】${contact}\n【環境】${env}` };
@@ -9858,8 +10145,24 @@ ${JSON.stringify(items)}
         };
         if (tpl[lang]) return tpl[lang];
       }
+      const ivMatch = s.match(/^(?:每日\s*(\d+)\s*次|每\s*(\d+)\s*(小時|分鐘|天|週|個月)一次)$/);
+      if (ivMatch) {
+        const n = ivMatch[1] || ivMatch[2];
+        const tb = ivMatch[1]
+          ? { en: `${n} times a day`, vi: `${n} lần/ngày`, id: `${n} kali sehari`, th: `วันละ ${n} ครั้ง` }
+          : {
+              '小時': { en: `Every ${n} hours`, vi: `Mỗi ${n} giờ`, id: `Setiap ${n} jam`, th: `ทุก ${n} ชั่วโมง` },
+              '分鐘': { en: `Every ${n} minutes`, vi: `Mỗi ${n} phút`, id: `Setiap ${n} menit`, th: `ทุก ${n} นาที` },
+              '天': { en: `Every ${n} days`, vi: `${n} ngày/lần`, id: `Setiap ${n} hari`, th: `ทุก ${n} วัน` },
+              '週': { en: `Every ${n} weeks`, vi: `${n} tuần/lần`, id: `Setiap ${n} minggu`, th: `ทุก ${n} สัปดาห์` },
+              '個月': { en: `Every ${n} months`, vi: `${n} tháng/lần`, id: `Setiap ${n} bulan`, th: `ทุก ${n} เดือน` }
+            }[ivMatch[3]];
+        if (tb && tb[lang]) return tb[lang];
+      }
       // 離線常見自訂頻次／單位快速對照
       const common = {
+        '依醫師指示': { en:'As directed by your doctor', vi:'Theo chỉ định của bác sĩ', id:'Sesuai anjuran dokter', th:'ตามแพทย์สั่ง' },
+        '立即使用一次': { en:'Take once right away', vi:'Dùng ngay 1 lần', id:'Gunakan sekali segera', th:'ใช้ทันที 1 ครั้ง' },
         '每兩週一次': { en:'Once every 2 weeks', vi:'2 tuần/lần', id:'Setiap 2 minggu', th:'ทุก 2 สัปดาห์' },
         '隔日一次': { en:'Every other day', vi:'Cách ngày 1 lần', id:'Selang sehari', th:'วันเว้นวัน' },
         '每週兩次': { en:'Twice weekly', vi:'2 lần/tuần', id:'2 kali seminggu', th:'สัปดาห์ละ 2 ครั้ง' },
@@ -9887,7 +10190,7 @@ ${JSON.stringify(items)}
       }
       for (const m of medList) {
         const r = rxState(m);
-        for (const v of [r.customPurpose, r.customUnit, r.customFreq, m.appearance]) {
+        for (const v of [r.customPurpose, r.customUnit, r.customFreq, m.rxAppearanceManual, ...r.rows.map(x => x.extra)]) {
           const s = String(v || '').trim();
           if (s && /[\u4e00-\u9fff]/.test(s) && translateCustomField(s, lang) === s) {
             toTranslate.add(s);
@@ -9902,7 +10205,7 @@ ${JSON.stringify(items)}
         const parsed = await callGeminiAPI([{ text: prompt }], { timeoutMs: 12000, totalBudgetMs: 20000 });
         if (parsed && typeof parsed === 'object') {
           for (const [k, v] of Object.entries(parsed)) {
-            if (typeof v === 'string' && v.trim()) rxCustomTransCache[lang][k] = v.trim();
+            if (typeof v === 'string' && rxIsUsableTranslation(v, lang)) rxCustomTransCache[lang][k] = v.trim();
           }
           renderPreview();
         }
@@ -9910,8 +10213,25 @@ ${JSON.stringify(items)}
     }
 
     // 依姓氏、年齡、性別自動產生貼心稱謂標題
+    // 姓氏欄若被填成全名（王小明），衛教單只印姓氏；稱呼（王阿嬤、陳媽媽）照印
+    const RX_HONORIFIC_RE = /(?:爺爺|奶奶|阿公|阿嬤|阿伯|阿姨|伯伯|伯母|婆婆|公公|先生|女士|小姐|太太|媽媽|爸爸|叔叔|姑姑|老師|醫師|師傅|老闆|董事長|長輩|貴賓|同學|小朋友|[媽爸伯叔姨嬤公婆嬸姑舅哥姐姊董桑老氏])$/;
+    function surnameForPrint(raw) {
+      const t = maskIdentifiers(String(raw || '').trim());
+      if (!/^[\u4e00-\u9fff○Ｏ＊*]{2,5}$/.test(t) || RX_HONORIFIC_RE.test(t) || RX_COMPOUND_SURNAMES.has(t)) return t;
+      if (!RX_COMPOUND_SURNAMES.has(t.slice(0, 2)) && !TW_SURNAME_ROMAN[t[0]]) return t;
+      return extractSurnameSafe(t);
+    }
+    function refreshSurnameHint() {
+      const el = document.getElementById('p_surname_hint');
+      if (!el) return;
+      const raw = (document.getElementById('p_surname')?.value || '').trim();
+      const out = surnameForPrint(raw);
+      el.style.display = raw && out !== raw ? 'block' : 'none';
+      el.textContent = raw && out !== raw ? `🔒 看起來是全名，衛教單只會印「${out}」` : '';
+    }
+
     function buildAutoPatientTitle(lang = 'zh') {
-      const rawSur = (document.getElementById('p_surname')?.value || '').trim();
+      const rawSur = surnameForPrint(document.getElementById('p_surname')?.value);
       const age = parseFloat(document.getElementById('p_age')?.value);
       const sex = document.getElementById('p_sex')?.value || 'any';
       const L = LANG_LABELS[lang] || LANG_LABELS.zh;
@@ -9919,7 +10239,7 @@ ${JSON.stringify(items)}
 
       const isSenior = isNaN(age) ? true : (age >= 65);
       if (lang === 'zh') {
-        const hasTitle = /(?:爺爺|奶奶|阿公|阿嬤|阿伯|阿姨|伯伯|婆婆|先生|女士|小姐|長輩|同學|小朋友)$/.test(rawSur);
+        const hasTitle = rawSur.length > 1 && RX_HONORIFIC_RE.test(rawSur);
         let salutation = rawSur;
         if (!hasTitle) {
           if (isSenior) {
@@ -9955,6 +10275,7 @@ ${JSON.stringify(items)}
     }
 
     function syncAutoSheetTitle() {
+      refreshSurnameHint();
       if (sheetTitleEditedByUser) return;
       const el = document.getElementById('f_sheetTitle');
       if (el) el.value = buildAutoPatientTitle('zh');
@@ -10035,6 +10356,8 @@ ${JSON.stringify(items)}
         : (isOdt ? '放舌上含化溶解，勿整顆硬吞'
         : (isErEc ? '請整顆吞服，不可磨粉、剝半或咬碎' : '')))));
 
+      const spFreq = explicitSpecialFreq ? null : rxSpecialFreqText(usageRawStr);
+
       const parseUsageSegment = (segText) => {
         const seg = String(segText || '');
         const doseM = seg.match(/(半|[0-9]+(?:\.[0-9]+)?)\s*(單位|IU|unit|顆|錠|粒|包|滴|噴|貼|支|毫升|mL|次)/i);
@@ -10054,7 +10377,7 @@ ${JSON.stringify(items)}
         }
         const segSlots = rxUsageSegmentSlots(seg);
         if (RX_PRN_RE.test(seg) && !segSlots.length) segSlots.push('7');
-        if (!segSlots.length) segSlots.push(isNtgSublingual ? '7' : '1');
+        if (!segSlots.length) segSlots.push(isNtgSublingual ? '7' : (spFreq && spFreq.noSlot ? '8' : '1'));
         return segSlots.map(sl => ({ slot: sl, qty, unit, extra: extraDefault }));
       };
 
@@ -10067,10 +10390,12 @@ ${JSON.stringify(items)}
       }
       if (!r.freq) {
         if (explicitSpecialFreq) r.freq = explicitSpecialFreq;
+        else if (spFreq && !isNtgSublingual && !RX_PRN_RE.test(usageRawStr)) { r.freq = '12'; r.customFreq = spFreq.text; r.autoOther = spFreq.noSlot; }
         else if (isMtx) r.freq = '5';
         else if (isNtgSublingual || slots.includes('7') || RX_PRN_RE.test(usageRawStr)) r.freq = '4';
         else if (slots.length >= 1 && slots.length <= 4) r.freq = String(slots.length - 1);
         else r.freq = '0';
+        if (spFreq && r.freq === '4' && spFreq.noSlot && !spFreq.unknown) r.rows.forEach(x => { x.extra = x.extra || spFreq.text; });
       }
       if (!r.purpose) {
         r.purpose = rxGuessDefaultPurpose(m);
@@ -10098,6 +10423,49 @@ ${JSON.stringify(items)}
       patch:         { tier: 'amber', zh: '貼片別貼重複位置：貼在乾淨無毛皮膚，每次換新貼片務必撕掉舊片並換位置貼。', en: 'Skin patch tip: Remove old patch first and rotate to a clean new skin spot each time.', vi: 'Miếng dán: Nhớ bóc miếng cũ trước khi dán miếng mới và đổi vị trí dán mỗi lần.', id: 'Koyo/patch: Lepas patch lama dulu dan tempel di area kulit baru yang bersih.', th: 'แผ่นแปะยา: แกะแผ่นเก่าออกก่อนแปะแผ่นใหม่ทุกครั้ง และเปลี่ยนตำแหน่งที่แปะ' },
       mouthwash:     { tier: 'amber', zh: '漱口水勿吞服：含漱後請吐掉，使用後 30 分鐘內先別喝水或吃東西。', en: 'Mouthwash: Swish and spit out—do NOT swallow; avoid eating/drinking for 30 min.', vi: 'Nước súc miệng: Súc rồi nhổ bỏ—KHÔNG nuốt; tránh ăn uống trong 30 phút sau đó.', id: 'Obat kumur: Kumur lalu buang—JANGAN ditelan; hindari makan/minum 30 menit.', th: 'น้ำยาบ้วนปากห้ามกลืน: กลั้วแล้วบ้วนทิ้ง งดดื่มน้ำหรือกินอาหาร 30 นาทีหลังใช้' }
     };
+
+    const RX_FORM_I18N = {};   // 咀嚼錠／口溶錠／緩釋／懸液提示（產生中文草稿時登錄，供多語查表）
+
+    // 中文注意事項短句 → 各語言對照（內建模板中未被語意主題涵蓋的句子）
+    const RX_CLAUSE_I18N = new Map([
+      ["吃清淡少鹽", { en: "Eat less salt", vi: "Ăn nhạt, ít muối", id: "Kurangi garam", th: "กินรสจืด ลดเค็ม" }],
+      ["站起來時輕微頭暈（部分藥可能引起乾咳）", { en: "Mild dizziness when standing (some may cause dry cough)", vi: "Hơi chóng mặt khi đứng dậy (một số loại gây ho khan)", id: "Sedikit pusing saat berdiri (sebagian obat dapat menyebabkan batuk kering)", th: "เวียนหัวเล็กน้อยเวลาลุกยืน (ยาบางตัวอาจทำให้ไอแห้ง)" }],
+      ["減少高鹽食物", { en: "Eat fewer salty foods", vi: "Giảm đồ ăn mặn", id: "Kurangi makanan asin", th: "ลดอาหารเค็ม" }],
+      ["請在月曆圈出醫師指示的固定服藥日（非每日服用），切勿每天吃", { en: "Mark your prescribed weekly day(s) on a calendar—NEVER take daily", vi: "Khoanh tròn các ngày uống cố định theo đơn trên lịch—TUYỆT ĐỐI không uống hàng ngày", id: "Tandai hari minum obat sesuai resep di kalender—JANGAN diminum setiap hari", th: "วงวันกินยาที่แพทย์กำหนดในปฏิทิน ห้ามกินทุกวันเด็ดขาด" }],
+      ["頻尿、口渴、起身頭暈或抽筋", { en: "Frequent urination, thirst, dizziness on standing, or cramps", vi: "Tiểu nhiều, khát nước, chóng mặt khi đứng dậy hoặc chuột rút", id: "Sering buang air kecil, haus, pusing saat berdiri, atau kram", th: "ปัสสาวะบ่อย กระหายน้ำ เวียนหัวเวลาลุก หรือเป็นตะคริว" }],
+      ["建議睡前吃", { en: "Best taken at bedtime", vi: "Nên uống trước khi ngủ", id: "Sebaiknya diminum sebelum tidur", th: "ควรกินก่อนนอน" }],
+      ["輕微腸胃不適或頭暈", { en: "Mild stomach upset or dizziness", vi: "Khó chịu dạ dày nhẹ hoặc chóng mặt", id: "Mual ringan atau pusing", th: "ไม่สบายท้องหรือเวียนหัวเล็กน้อย" }],
+      ["輕微腹瀉或胃不適", { en: "Mild diarrhea or stomach upset", vi: "Tiêu chảy nhẹ hoặc khó chịu dạ dày", id: "Diare ringan atau perut tidak nyaman", th: "ท้องเสียเล็กน้อยหรือไม่สบายท้อง" }],
+      ["容易想睡覺、頭暈、便祕或口乾", { en: "Drowsiness, dizziness, constipation, or dry mouth", vi: "Dễ buồn ngủ, chóng mặt, táo bón hoặc khô miệng", id: "Mengantuk, pusing, sembelit, atau mulut kering", th: "ง่วงซึม เวียนหัว ท้องผูก หรือปากแห้ง" }],
+      ["心跳變慢、容易疲倦、手腳冰冷或起身頭暈", { en: "Slow pulse, tiredness, cold hands/feet, or dizziness when standing", vi: "Mạch chậm, mệt mỏi, lạnh tay chân hoặc chóng mặt khi đứng dậy", id: "Nadi melambat, lelah, tangan/kaki dingin, atau pusing saat berdiri", th: "ชีพจรช้า เหนื่อยง่าย มือเท้าเย็น หรือเวียนหัวเวลาลุกยืน" }],
+      ["輕微腹絞痛或拉肚子（若連日水瀉請減量並詢問醫師藥師）", { en: "Mild cramps or loose stools (if watery diarrhea lasts for days, reduce the dose and ask your doctor or pharmacist)", vi: "Đau quặn bụng nhẹ hoặc đi lỏng (nếu tiêu chảy nhiều ngày, hãy giảm liều và hỏi bác sĩ/dược sĩ)", id: "Kram perut ringan atau BAB encer (bila diare cair berhari-hari, kurangi dosis dan tanya dokter/apoteker)", th: "ปวดบิดท้องเล็กน้อยหรือถ่ายเหลว (หากถ่ายเป็นน้ำหลายวัน ให้ลดยาและปรึกษาแพทย์หรือเภสัชกร)" }],
+      ["少數人局部微癢或分泌物稍多", { en: "A few people have mild local itching or slightly more discharge", vi: "Một số ít người hơi ngứa tại chỗ hoặc ra dịch nhiều hơn", id: "Sebagian kecil orang merasa sedikit gatal atau keputihan bertambah", th: "บางคนอาจคันเล็กน้อยหรือมีตกขาวมากขึ้น" }],
+      ["短暫頭痛、臉潮紅或頭暈", { en: "Brief headache, flushing, or dizziness", vi: "Đau đầu thoáng qua, đỏ mặt hoặc chóng mặt", id: "Sakit kepala sebentar, wajah memerah, atau pusing", th: "อาจปวดศีรษะชั่วคราว หน้าแดง หรือเวียนหัว" }],
+      ["可能聲音沙啞或口乾", { en: "Hoarse voice or dry mouth", vi: "Khàn tiếng hoặc khô miệng", id: "Suara serak atau mulut kering", th: "เสียงแหบหรือปากแห้ง" }],
+      ["按時規律吸入", { en: "Inhale regularly, on schedule", vi: "Hít thuốc đều đặn, đúng giờ", id: "Hirup obat secara teratur sesuai jadwal", th: "สูดพ่นยาสม่ำเสมอตรงเวลา" }],
+      ["可能口乾、心跳稍快或手微抖", { en: "Dry mouth, slightly fast heartbeat, or mild hand shaking", vi: "Có thể khô miệng, tim đập hơi nhanh hoặc run tay nhẹ", id: "Mulut kering, jantung sedikit cepat, atau tangan sedikit gemetar", th: "อาจปากแห้ง ใจเต้นเร็วเล็กน้อย หรือมือสั่นเล็กน้อย" }],
+      ["依醫師指示正確吸入，若覺得越吸越喘請盡快回診", { en: "Inhale exactly as directed; see your doctor soon if breathing gets worse after using it", vi: "Hít đúng theo chỉ dẫn của bác sĩ; nếu càng hít càng khó thở, hãy tái khám sớm", id: "Hirup sesuai petunjuk dokter; bila makin sesak setelah memakainya, segera ke dokter", th: "สูดพ่นให้ถูกวิธีตามแพทย์สั่ง หากยิ่งพ่นยิ่งเหนื่อย ให้รีบพบแพทย์" }],
+      ["初期可能頭暈、想睡或輕微噁心", { en: "Mild dizziness, drowsiness, or nausea at first", vi: "Lúc đầu có thể hơi chóng mặt, buồn ngủ hoặc buồn nôn nhẹ", id: "Awalnya bisa sedikit pusing, mengantuk, atau mual", th: "ช่วงแรกอาจเวียนหัว ง่วง หรือคลื่นไส้เล็กน้อย" }],
+      ["剛點時可能短暫微刺或視線微模糊", { en: "Brief mild stinging or blurred vision right after drops", vi: "Có thể hơi cay nhẹ hoặc mờ thoáng qua ngay sau khi nhỏ", id: "Mungkin sedikit perih atau buram sebentar setelah ditetes", th: "อาจแสบตาเล็กน้อยหรือตามัวชั่วคราวหลังหยอด" }],
+      ["勿長期或重複吃止痛藥", { en: "Do not take painkillers long-term or take duplicates", vi: "Không dùng thuốc giảm đau kéo dài hoặc trùng lặp", id: "Jangan minum obat nyeri jangka panjang atau ganda", th: "ห้ามใช้ยาแก้ปวดต่อเนื่องนานหรือซ้ำซ้อน" }],
+      ["若出現嚴重拉肚子、噁心嘔吐或肌肉無力請立刻停藥回診", { en: "Stop and see your doctor right away if severe diarrhea, vomiting, or muscle weakness occurs", vi: "Ngừng thuốc và đi khám ngay nếu tiêu chảy nặng, buồn nôn, nôn hoặc yếu cơ", id: "Hentikan obat dan segera ke dokter bila diare berat, mual muntah, atau otot lemah", th: "หากท้องเสียรุนแรง คลื่นไส้อาเจียน หรือกล้ามเนื้ออ่อนแรง ให้หยุดยาและพบแพทย์ทันที" }],
+      ["每天喝足量水、飲食鹹淡維持固定", { en: "Drink enough water every day and keep your salt intake steady", vi: "Uống đủ nước mỗi ngày, giữ lượng muối ăn ổn định", id: "Minum cukup air setiap hari dan jaga asupan garam tetap stabil", th: "ดื่มน้ำให้เพียงพอทุกวัน และกินเค็มในระดับคงที่" }],
+      ["若嚴重手抖、拉肚子或意識混亂請立刻就醫", { en: "Seek care right away for severe shaking, diarrhea, or confusion", vi: "Đi khám ngay nếu run tay nặng, tiêu chảy hoặc lú lẫn", id: "Segera ke dokter bila gemetar berat, diare, atau bingung", th: "หากมือสั่นมาก ท้องเสีย หรือสับสน ให้รีบพบแพทย์ทันที" }],
+      ["點眼藥膏提醒：擠米粒大小於下眼瞼內側，閉眼轉動眼球", { en: "Eye ointment tip: Put a rice-grain-sized amount inside the lower lid, then close and roll your eye", vi: "Tra mỡ mắt: Bóp lượng bằng hạt gạo vào mí dưới, nhắm mắt và đảo mắt", id: "Salep mata: Oleskan sebesar butir beras di dalam kelopak bawah, pejamkan dan gerakkan bola mata", th: "วิธีป้ายตา: บีบยาขนาดเท่าเม็ดข้าวในเปลือกตาล่าง หลับตาแล้วกลอกตา" }],
+      ["若兼點藥水請先水後膏", { en: "If you also use eye drops, use the drops first and the ointment last", vi: "Nếu dùng cả thuốc nhỏ mắt, nhỏ nước trước, tra mỡ sau", id: "Bila juga memakai tetes mata, teteskan dulu baru oleskan salep", th: "หากใช้ยาหยอดตาด้วย ให้หยอดก่อนแล้วค่อยป้าย" }],
+      ["塞劑不可吞服：請先拆開外包裝再塞入患處", { en: "Suppository: Unwrap before inserting—do NOT swallow", vi: "Thuốc đặt: Bóc vỏ trước khi đặt—KHÔNG được nuốt", id: "Supositoria: Buka kemasan sebelum dimasukkan—JANGAN ditelan", th: "ยาเหน็บห้ามกลืน: แกะเปลือกก่อนเหน็บ" }],
+      ["若藥體偏軟可先冰冰箱變硬再拆", { en: "If it is too soft, chill it in the fridge until firm before unwrapping", vi: "Nếu thuốc mềm, để tủ lạnh cho cứng lại rồi mới bóc", id: "Bila terlalu lunak, dinginkan di kulkas sampai keras sebelum dibuka", th: "หากยานิ่ม ให้แช่ตู้เย็นจนแข็งก่อนแกะ" }]
+    ].map(([k, v]) => [rxClauseKey(k), v]));
+    function rxClauseKey(t) {
+      return sanitizePharmaText(String(t || '')).replace(/[\s。．.!！]+/g, '');
+    }
+    function rxLookupClauseI18n(clause) {
+      const key = rxClauseKey(clause);
+      if (RX_CLAUSE_I18N.has(key)) return RX_CLAUSE_I18N.get(key);
+      for (const v of [...Object.values(RX_FORM_CARE_TIPS), ...Object.values(RX_FORM_I18N)]) if (rxClauseKey(v.zh) === key) return v;
+      for (const v of Object.values(SPECIAL_ALERT_I18N)) if (rxClauseKey(v.zh.text) === key) return { en: v.en.text, vi: v.vi.text, id: v.id.text, th: v.th.text };
+      return null;
+    }
 
     function rxBuildCleanDraftText(m, lang) {
       const v = getLocalizedMedView(m, lang);
@@ -10128,17 +10496,17 @@ ${JSON.stringify(items)}
       }
       if (!nonOral) {
         if (/咀嚼錠|chewable/i.test(formStr)) {
-          const ct = { zh: '咀嚼錠吃法：請嚼碎後再配水吞服，不要整顆硬吞。', en: 'Chewable tablet: Chew well before swallowing—do not swallow whole.', vi: 'Viên nhai: Nhai kỹ trước khi nuốt, không nuốt nguyên viên.', id: 'Tablet kunyah: Kunyah halus sebelum ditelan, jangan telan utuh.', th: 'ยาเม็ดเคี้ยว: เคี้ยวให้ละเอียดก่อนกลืน ห้ามกลืนทั้งเม็ด' };
+          const ct = RX_FORM_I18N.chew = { zh: '咀嚼錠吃法：請嚼碎後再配水吞服，不要整顆硬吞。', en: 'Chewable tablet: Chew well before swallowing—do not swallow whole.', vi: 'Viên nhai: Nhai kỹ trước khi nuốt, không nuốt nguyên viên.', id: 'Tablet kunyah: Kunyah halus sebelum ditelan, jangan telan utuh.', th: 'ยาเม็ดเคี้ยว: เคี้ยวให้ละเอียดก่อนกลืน ห้ามกลืนทั้งเม็ด' };
           pushLine(4, ct[lang] || ct.zh);
         } else if (/口溶錠|口腔崩散|odt|soltab|zydis|orodispersible/i.test(formStr)) {
-          const ot = { zh: '口溶錠吃法：放舌上含化溶解即可，不需硬吞或咬碎。', en: 'Melting tablet: Let it dissolve on your tongue—do not swallow whole.', vi: 'Viên ngậm tan: Đặt lên lưỡi cho tan dần, không nuốt nguyên viên.', id: 'Tablet larut mulut: Biarkan larut di lidah, jangan telan utuh.', th: 'ยาเม็ดละลายในปาก: วางบนลิ้นให้ละลายเอง ไม่ต้องกลืนทั้งเม็ด' };
+          const ot = RX_FORM_I18N.odt = { zh: '口溶錠吃法：放舌上含化溶解即可，不需硬吞或咬碎。', en: 'Melting tablet: Let it dissolve on your tongue—do not swallow whole.', vi: 'Viên ngậm tan: Đặt lên lưỡi cho tan dần, không nuốt nguyên viên.', id: 'Tablet larut mulut: Biarkan larut di lidah, jangan telan utuh.', th: 'ยาเม็ดละลายในปาก: วางบนลิ้นให้ละลายเอง ไม่ต้องกลืนทั้งเม็ด' };
           pushLine(4, ot[lang] || ot.zh);
         } else if (/腸溶|腸衣|緩釋|控釋|持續性藥效|持續釋放|長效錠|extended[\s-]release|sustained[\s-]release|enteric|\b(?:xr|er|sr|cr|xl|oros)\b/i.test(formStr)) {
-          const et = { zh: '整顆吞服勿磨粉：此為長效／腸溶藥錠，請整顆配水吞服，不可磨粉、剝半或咬碎。', en: 'Swallow whole: Do NOT crush, split, or chew this extended/enteric tablet.', vi: 'Nuốt nguyên viên: KHÔNG nghiền, bẻ đôi hay nhai viên thuốc này.', id: 'Telan utuh: JANGAN gerus, belah, atau kunyah tablet lepas lambat/enterik ini.', th: 'กลืนทั้งเม็ด: ห้ามบด หักแบ่ง หรือเคี้ยวยาเม็ดออกฤทธิ์เนิ่น/เคลือบชนิดนี้' };
+          const et = RX_FORM_I18N.er = { zh: '整顆吞服勿磨粉：此為長效／腸溶藥錠，請整顆配水吞服，不可磨粉、剝半或咬碎。', en: 'Swallow whole: Do NOT crush, split, or chew this extended/enteric tablet.', vi: 'Nuốt nguyên viên: KHÔNG nghiền, bẻ đôi hay nhai viên thuốc này.', id: 'Telan utuh: JANGAN gerus, belah, atau kunyah tablet lepas lambat/enterik ini.', th: 'กลืนทั้งเม็ด: ห้ามบด หักแบ่ง หรือเคี้ยวยาเม็ดออกฤทธิ์เนิ่น/เคลือบชนิดนี้' };
           pushLine(4, et[lang] || et.zh);
         }
       } else if (nonOral === 'liquid' && /懸液|懸浮|懸濁|止咳水|合劑|suspension|mixture/i.test(formStr)) {
-        const st = { zh: '藥水喝前搖勻：每次倒藥前請先搖勻，量準醫師指示的毫升數再喝。', en: 'Shake liquid well: Shake the bottle before measuring each dose.', vi: 'Lắc đều trước khi uống: Lắc kỹ chai thuốc trước khi đong liều.', id: 'Kocok dulu sebelum diminum: Kocok botol sebelum menakar dosis.', th: 'เขย่าขวดก่อนดื่ม: เขย่าขวดให้เข้ากันก่อนตวงยาทุกครั้ง' };
+        const st = RX_FORM_I18N.sus = { zh: '藥水喝前搖勻：每次倒藥前請先搖勻，量準醫師指示的毫升數再喝。', en: 'Shake liquid well: Shake the bottle before measuring each dose.', vi: 'Lắc đều trước khi uống: Lắc kỹ chai thuốc trước khi đong liều.', id: 'Kocok dulu sebelum diminum: Kocok botol sebelum menakar dosis.', th: 'เขย่าขวดก่อนดื่ม: เขย่าขวดให้เข้ากันก่อนตวงยาทุกครั้ง' };
         pushLine(4, st[lang] || st.zh);
       }
       return [...new Set(items)].join('\n');
@@ -10935,37 +11303,38 @@ ${JSON.stringify(items)}
 
       const result = [];
       const seenThemes = new Set();
-      const addItem = (tier, text, themeKey = '', medNames = []) => {
-        const clean = cleanMarkdownTablesToProse(text).replace(/\s+/g, ' ').trim();
+      // src：{ zh, en, vi, id, th }。去重一律用中文比對，所以每種語言都是同一批條目，不會因為英文字母相似而漏掉警語
+      const addItem = (tier, src, themeKey = '', med = null) => {
+        const i18n = typeof src === 'string' ? { [lang]: src } : { ...src };
+        const baseLang = i18n.zh ? 'zh' : lang;
+        const clean = cleanMarkdownTablesToProse(i18n[baseLang]).replace(/\s+/g, ' ').trim();
         if (!clean || rxIsGarbledClinicalTableText(clean)) return;
-        if (lang !== 'zh' && /[\u4e00-\u9fff]/.test(clean)) return;
-        const names = (Array.isArray(medNames) ? medNames : [medNames]).filter(Boolean);
-        const mergeNames = it => { names.forEach(n => { if (!it.meds.includes(n)) it.meds.push(n); }); };
+        i18n[baseLang] = clean;
+        const ids = (Array.isArray(med) ? med : [med]).filter(Boolean).map(x => x.id);
+        const mergeIds = it => { ids.forEach(x => { if (!it.medIds.includes(x)) it.medIds.push(x); }); };
         if (themeKey) {
-          if (seenThemes.has(themeKey)) { const it = result.find(x => x.themeKey === themeKey); if (it) mergeNames(it); return; }
+          if (seenThemes.has(themeKey)) { const it = result.find(x => x.themeKey === themeKey); if (it) mergeIds(it); return; }
           seenThemes.add(themeKey);
         } else {
-          const dupIt = result.find(x => rxIsNearDuplicate(x.text, clean));
-          if (dupIt) { mergeNames(dupIt); return; }
+          const dupIt = result.find(x => baseLang === 'zh'
+            ? (x.i18n.zh && rxIsNearDuplicate(x.i18n.zh, clean))
+            : String(x.i18n[baseLang] || '').toLowerCase() === clean.toLowerCase());
+          if (dupIt) { mergeIds(dupIt); return; }
         }
         result.push({
-          meds: names.slice(),
           id: 'fn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + '_' + result.length,
-          tier,
-          text: clean,
-          checked: true,
-          themeKey
+          tier, text: '', checked: true, themeKey, medIds: ids.slice(), meds: [], i18n, edits: {}, tr: {}, srcLang: baseLang
         });
       };
 
-      const processClause = (rawClause, catIdx = 4, medCtx = null, medName = '') => {
+      const processClause = (rawClause, catIdx = 4, medCtx = null, med = null) => {
         const clause = cleanMarkdownTablesToProse(rawClause).replace(/^[\s•・\-–—]+/, '').trim();
         if (!clause || clause.length < 3 || rxIsGarbledClinicalTableText(clause)) return;
         let matchedAny = false;
         for (const th of RX_SEMANTIC_THEMES) {
           if (th.guard && medCtx && !th.guard(medCtx, clause)) continue;
           if (th.re.test(clause)) {
-            addItem(th.tier, th.i18n[lang] || th.i18n.zh, th.key, medName);
+            addItem(th.tier, th.i18n, th.key, med);
             matchedAny = true;
           }
         }
@@ -10973,51 +11342,54 @@ ${JSON.stringify(items)}
           // 否定句（例如「此類較不受葡萄柚影響」）不需原封不動印上衛教單
           if (RX_NEGATION_FOOD_RE.test(clause)) return;
           const tier = rxClassifyTierFallback(clause, catIdx);
-          addItem(tier, clause, '', medName);
+          addItem(tier, /[\u4e00-\u9fff]/.test(clause) ? { ...(rxLookupClauseI18n(clause) || {}), zh: clause } : clause, '', med);
         }
       };
 
       // 1. 掃描每種勾選藥品的注意事項
       meds.forEach(m => {
         const medCtx = buildMedPharmacologyCtx(m);
-        const medName = rxShortName(m, lang);
-        const n = rxNoteState(m, lang);
-        const hasManualOverride = Boolean(n.ok && n.text && n.text.trim());
-
-        // 路徑 A：Colab 官方仿單白話庫直通保護（不經舊版關鍵字改寫桶子，保留精準原文，僅做同義去重！）
-        if (!hasManualOverride && m.counselingEntry && Array.isArray(m.counselingEntry.tips) && m.counselingEntry.tips.length) {
-          m.counselingEntry.tips.forEach(tipObj => {
-            const txt = String(tipObj[lang] || (lang === 'zh' ? tipObj.zh : '') || '').trim();
-            if (txt) {
-              const tTier = ['red', 'amber', 'green'].includes(tipObj.tier) ? tipObj.tier : 'amber';
-              addItem(tTier, txt, '', medName);
-            }
-          });
-          // 同步補上特殊劑型（咀嚼錠／口溶錠／緩釋腸溶／懸液／眼藥水等）操作提示（若尚未提及）
-          const formStr = `${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`;
-          const nonOral = rxDetectNonOralForm(m);
-          if (!nonOral && /咀嚼錠|chewable/i.test(formStr) && !result.some(x => /嚼|chew|nhai|kunyah|เคี้ยว/i.test(x.text))) {
-            addItem('amber', ({ zh: '咀嚼錠吃法：請嚼碎後再配水吞服，不要整顆硬吞。', en: 'Chewable tablet: Chew well before swallowing.', vi: 'Viên nhai: Nhai kỹ trước khi nuốt.', id: 'Tablet kunyah: Kunyah halus sebelum ditelan.', th: 'ยาเม็ดเคี้ยว: เคี้ยวให้ละเอียดก่อนกลืน' })[lang], 'form_chewable');
-          } else if (nonOral === 'liquid' && /懸液|懸浮|懸濁|止咳水|合劑|suspension|mixture/i.test(formStr) && !result.some(x => /搖勻|shake|lắc|kocok|เขย่า/i.test(x.text))) {
-            addItem('amber', ({ zh: '藥水喝前搖勻：每次倒藥前請先搖勻，量準指示毫升數再喝。', en: 'Shake liquid well before measuring each dose.', vi: 'Lắc đều chai thuốc trước khi đong liều.', id: 'Kocok botol sebelum menakar dosis.', th: 'เขย่าขวดให้เข้ากันก่อนตวงยาทุกครั้ง' })[lang], 'form_suspension');
-          }
-          return;
-        }
-
-        // 路徑 B：藥師精選模板與手動編修文字 → 經 v52 藥理綁定合併引擎
-        const srcTxt = (n.text && n.text.trim()) ? n.text.trim() : rxBuildCleanDraftText(m, lang);
-        if (!srcTxt) return;
-        srcTxt.split(/\n+/).forEach(line => {
+        // 預設以中文版為準；藥師針對「這種藥、這個語言」另外寫過（或 AI 翻過）的，才改用該語言版本
+        const own = rxNoteState(m, lang);
+        const aiOwn = Boolean(lang !== 'zh' && m.aiI18n && m.aiI18n[lang]);
+        const useLang = (lang !== 'zh' && ((own.ok && own.text && own.text.trim()) || aiOwn)) ? lang : 'zh';
+        const n = rxNoteState(m, useLang);
+        const autoDraft = rxBuildCleanDraftText(m, useLang);
+        const hasManualOverride = Boolean(n.ok && n.text && n.text.trim() && n.text.trim() !== autoDraft.trim());
+        const addFromText = (srcTxt) => String(srcTxt || '').split(/\n+/).forEach(line => {
           const cleaned = line.trim();
           if (!cleaned) return;
-          const cats = RX_CATS[lang] || RX_CATS.zh;
+          const cats = RX_CATS[useLang] || RX_CATS.zh;
           const pos = cleaned.search(/[:：]/);
           const key = pos >= 0 ? cleaned.slice(0, pos).trim() : '';
           let catIdx = cats.indexOf(key);
           if (catIdx < 0) catIdx = RX_CATS.zh.indexOf(key);
           const body = (catIdx < 0 ? cleaned : cleaned.slice(pos + 1)).trim();
-          body.split(/[；;]+/).forEach(part => processClause(part, catIdx < 0 ? 4 : catIdx, medCtx, medName));
+          body.split(/[；;]+/).forEach(part => processClause(part, catIdx < 0 ? 4 : catIdx, medCtx, m));
         });
+
+        // 路徑 A：官方仿單白話庫直通（保留原文，只做同義去重），並補上這顆藥的高警訊提醒
+        if (!hasManualOverride && useLang === 'zh' && m.counselingEntry && Array.isArray(m.counselingEntry.tips) && m.counselingEntry.tips.length) {
+          addFromText(autoDraft);
+          m.counselingEntry.tips.forEach(tipObj => {
+            if (!String(tipObj.zh || '').trim()) return;
+            const tTier = ['red', 'amber', 'green'].includes(tipObj.tier) ? tipObj.tier : 'amber';
+            const { zh, en, vi, id, th } = tipObj;
+            addItem(tTier, { zh, en, vi, id, th }, '', m);
+          });
+          // 同步補上特殊劑型（咀嚼錠／口溶錠／緩釋腸溶／懸液／眼藥水等）操作提示（若尚未提及）
+          const formStr = `${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`;
+          const nonOral = rxDetectNonOralForm(m);
+          if (!nonOral && /咀嚼錠|chewable/i.test(formStr) && !result.some(x => /嚼/.test(x.i18n.zh || ''))) {
+            addItem('amber', ({ zh: '咀嚼錠吃法：請嚼碎後再配水吞服，不要整顆硬吞。', en: 'Chewable tablet: Chew well before swallowing.', vi: 'Viên nhai: Nhai kỹ trước khi nuốt.', id: 'Tablet kunyah: Kunyah halus sebelum ditelan.', th: 'ยาเม็ดเคี้ยว: เคี้ยวให้ละเอียดก่อนกลืน' }), 'form_chewable', m);
+          } else if (nonOral === 'liquid' && /懸液|懸浮|懸濁|止咳水|合劑|suspension|mixture/i.test(formStr) && !result.some(x => /搖勻/.test(x.i18n.zh || ''))) {
+            addItem('amber', ({ zh: '藥水喝前搖勻：每次倒藥前請先搖勻，量準指示毫升數再喝。', en: 'Shake liquid well before measuring each dose.', vi: 'Lắc đều chai thuốc trước khi đong liều.', id: 'Kocok botol sebelum menakar dosis.', th: 'เขย่าขวดให้เข้ากันก่อนตวงยาทุกครั้ง' }), 'form_suspension', m);
+          }
+          return;
+        }
+
+        // 路徑 B：藥師精選模板與手動編修文字 → 經藥理綁定合併引擎
+        addFromText((n.text && n.text.trim()) ? n.text.trim() : autoDraft);
       });
 
       // 2. 依安全檢核於紅／綠區塊補上白話回診提醒（並避免與 lab_followup 重複兩條回診句）
@@ -11026,7 +11398,7 @@ ${JSON.stringify(items)}
       const hasDupAlert = latestBeersAlerts.some(a => a.level === 'dup');
       const hasBeersAvoid = latestBeersAlerts.some(a => a.level === 'avoid');
 
-      const namesWhere = fn => meds.filter(fn).map(m => rxShortName(m, lang));
+      const medsWhere = fn => meds.filter(fn);
       if (hasDupAlert) {
         addItem('red', ({
           zh: '核對重複藥品：藥袋裡有相同成分的藥，請全部帶給醫師或藥師確認別吃重了。',
@@ -11034,7 +11406,7 @@ ${JSON.stringify(items)}
           vi: 'Kiểm tra thuốc trùng: Mang tất cả túi thuốc cho bác sĩ/dược sĩ xem tránh uống trùng.',
           id: 'Cek obat ganda: Bawa semua obat ke dokter/apoteker agar tidak diminum ganda.',
           th: 'ตรวจยาซ้ำซ้อน: นำซองยาทั้งหมดให้แพทย์หรือเภสัชกรเช็กเพื่อไม่ให้กินซ้ำ'
-        })[lang], 'dup_check', namesWhere(m => m.hasDuplicate));
+        }), 'dup_check', medsWhere(m => m.hasDuplicate));
       }
 
       if (hasRenalAlert) {
@@ -11044,7 +11416,7 @@ ${JSON.stringify(items)}
           vi: 'Kiểm tra thuốc khi tái khám: Mang tờ này để trao đổi với bác sĩ xem có cần điều chỉnh thuốc không.',
           id: 'Cek obat saat kontrol: Bawa lembar ini untuk memastikan dengan dokter apakah perlu penyesuaian obat.',
           th: 'เช็กขนาดยาวันนัด: นำใบนี้ไปปรึกษาแพทย์ว่าจำเป็นต้องปรับขนาดยาหรือไม่'
-        })[lang], 'renal_followup', namesWhere(m => m.renalStatus && m.renalStatus !== 'ok'));
+        }), 'renal_followup', medsWhere(m => m.renalStatus && m.renalStatus !== 'ok'));
       } else if (hasBeersAvoid) {
         addItem('green', ({
           zh: '回診帶這張單子：下次看診把所有藥袋一起帶來，和醫師討論吃得習不習慣。',
@@ -11052,7 +11424,7 @@ ${JSON.stringify(items)}
           vi: 'Mang tờ này khi tái khám: Đem theo tất cả thuốc để trao đổi với bác sĩ.',
           id: 'Bawa saat kontrol: Tunjukkan semua obat dan ceritakan keluhan Anda pada dokter.',
           th: 'นำใบนี้ไปพบแพทย์: พกถุงยาทั้งหมดไปด้วยเพื่อปรึกษาอาการกับแพทย์'
-        })[lang], 'beers_followup');
+        }), 'beers_followup');
       } else if (!seenThemes.has('lab_followup')) {
         addItem('green', ({
           zh: '按時回診：每天照時間吃藥、定期回診，別自己去買成藥混著吃。',
@@ -11060,13 +11432,35 @@ ${JSON.stringify(items)}
           vi: 'Tái khám đều đặn: Uống thuốc đúng giờ và không tự mua thuốc ngoài uống chung.',
           id: 'Kontrol teratur: Minum obat tepat waktu dan tanya dulu sebelum minum obat bebas.',
           th: 'พบแพทย์ตามนัด: กินยาตรงเวลาและไม่ซื้อยามาใช้ร่วมเองโดยไม่ปรึกษา'
-        })[lang], 'routine_followup');
+        }), 'routine_followup');
       }
 
       const order = { red: 0, amber: 1, green: 2 };
       result.sort((a, b) => order[a.tier] - order[b.tier]);
+      result.forEach(it => localizeFinalNote(it, lang));
       return result;
     }
+
+    // ---------- 單條注意事項的語言切換 ----------
+    // 優先序：藥師在該語言改過的字 → 內建譯文（原文沒被改過時）→ AI 譯文 → 原文（標記為「尚未翻譯」）
+    function finalNoteSource(it) {
+      const L = it.srcLang || 'zh';
+      return String((it.edits && it.edits[L] != null ? it.edits[L] : (it.i18n && it.i18n[L])) || '').trim();
+    }
+    function localizeFinalNote(it, lang) {
+      const L = it.srcLang || 'zh';
+      const src = finalNoteSource(it);
+      const srcEdited = Boolean(it.edits && it.edits[L] != null);
+      let txt = null;
+      if (it.edits && it.edits[lang] != null) txt = it.edits[lang];
+      else if (lang === L) txt = src;
+      else if (!srcEdited && it.i18n && rxIsUsableTranslation(it.i18n[lang], lang)) txt = it.i18n[lang].trim();
+      else if (it.tr && it.tr[lang] && it.tr[lang].src === src) txt = it.tr[lang].text;
+      it.needsTr = txt === null && Boolean(src);
+      it.text = txt === null ? src : txt;
+      it.meds = (it.medIds || []).map(id => medList.find(m => m.id === id)).filter(Boolean).map(m => rxShortName(m, lang));
+    }
+    function pendingFinalNotes() { return finalNotes.filter(x => x.checked && x.needsTr && String(x.text || '').trim()); }
 
     function getCheckedMedSig() {
       return medList.filter(m => m.checked).map(m => `${m.id}:${m.licenseId || m.nameZh || ''}`).sort().join('|');
@@ -11076,16 +11470,19 @@ ${JSON.stringify(items)}
       const lang = currentPrintLang || 'zh';
       const curSig = getCheckedMedSig();
       const medsChanged = (curSig !== finalNotesMedSig);
-      if (!finalNotesDirty || finalNotesLang !== lang || medsChanged) {
-        const customNotes = (medsChanged && curSig && finalNotesDirty)
-          ? finalNotes.filter(x => String(x.id || '').startsWith('fn_custom_') && x.text && x.text.trim())
-          : [];
+      if (!finalNotesDirty || medsChanged) {
+        // 藥師自己新增的提醒一律保留
+        const customNotes = curSig ? finalNotes.filter(x => String(x.id || '').startsWith('fn_custom_') && x.text && x.text.trim()) : [];
         finalNotes = rxGenerateMergedFinalNotes(lang);
-        if (customNotes.length) finalNotes.push(...customNotes);
-        finalNotesLang = lang;
+        customNotes.forEach(x => localizeFinalNote(x, lang));
+        finalNotes.push(...customNotes);
         finalNotesMedSig = curSig;
         finalNotesDirty = false;
+      } else if (finalNotesLang !== lang) {
+        // 藥師改過／勾選過：保留編輯結果，逐條換成目前語言
+        finalNotes.forEach(x => localizeFinalNote(x, lang));
       }
+      finalNotesLang = lang;
       renderFinalNotesEditor();
     }
 
@@ -11124,6 +11521,10 @@ ${JSON.stringify(items)}
       const it = finalNotes.find(x => x.id === id);
       if (!it) return;
       it.text = val;
+      const lang = currentPrintLang || 'zh';
+      it.edits = it.edits || {};
+      if (lang === (it.srcLang || 'zh')) { it.edits = { [lang]: val }; it.tr = {}; } // 原文改了，舊譯文作廢
+      else { it.edits[lang] = val; it.needsTr = false; }
       finalNotesDirty = true;
       renderPreviewDebounced();
     }
@@ -11141,7 +11542,8 @@ ${JSON.stringify(items)}
         tier: defaultTier,
         text: '',
         checked: true,
-        themeKey: ''
+        themeKey: '',
+        medIds: [], meds: [], i18n: {}, edits: { [currentPrintLang || 'zh']: '' }, tr: {}, srcLang: currentPrintLang || 'zh'
       });
       finalNotesDirty = true;
       renderFinalNotesEditor();
@@ -11169,11 +11571,13 @@ ${JSON.stringify(items)}
         { key: 'green', label: '🟢 第三級：日常保健與回診建議（量測・生活・回診）' }
       ];
 
-      box.innerHTML = tiers.map(t => {
+      const pendCnt = pendingFinalNotes().length;
+      const banner = pendCnt ? `<div class="final-tr-banner">⚠️ 有 ${pendCnt} 條是您自行輸入或修改過的內容，還沒有${({ en: '英文', vi: '越南文', id: '印尼文', th: '泰文', zh: '中文' })[currentPrintLang || 'zh']}翻譯，衛教單會先印原文。請按上方「🌐 AI 翻譯」，或直接在橘框內改成外文。</div>` : '';
+      box.innerHTML = banner + tiers.map(t => {
         const rows = finalNotes.filter(x => x.tier === t.key);
         const rowsHtml = rows.length
           ? rows.map(it => `
-              <div class="final-note-row tier-${it.tier} ${it.checked ? '' : 'unchecked'}">
+              <div class="final-note-row tier-${it.tier} ${it.checked ? '' : 'unchecked'} ${it.needsTr ? 'needs-tr' : ''}">
                 <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="toggleFinalNote('${it.id}', this.checked)" title="勾選是否列印此條" />
                 <select onchange="changeFinalNoteTier('${it.id}', this.value)" title="調整輕重分級">
                   <option value="red" ${it.tier === 'red' ? 'selected' : ''}>🔴 紅・警訊</option>
@@ -11196,19 +11600,21 @@ ${JSON.stringify(items)}
       }).join('');
     }
 
-    async function aiTranslateFinalNotes(btn) {
+    async function aiTranslateFinalNotes(btn, auto = false) {
       const lang = currentPrintLang || 'zh';
-      if (!finalNotes.length) {
-        finalNotes = rxGenerateMergedFinalNotes('zh');
-      }
-      const activeItems = finalNotes.filter(x => x.text.trim());
+      if (!finalNotes.length) syncFinalNotesIfAuto();
+      const pending = finalNotes.filter(x => x.needsTr && finalNoteSource(x));
+      const activeItems = pending.length ? pending : finalNotes.filter(x => finalNoteSource(x));
+      if (auto && !pending.length) return;
       if (!activeItems.length) { alert('目前沒有可翻譯的注意事項！'); return; }
       const st = document.getElementById('aiRewriteStatus');
+      if (!auto && !pending.length && lang !== 'zh' && !confirm('目前每一條都已有譯文。要改用 AI 重新翻譯全部條目嗎？')) return;
       const langName = { zh:'Traditional Chinese (Taiwan)', en:'simple English', vi:'simple Vietnamese (Tiếng Việt)', id:'simple Indonesian (Bahasa Indonesia)', th:'simple Thai (ภาษาไทย)' }[lang];
       if (btn) btn.disabled = true;
-      if (st) st.textContent = `⏳ 正在將 ${activeItems.length} 條最終注意事項精簡翻譯為【${langName}】...`;
+      if (st) st.textContent = `⏳ 正在將 ${activeItems.length} 條注意事項翻譯為【${langName}】...`;
       try {
-        const payload = activeItems.map(x => ({ id: x.id, tier: x.tier, text: x.text }));
+        const srcOf = new Map(activeItems.map(x => [x.id, finalNoteSource(x)]));
+        const payload = activeItems.map(x => ({ id: x.id, tier: x.tier, text: srcOf.get(x.id) }));
         const res = await callGeminiAPI([{
           text: `You are a clinical pharmacist translating elderly medication precautions into ${langName}.
 Rules:
@@ -11220,16 +11626,24 @@ Items:
 ${JSON.stringify(payload)}`
         }]);
         if (Array.isArray(res)) {
+          let okCnt = 0;
           res.forEach(item => {
             const target = finalNotes.find(x => x.id === item.id);
-            if (target && item.text) target.text = String(item.text).trim();
+            const txt = String((item && item.text) || '').trim();
+            if (!target || !rxIsUsableTranslation(txt, lang)) return;
+            target.tr = target.tr || {};
+            if (lang === (target.srcLang || 'zh')) target.edits = { [lang]: txt };
+            else { target.tr[lang] = { src: srcOf.get(target.id), text: txt }; if (!pending.length) target.edits = { ...target.edits, [lang]: txt }; }
+            okCnt++;
           });
-          finalNotesLang = lang;
           finalNotesDirty = true;
+          finalNotes.forEach(x => localizeFinalNote(x, currentPrintLang || 'zh'));
           renderFinalNotesEditor();
           renderPreview();
-          if (st) st.textContent = `✅ 已完成最終注意事項清單翻譯（${langName}）！`;
-        }
+          if (st) st.textContent = okCnt === activeItems.length
+            ? `✅ 已翻譯 ${okCnt} 條注意事項（${langName}），請藥師核對後再列印。`
+            : `⚠️ 只成功翻譯 ${okCnt} / ${activeItems.length} 條，其餘請再按一次或手動修改。`;
+        } else if (st) st.textContent = '❌ 翻譯失敗：AI 沒有回傳可用的內容，請再試一次。';
       } catch (e) {
         if (st) st.textContent = '❌ 翻譯失敗：' + e.message;
       } finally {
@@ -11281,7 +11695,7 @@ ${JSON.stringify(payload)}`
       const s = String(extra || '').trim();
       if (!s || lang === 'zh') return s;
       if (RX_EXTRA_I18N[s] && RX_EXTRA_I18N[s][lang]) return RX_EXTRA_I18N[s][lang];
-      return s;
+      return translateCustomField(s, lang);
     }
 
     function rxPurpose(r, lang) {
@@ -11318,6 +11732,9 @@ ${JSON.stringify(payload)}`
       const expSlots = new Set(segs.flatMap(rxUsageSegmentSlots));
       const gotSlots = new Set(r.rows.map(x => x.slot).filter(x => x !== '' && Number(x) <= 6));
       const issues = [];
+      const sp = rxSpecialFreqText(u);
+      if (sp && sp.unknown && !gotSlots.size) return { issues: [], unknown: true };
+      if (sp && !sp.unknown && !RX_PRN_RE.test(u) && !(String(r.freq) === '12' && r.customFreq === sp.text)) issues.push('頻次');
       if (expSlots.size && [...expSlots].sort().join() !== [...gotSlots].sort().join()) issues.push('時段');
       if (RX_PRN_RE.test(u) !== (rxMode(r) === 'prn')) issues.push(RX_PRN_RE.test(u) ? '處方有「需要時」' : '處方沒有「需要時」');
       const dm = u.match(/(半|[0-9]+(?:\.[0-9]+)?)\s*(單位|IU|unit|顆|錠|粒|包|滴|噴|貼|支|毫升|mL|次)/i);
@@ -11333,7 +11750,7 @@ ${JSON.stringify(payload)}`
       const m = rxFind(id); if (!m) return;
       const r = rxState(m);
       r.rows = [{ slot: '', qty: '', unit: '', extra: '' }];
-      r.freq = ''; r.freqAuto = undefined; r.customFreq = '';
+      r.freq = ''; r.freqAuto = undefined; r.customFreq = ''; r.autoOther = false;
       rxAutoInitMed(m);
       renderMedEditorList(); renderPreview();
     }
@@ -11341,7 +11758,8 @@ ${JSON.stringify(payload)}`
       const m = rxFind(id); if (!m) return;
       const r = rxState(m);
       const base = r.rows[0] || { qty: '1', unit: 'tablet', extra: '' };
-      const timed = r.rows.filter(x => x.slot !== '' && x.slot !== '7');
+      const timed = r.rows.filter(x => x.slot !== '' && x.slot !== '7' && !(r.autoOther && x.slot === '8' && mode !== 'other'));
+      if (mode !== 'other') r.autoOther = false;
       if (mode === 'prn') {
         r.freq = '4'; r.freqAuto = false;
         r.rows = timed.length ? timed : [{ slot: '7', qty: base.qty || '1', unit: base.unit || 'tablet', extra: base.extra || '' }];
@@ -11367,7 +11785,7 @@ ${JSON.stringify(payload)}`
         ? `<div class="rx-src"><span class="rx-src-k">處方</span><span>${escapeHtml(m.usage)}</span></div>
            <div class="rx-src"><span class="rx-src-k">解讀</span><span>${escapeHtml(rxSummaryZh(m))}</span>
              ${chk ? (chk.unknown
-               ? '<span class="rx-chk warn">處方沒寫時間與用量，請藥師確認</span>'
+               ? '<span class="rx-chk warn">處方沒有明確的服藥時間，請藥師確認</span>'
                : chk.issues.length
                ? `<span class="rx-chk warn">與處方不同：${escapeHtml(chk.issues.join('、'))}</span>`
                : '<span class="rx-chk ok">✓ 與處方一致</span>') : ''}
@@ -11464,6 +11882,12 @@ ${JSON.stringify(payload)}`
       if (!rxFind(id)) return;
       const r = rxState(rxFind(id)), slot = String(i), base = r.rows[0] || { qty: '1', unit: 'tablet', extra: '' };
       const isPrn = String(r.freq) === '4';
+      // 系統自動帶入的「其他時間」（每 N 小時、頻次不明）在藥師勾選餐次後就退場，改由勾選的時段決定次數
+      if (r.autoOther && i <= 6) {
+        r.rows = r.rows.filter(a => a.slot !== '8');
+        if (!r.rows.length) r.rows = [{ ...base, slot: '' }];
+        r.autoOther = false; r.freq = ''; r.customFreq = ''; r.freqAuto = true;
+      }
       if (r.rows.some(a => a.slot === slot)) {
         r.rows = r.rows.filter(a => a.slot !== slot);
         if (!r.rows.length) r.rows = [{ slot: isPrn ? '7' : '', qty: base.qty, unit: base.unit, extra: base.extra }];
@@ -11672,7 +12096,7 @@ ${sourceText.slice(0, 4000)}`
 
       const titleRaw = (document.getElementById('f_sheetTitle')?.value || '').trim();
       const title = sheetTitleEditedByUser
-        ? (titleRaw || buildAutoPatientTitle(lang))
+        ? (translateCustomField(titleRaw, lang) || buildAutoPatientTitle(lang))
         : buildAutoPatientTitle(lang);
 
       const age = (document.getElementById('p_age')?.value || '').trim();
@@ -11701,7 +12125,9 @@ ${sourceText.slice(0, 4000)}`
         }
       }
 
-      const makeFooter = (pNum, pTotal) => `<footer class="sheet-footer"><span class="sheet-disclaimer">${esc(T[23])}</span>${pTotal > 1 ? `<span class="page-num-pill">第 ${pNum} / ${pTotal} 頁</span>` : ''}</footer>`;
+      const pageTxt = (a, b) => ({ zh: `第 ${a} / ${b} 頁`, en: `Page ${a} / ${b}`, vi: `Trang ${a} / ${b}`, id: `Halaman ${a} / ${b}`, th: `หน้า ${a} / ${b}` })[lang] || `${a} / ${b}`;
+      const contTxt = ({ zh: '（續）', en: ' (continued)', vi: ' (tiếp theo)', id: ' (lanjutan)', th: ' (ต่อ)' })[lang] || '';
+      const makeFooter = (pNum, pTotal) => `<footer class="sheet-footer"><span class="sheet-disclaimer">${esc(T[23])}</span>${pTotal > 1 ? `<span class="page-num-pill">${pageTxt(pNum, pTotal)}</span>` : ''}</footer>`;
 
       const sizeCls = currentFontSize === 'compact' ? 'rx-small'
         : currentFontSize === 'lg' ? 'rx-large'
@@ -11838,12 +12264,12 @@ ${sourceText.slice(0, 4000)}`
         const pNum = idx + 1;
         const head = idx === 0
           ? `${headerHtml}${followUpHtml}`
-          : `<div class="sheet-header-cont"><h3>${esc(title)}（續）</h3><span>${org ? esc(org) + ' · ' : ''}第 ${pNum} / ${totalPages} 頁</span></div>`;
+          : `<div class="sheet-header-cont"><h3>${esc(title)}${contTxt}</h3><span>${org ? esc(org) + ' · ' : ''}${pageTxt(pNum, totalPages)}</span></div>`;
         const schedBlock = pg.sched.length
-          ? `<div class="rx-part"><h3>${esc(T[0])}${idx > 0 ? '（續）' : ''}</h3>${pg.sched.join('')}</div>`
+          ? `<div class="rx-part"><h3>${esc(T[0])}${idx > 0 ? contTxt : ''}</h3>${pg.sched.join('')}</div>`
           : '';
         const tipBlock = pg.tip.length
-          ? `<div class="rx-part ${pg.sched.length ? 'rx-warnings' : ''}"><h3>${esc(T[1])}${idx > 0 && pages.slice(0, idx).some(x => x.tip.length) ? '（續）' : ''}</h3>${pg.tip.join('')}</div>`
+          ? `<div class="rx-part ${pg.sched.length ? 'rx-warnings' : ''}"><h3>${esc(T[1])}${idx > 0 && pages.slice(0, idx).some(x => x.tip.length) ? contTxt : ''}</h3>${pg.tip.join('')}</div>`
           : '';
         return `<section class="a4-page rx-page ${sizeCls}"><div class="a4-page-body">${head}${schedBlock}${tipBlock}</div>${makeFooter(pNum, totalPages)}</section>`;
       }).join('');
@@ -11854,6 +12280,10 @@ ${sourceText.slice(0, 4000)}`
 
     function rxPrint() {
       if (typeof flushPendingPreviewRender === 'function') flushPendingPreviewRender();
+      const sheetTxt = document.getElementById('a4Preview')?.innerText || '';
+      if (hasIdentifiers(sheetTxt) && !confirm('🔒 單張上有疑似身分證號、電話或 Email，建議先刪除再列印。\n\n仍要列印嗎？')) return;
+      const left = untranslatedOnSheet();
+      if (left.length && !confirm(`還有 ${left.length} 處內容尚未翻譯，會印出中文：\n\n${left.slice(0, 5).map(x => `・${x.name}：${x.text.slice(0, 30)}`).join('\n')}${left.length > 5 ? '\n…' : ''}\n\n仍要列印嗎？`)) return;
       window.print();
     }
 
@@ -11927,22 +12357,48 @@ ${sourceText.slice(0, 4000)}`
       document.querySelectorAll('.lang-btn[data-lang]').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-lang') === currentPrintLang);
       });
-      if (!finalNotesDirty) {
-        finalNotes = rxGenerateMergedFinalNotes(currentPrintLang);
-        finalNotesLang = currentPrintLang;
-      }
-      if (!followUpEditedByUser) {
-        const fuBox = document.getElementById('f_followUpSummary');
-        if (fuBox && (fuBox.value.trim() || document.getElementById('opt_followUp')?.checked)) {
-          fuBox.value = buildAutoGentleFollowUp(currentPrintLang);
-        }
+      syncFinalNotesIfAuto();
+      const fuBox = document.getElementById('f_followUpSummary');
+      if (fuBox && followUpEditedByUser) {
+        fuBox.value = followUpByLang[currentPrintLang] || followUpByLang[followUpSrcLang] || fuBox.value;
+      } else if (fuBox && (fuBox.value.trim() || document.getElementById('opt_followUp')?.checked)) {
+        fuBox.value = buildAutoGentleFollowUp(currentPrintLang);
       }
       renderFinalNotesEditor();
       renderMedEditorList();
       renderPreview();
       if (typeof translateAllCustomFieldsWithAI === 'function') {
-        setTimeout(() => translateAllCustomFieldsWithAI(currentPrintLang), 60);
+        setTimeout(async () => {
+          const L = currentPrintLang;
+          await translateAllCustomFieldsWithAI(L);
+          // 有填 API Key 時，藥師自行輸入／修改的提醒也自動翻譯
+          const hasKey = (document.getElementById('apiKeyInput')?.value || '').trim();
+          if (!hasKey || L === 'zh' || L !== currentPrintLang) return;
+          if (followUpEditedByUser && document.getElementById('opt_followUp')?.checked && !followUpByLang[L]) await aiTranslateFollowUpBox(null);
+          if (L === currentPrintLang) await aiTranslateFinalNotes(null, true);
+        }, 60);
       }
+    };
+
+    // 外語單張：掃描實際要印的內容，列出仍是中文的地方（藥名與機構名除外）
+    function untranslatedOnSheet() {
+      if ((currentPrintLang || 'zh') === 'zh') return [];
+      const spots = [['.sheet-header h2', '單張標題'], ['.rx-tier-list li', '注意事項'], ['.patient-reminder-box li', '回診提醒'], ['.rx-purpose-badge', '用途'], ['.rx-extra', '用法說明'], ['.rx-dose', '外觀或單位']];
+      const out = [];
+      spots.forEach(([sel, name]) => document.querySelectorAll('#a4Preview ' + sel).forEach(el => {
+        if (/[\u3400-\u9fff]/.test(el.textContent)) out.push({ name, text: el.textContent.trim() });
+      }));
+      return out;
+    }
+    const rxOriginalRenderPreview = renderPreview;
+    renderPreview = function() {
+      rxOriginalRenderPreview();
+      const badge = document.getElementById('untranslatedBadge');
+      if (!badge) return;
+      const left = untranslatedOnSheet();
+      badge.style.display = left.length ? 'inline-block' : 'none';
+      badge.textContent = `⚠️ ${left.length} 處尚未翻譯`;
+      badge.title = left.map(x => `${x.name}：${x.text.slice(0, 40)}`).join('\n');
     };
 
     // P0-2：高頻文字輸入防抖（150ms），避免打字時反覆觸發 A4 smartFit 重排卡頓
@@ -11973,18 +12429,7 @@ ${sourceText.slice(0, 4000)}`
       if (keyEl) keyEl.value = '';
       initModelSelectorUI('auto');
       setSheetFontSize('normal', false);
-      if (typeof clearRxImportBuffer === 'function') clearRxImportBuffer();
-      if (typeof clearPatientInfo === 'function') clearPatientInfo();
-      medList = [];
-      finalNotes = [];
-      finalNotesDirty = false;
-      finalNotesMedSig = '';
-      sheetTitleEditedByUser = false;
-      followUpEditedByUser = false;
-      const fuEl = document.getElementById('f_followUpSummary');
-      if (fuEl) fuEl.value = '';
-      syncAutoSheetTitle();
-      runBeersAndRender();
+      resetAllPatientState();
       const st = document.getElementById('clearLocalStatus');
       if (st) {
         st.style.color = 'var(--ok-text)';
