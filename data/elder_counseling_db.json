@@ -51,7 +51,7 @@
         "en": "Tell the doctor if you have allergies, seek medical attention immediately if you have severe allergic reactions!",
         "vi": "Nếu bạn bị dị ứng, hãy thông báo cho bác sĩ; nếu có phản ứng dị ứng nghiêm trọng, hãy đến bệnh viện ngay!",
         "id": "Jika Anda alergi, sampaikan pada dokter; jika ada reaksi alergi yang serius, segera pergi ke rumah sakit!",
-        "th": "ถ้าคุณ ， ； ， ！"
+        "th": "หากเคยแพ้ยาให้แจ้งแพทย์ก่อน หากมีอาการแพ้รุนแรงให้รีบไปพบแพทย์ทันที!"
       },
       {
         "tier": "amber",
@@ -1077,7 +1077,7 @@
         "en": "Do not take on an empty stomach, especially before breakfast or bedtime.",
         "vi": "Không uống khi đói, đặc biệt là trước bữa sáng hoặc trước khi đi ngủ.",
         "id": "Jangan minum saat perut kosong, terutama sebelum sarapan atau tidur.",
-        "th": "อย่าทานเมื่อท้องว่าง 。"
+        "th": "กินหลังอาหารเช้าและก่อนนอน อย่ากินตอนท้องว่าง"
       },
       {
         "tier": "amber",
@@ -1315,7 +1315,7 @@
         "en": "Remember to check your blood sugar level once a day.",
         "vi": "Nhớ đo đường huyết mỗi ngày.",
         "id": "Ingat untuk memeriksa kadar gula darah Anda setiap hari.",
-        "th": "จำไว้ว่าต้อง 。"
+        "th": "อย่าลืมตรวจน้ำตาลในเลือดวันละ 1 ครั้ง"
       }
     ],
     "source_license": "衛署藥製字第020112號",
@@ -1505,7 +1505,7 @@
         "en": "Be aware of abdominal pain and diarrhea; notify your doctor if present.",
         "vi": "Lưu ý đến đau bụng và tiêu chảy; thông báo cho bác sĩ nếu có.",
         "id": "Perhatikan sakit perut dan diare; sampaikan kepada dokter jika ada.",
-        "th": "ระวังอาการปวดท้องและ 설사; แจ้งให้แพทย์ทราบถ้ามีอาการเหล่านี้"
+        "th": "สังเกตอาการปวดท้องและท้องเสีย หากมีอาการให้แจ้งแพทย์"
       },
       {
         "tier": "green",
@@ -1835,7 +1835,7 @@
       {
         "tier": "amber",
         "zh": "早上吃，可以減少胃腸道不適。",
-        "en": "， 。",
+        "en": "Take in the morning to reduce stomach upset.",
         "vi": "Ăn vào buổi sáng để giảm cảm giác khó chịu ở đường tiêu hóa.",
         "id": "Minum pagi untuk mengurangi rasa tidak nyaman di saluran pencernaan.",
         "th": "ทานตอนเช้าเพื่อลดความไม่สบายในลำไส้"
@@ -1843,7 +1843,7 @@
       {
         "tier": "green",
         "zh": "每天固定時間吃，不要漏掉。",
-        "en": "， 。",
+        "en": "Take at the same time every day; do not miss a dose.",
         "vi": "Hãy ăn vào giờ cố định mỗi ngày, đừng bỏ lỡ.",
         "id": "Minum pada waktu yang sama setiap hari, jangan terlewatkan.",
         "th": "ทานทุกวันเวลาเดิมอย่างต่อเนื่อง อย่าลืม"
@@ -1851,7 +1851,7 @@
       {
         "tier": "green",
         "zh": "多喝水，有助於身體吸收。",
-        "en": "， 。",
+        "en": "Drink plenty of water to help your body absorb it.",
         "vi": "Uống nhiều nước để giúp cơ thể hấp thụ tốt hơn.",
         "id": "Minum banyak air untuk membantu penyerapan oleh tubuh.",
         "th": "ดื่มน้ำมากขึ้น เพื่อช่วยให้ร่างกายดูดซึมได้ดีขึ้น"
@@ -2655,7 +2655,7 @@
         "en": "Avoid direct sunlight, store in a cool place.",
         "vi": "Tránh ánh nắng mặt trời trực tiếp, bảo quản nơi mát mẻ.",
         "id": "hindari paparan sinar matahari langsung, simpan di tempat sejuk.",
-        "th": "หลีกเลี่ยงแสงแดด ，เก็บไว้ในที่เย็น"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "green",
@@ -3727,7 +3727,7 @@
         "zh": "量量血壓，保持正常",
         "en": "Monitor your blood pressure and keep it normal",
         "vi": "Theo dõi huyết áp và duy trì ở mức bình thường",
-        "id": "ติดตามความดันโลหิตและให้ปกติ",
+        "id": "Ukur tekanan darah dan jaga tetap normal.",
         "th": "ตรวจสอบความดันโลหิตและให้อยู่ในระดับปกติ"
       }
     ],
@@ -4193,7 +4193,7 @@
         "en": "Do not cut the patch to avoid damage.",
         "vi": "Không cắt miếng dán để tránh hư hại.",
         "id": "Jangan potong patch untuk menghindari kerusakan.",
-        "th": "อย่าตัดพิมพ์ป�ช์เพื่อป้องกันความเสียหาย"
+        "th": "ห้ามตัดแผ่นแปะยา เพื่อไม่ให้แผ่นยาเสียหาย"
       },
       {
         "tier": "amber",
@@ -4495,7 +4495,7 @@
         "tier": "green",
         "zh": "多吃點蔬菜水果，有助吸收維生素B6.",
         "en": "Eat more vegetables and fruits to help absorb vitamin B6.",
-        "vi": "B6。",
+        "vi": "Ăn nhiều rau quả để giúp hấp thu vitamin B6.",
         "id": "Makan lebih banyak sayuran dan buah-buahan untuk membantu menyerap vitamin B6.",
         "th": "กินผักและผลไม้มากขึ้นเพื่อช่วยให้ร่างกายดูดซึมนวิตามินบี6"
       }
@@ -5192,7 +5192,7 @@
         "en": "Do not take with warfarin, as it may increase the risk of bleeding.",
         "vi": "Không dùng cùng warfarin, vì có thể tăng nguy cơ chảy máu.",
         "id": "Jangan diminum bersama warfarin, karena bisa meningkatkan risiko pendarahan.",
-        "th": "อย่าทานร่วมกับ ， 。"
+        "th": "อย่ากินร่วมกับยาวาร์ฟาริน อาจเพิ่มความเสี่ยงเลือดออก"
       },
       {
         "tier": "amber",
@@ -5200,7 +5200,7 @@
         "en": "If you have high blood pressure, check your blood pressure regularly.",
         "vi": "Nếu bạn bị cao huyết áp, hãy đo huyết áp thường xuyên.",
         "id": "Jika Anda memiliki tekanan darah tinggi, cek tekanan darah secara teratur.",
-        "th": "ถ้าคุณมีความดันโลหิตสูง ควร 。"
+        "th": "หากมีความดันโลหิตสูง ควรวัดความดันเป็นประจำ"
       },
       {
         "tier": "green",
@@ -5208,7 +5208,7 @@
         "en": "Take at the same time every day, preferably in the morning or evening.",
         "vi": "Uống vào cùng một thời điểm mỗi ngày, tốt nhất là buổi sáng hoặc tối.",
         "id": "Minum pada waktu yang sama setiap hari, sebaiknya pagi atau malam.",
-        "th": "ทานทุกวันในเวลาเดียวกัน 。"
+        "th": "กินยาเวลาเดียวกันทุกวัน ควรเป็นตอนเช้าหรือตอนเย็นเวลาเดิม"
       }
     ],
     "source_license": "衛部藥輸字第026762號",
@@ -5718,7 +5718,7 @@
         "en": "Do not drink grapefruit juice at the same time.",
         "vi": "Không uống nước cam bưởi cùng lúc.",
         "id": "Jangan minum jus jeruk balih pada saat yang sama.",
-        "th": "อย่าดื่มน้ำส้ม 。"
+        "th": "อย่าดื่มพร้อมน้ำเกรปฟรุต"
       },
       {
         "tier": "green",
@@ -6587,7 +6587,7 @@
       {
         "tier": "amber",
         "zh": "先照醫師開的量吃，不要多吃。",
-        "en": "， 。",
+        "en": "Take only the amount your doctor prescribed; do not take more.",
         "vi": "Theo liều lượng mà bác sĩ đã kê, không nên ăn quá nhiều.",
         "id": "Makan sesuai dengan dosis yang diberikan oleh dokter, jangan terlalu banyak.",
         "th": "ทานตามปริมาณที่แพทย์สั่งไม่ควรทานมากเกินไป"
@@ -6595,7 +6595,7 @@
       {
         "tier": "amber",
         "zh": "飯後吃比較好，不要空腹吃。",
-        "en": "， 。",
+        "en": "Best taken after meals; do not take on an empty stomach.",
         "vi": "Nên ăn sau khi ăn cơm, không nên ăn khi đói.",
         "id": "Sebaiknya dimakan setelah makan nasi, jangan dimakan saat perut kosong.",
         "th": "ควรทานหลังอาหาร ไม่ควรทานตอนท้องว่าง"
@@ -6603,7 +6603,7 @@
       {
         "tier": "green",
         "zh": "多喝水，保持水分。",
-        "en": "， 。",
+        "en": "Drink plenty of water to stay hydrated.",
         "vi": "Hãy uống nhiều nước để giữ ẩm cho cơ thể.",
         "id": "Minum banyak air untuk menjaga kelembapan tubuh.",
         "th": "ดื่มน้ำให้เพียงพอ เพื่อรักษาความชื้นในร่างกาย"
@@ -7935,7 +7935,7 @@
         "en": "STORAGE: Keep out of reach of children, store at room temperature.",
         "vi": "LƯU TRỮ: Đựng nơi xa tầm tay trẻ em, bảo quản ở nhiệt độ phòng.",
         "id": "PENYIMPANAN: Simpan di luar jangkauan anak-anak, simpan di suhu kamar.",
-        "th": "การเก็บรักษา: จัดเก็บให้พ้นมือเด็ก حفظ في درجة حرارة الغرفة"
+        "th": "การเก็บรักษา: เก็บให้พ้นมือเด็ก ที่อุณหภูมิห้อง"
       }
     ],
     "source_license": "衛署藥製字第045492號",
@@ -9394,7 +9394,7 @@
         "en": "Take your blood pressure once a day and keep it within a normal range.",
         "vi": "Kiểm tra huyết áp mỗi ngày và duy trì trong phạm vi bình thường.",
         "id": "ukur tekanan darah Anda setiap hari dan jaga agar tetap dalam rentang normal.",
-        "th": ""
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง ให้อยู่ในเกณฑ์ปกติ"
       }
     ],
     "source_license": "衛署藥製字第048757號",
@@ -9814,7 +9814,7 @@
         "en": "Seek medical advice if you have gastrointestinal issues.",
         "vi": "Nếu có vấn đề về đường tiêu hóa, hãy tìm lời khuyên từ bác sĩ.",
         "id": "Konsultasikan dengan dokter jika Anda memiliki masalah pencernaan.",
-        "th": "หากมีปัญหาทางระบบ�� ， 。"
+        "th": "หากมีปัญหาทางเดินอาหาร ให้พบแพทย์ก่อน"
       }
     ],
     "source_license": "衛署藥製字第050124號",
@@ -11175,7 +11175,7 @@
         "en": "See a doctor if you have high fever, rash, persistent headache, or cough lasting more than one week.",
         "vi": "Nếu bạn có sốt cao, mẩn đỏ, đau đầu kéo dài hoặc ho kéo dài hơn một tuần, hãy đi khám bác sĩ.",
         "id": "Kunjungi dokter jika Anda memiliki demam tinggi, ruam, sakit kepala berkepanjangan, atau batuk yang berlangsung lebih dari satu minggu.",
-        "th": "SEEK 、 、."
+        "th": "หากมีไข้สูง ผื่น ปวดศีรษะไม่หาย หรือไอนานเกิน 1 สัปดาห์ ให้พบแพทย์"
       },
       {
         "tier": "amber",
@@ -11405,7 +11405,7 @@
         "en": "Stop using if there is no improvement after four weeks.",
         "vi": "Ngừng sử dụng nếu không có cải thiện sau bốn tuần.",
         "id": "Hentikan penggunaan jika tidak ada perbaikan setelah empat minggu.",
-        "th": "หยุดใช้ถ้าไม่มีความดีขึ้นหลังจาก 。"
+        "th": "หากใช้เกิน 4 สัปดาห์แล้วไม่ดีขึ้น ควรหยุดใช้"
       },
       {
         "tier": "green",
@@ -12227,7 +12227,7 @@
         "en": "Tell the doctor if you have any allergies first.",
         "vi": "Nếu có tiền sử dị ứng, hãy thông báo cho bác sĩ trước.",
         "id": "Jelaskan alergi Anda terlebih dahulu kepada dokter.",
-        "th": "บอกแพทย์ถ้าคุณ 。"
+        "th": "หากเคยแพ้ยาให้แจ้งแพทย์ก่อน"
       },
       {
         "tier": "amber",
@@ -13184,7 +13184,7 @@
         "en": "Take your blood pressure daily.",
         "vi": "Đo huyết áp hàng ngày.",
         "id": "ukur tekanan darah Anda setiap hari.",
-        "th": "."
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง"
       },
       {
         "tier": "amber",
@@ -13982,7 +13982,7 @@
         "en": "Do not take with anticonvulsants, as it may affect the efficacy.",
         "vi": "Không nên uống cùng thuốc chống co giật, vì có thể ảnh hưởng đến hiệu quả.",
         "id": "Jangan diminum bersama obat anti-seisak, karena dapat mempengaruhi efektivitasnya.",
-        "th": "อย่าทานพร้อมกับยาต้าน seizuring เพราะอาจ 。"
+        "th": "อย่ากินพร้อมยากันชัก เพราะอาจมีผลต่อประสิทธิภาพของยา"
       },
       {
         "tier": "amber",
@@ -13990,7 +13990,7 @@
         "en": "Take before bedtime to avoid drowsiness affecting daytime activities.",
         "vi": "Uống trước khi đi ngủ để tránh mệt mỏi ảnh hưởng đến hoạt động ban ngày.",
         "id": "Minum sebelum tidur untuk menghindari kelelahan yang mempengaruhi aktivitas siang hari.",
-        "th": "ทานก่อนนอนเพื่อหลีกเลี่ยงความเหนื่อยล้าที่จะ 。"
+        "th": "ควรกินก่อนนอน เพื่อไม่ให้อาการง่วงรบกวนกิจกรรมตอนกลางวัน"
       },
       {
         "tier": "green",
@@ -14463,7 +14463,7 @@
         "en": "Check your blood pressure every day.",
         "vi": "Kiểm tra huyết áp của bạn mỗi ngày.",
         "id": "Cek tekanan darah Anda setiap hari.",
-        "th": "。"
+        "th": "วัดความดันโลหิตทุกวัน"
       }
     ],
     "source_license": "衛署藥製字第015543號",
@@ -15298,7 +15298,7 @@
         "en": "Do not take with salicylates: This may enhance the hypoglycemic effect.",
         "vi": "Không dùng cùng với salicylat: Điều này có thể tăng cường tác dụng hạ đường huyết.",
         "id": "Jangan diminum bersama salisilat: Hal ini dapat meningkatkan efek hipoglikemik.",
-        "th": "ไม่ควรใช้ร่วมกับสารสалиไซลิท: อาจทำให้ผลลดน้ำตาลในเลือดแรงขึ้น."
+        "th": "อย่ากินร่วมกับยากลุ่มซาลิไซเลต (เช่น แอสไพริน): อาจทำให้น้ำตาลในเลือดลดลงมากขึ้น"
       },
       {
         "tier": "green",
@@ -15409,7 +15409,7 @@
         "en": "Avoid direct sunlight, store in a cool place.",
         "vi": "Tránh ánh nắng mặt trời trực tiếp, bảo quản ở nơi mát mẻ.",
         "id": "hindari paparan sinar matahari langsung, simpan di tempat dingin.",
-        "th": "หลีกเลี่ยงแสงแดด ，เก็บไว้ในที่เย็น"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "amber",
@@ -16120,7 +16120,7 @@
         "en": "Dilute with water before drinking.",
         "vi": "Trộn với nước trước khi uống.",
         "id": "Campur dengan air sebelum diminum.",
-        "th": "."
+        "th": "ผสมน้ำก่อนดื่ม"
       },
       {
         "tier": "green",
@@ -16741,7 +16741,7 @@
         "en": "Wash your hands before applying the medicine and do not touch your eyes.",
         "vi": "Rửa tay trước khi bôi thuốc và không chạm vào mắt.",
         "id": "Cuci tangan sebelum mengoleskan obat dan jangan menyentuh mata.",
-        "th": "ล้างมือก่อนใช้ยาและอย่า 。"
+        "th": "ล้างมือก่อนทายา และอย่าให้ยาเข้าตา"
       },
       {
         "tier": "amber",
@@ -16757,7 +16757,7 @@
         "en": "Store at room temperature and keep away from children.",
         "vi": "Đựng ở nhiệt độ phòng và tránh xa trẻ em.",
         "id": "Simpan di suhu kamar dan jauhkan dari anak-anak.",
-        "th": "เก็บไว้ที่อุณหภูมิห้อง และ 。"
+        "th": "เก็บที่อุณหภูมิห้อง ให้พ้นมือเด็ก"
       }
     ],
     "source_license": "衛署藥輸字第023849號",
@@ -16775,7 +16775,7 @@
       {
         "tier": "amber",
         "zh": "不要和酒精一起喝.",
-        "en": ".",
+        "en": "Do not take with alcohol.",
         "vi": "Không uống cùng rượu.",
         "id": "Jangan diminum bersama alkohol.",
         "th": "ห้ามดื่มพร้อมกับแอลกอฮอล์."
@@ -16783,7 +16783,7 @@
       {
         "tier": "green",
         "zh": "多喝水，保持喉嚨濕潤.",
-        "en": "，.",
+        "en": "Drink plenty of water to keep your throat moist.",
         "vi": "Uống nhiều nước để giữ cho cổ họng ẩm.",
         "id": "Minum banyak air untuk menjaga tenggorokan lembab.",
         "th": "ดื่มน้ำมาก ๆ เพื่อรักษาลำคอให้ชื้น."
@@ -16791,7 +16791,7 @@
       {
         "tier": "green",
         "zh": "若咳嗽未改善，請回診。",
-        "en": "， 。",
+        "en": "See your doctor again if the cough does not improve.",
         "vi": "Nếu ho không cải thiện, hãy tái khám.",
         "id": "Jika batuk tidak membaik, silakan kembali ke dokter.",
         "th": "ถ้าไอไม่ดีขึ้น ควรกลับมาพบแพทย์อีกครั้ง."
@@ -16881,7 +16881,7 @@
         "en": "Shake well before use. Take 4 scoops per dose, not more than 16 scoops per day.",
         "vi": "Lắc đều trước khi dùng. Uống 4 muỗng mỗi lần, không quá 16 muỗng mỗi ngày.",
         "id": "Goyang baik sebelum digunakan. Minum 4 sendok makan per dosis, maksimal 16 sendok makan per hari.",
-        "th": "คนให้เข้ากันก่อนใช้. ดื่ม 4 ช้อนชาต่อมرة ไม่เกิน 16 ช้อนชาต่อวัน."
+        "th": "เขย่าขวดก่อนดื่ม ครั้งละ 4 มิลลิกรัม ไม่เกินวันละ 16 มิลลิกรัม"
       },
       {
         "tier": "amber",
@@ -16947,7 +16947,7 @@
         "en": "Avoid getting it in your eyes as it may irritate them.",
         "vi": "Tránh để thuốc vào mắt vì nó có thể gây kích ứng.",
         "id": "Jangan biarkan obat masuk ke mata karena bisa mengiritasi.",
-        "th": "อย่าให้ยาเข้าตา 。"
+        "th": "ระวังอย่าให้ยาเข้าตา เพราะจะระคายเคือง"
       },
       {
         "tier": "amber",
@@ -17074,7 +17074,7 @@
         "en": "Check the ointment for any abnormalities before each use.",
         "vi": "Kiểm tra thuốc mỡ có bất thường gì trước khi sử dụng.",
         "id": "Periksa salep apakah ada yang tidak biasa sebelum digunakan.",
-        "th": "ตรวจสอบยา 。"
+        "th": "ตรวจดูว่ายาป้ายมีสิ่งผิดปกติหรือไม่ก่อนใช้ทุกครั้ง"
       }
     ],
     "source_license": "衛署藥製字第052555號",
@@ -17333,7 +17333,7 @@
         "en": "Do not let children touch it, to avoid accidental ingestion.",
         "vi": "Không cho trẻ em chạm vào, để tránh nuốt phải vô tình.",
         "id": "Jangan biarkan anak-anak menyentuhnya, untuk mencegah konsumsi yang tidak sengaja.",
-        "th": "อย่าให้เด็ก ๆ ，"
+        "th": "เก็บให้พ้นมือเด็ก ป้องกันการกินโดยไม่ตั้งใจ"
       }
     ],
     "source_license": "衛署藥製字第018598號",
@@ -17674,7 +17674,7 @@
         "en": "Take your blood pressure once a day and keep it stable.",
         "vi": "Đo huyết áp mỗi ngày và duy trì ổn định.",
         "id": "Cek tekanan darah Anda setiap hari dan jaga agar tetap stabil.",
-        "th": "。（ ： “ ”， “ ” ）"
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง ให้คงที่"
       }
     ],
     "source_license": "衛署藥輸字第020553號",
@@ -17748,7 +17748,7 @@
         "en": "Do not take it with vitamin B6, as it may affect the efficacy.",
         "vi": "Không dùng cùng với vitamin B6, vì nó có thể ảnh hưởng đến hiệu quả.",
         "id": "Jangan diminum bersama vitamin B6, karena dapat mempengaruhi efektivitasnya.",
-        "th": "อย่าทานพร้อมวิตามินบี6 เนื่องจากอาจ 。"
+        "th": "อย่ากินพร้อมวิตามินบี 6 เพราะอาจมีผลต่อประสิทธิภาพของยา"
       },
       {
         "tier": "green",
@@ -18525,7 +18525,7 @@
         "en": "Take your medication at the same time every day, preferably in the morning.",
         "vi": "Dùng thuốc vào cùng một thời gian mỗi ngày, tốt nhất là buổi sáng.",
         "id": "Minum obat pada waktu yang sama setiap hari, sebaiknya pagi.",
-        "th": "ทานยาในเวลาเดียวกันทุกวัน 。"
+        "th": "กินยาเวลาเดียวกันทุกวัน ควรเป็นตอนเช้า"
       }
     ],
     "source_license": "衛署藥製字第054966號",
@@ -19027,7 +19027,7 @@
         "en": "Take after meals to reduce gastrointestinal discomfort.",
         "vi": "Uống sau bữa ăn để giảm cảm giác khó chịu ở đường tiêu hóa.",
         "id": "Minum setelah makan untuk mengurangi rasa tidak nyaman pada saluran pencernaan.",
-        "th": "ทานหลังอาหารเพื่อลดความไม่สบายในระบบ��."
+        "th": "กินหลังอาหาร เพื่อลดอาการไม่สบายท้อง"
       },
       {
         "tier": "amber",
@@ -19079,7 +19079,7 @@
         "zh": "注意血壓變化，低於90mmHg需看醫生。",
         "en": "Monitor blood pressure; seek medical attention if below 90mmHg.",
         "vi": "Theo dõi huyết áp; đi khám nếu dưới 90mmHg.",
-        "id": "ติดตามความดันเลือด; ไปหาแพทย์หากต่ำกว่า 90mmHg.",
+        "id": "Perhatikan perubahan tekanan darah; ke dokter bila di bawah 90 mmHg.",
         "th": "ตรวจสอบความดันเลือด; ไปพบแพทย์ถ้าต่ำกว่า 90mmHg."
       }
     ],
@@ -19754,7 +19754,7 @@
         "en": "Monitor blood pressure: Regularly check your blood pressure.",
         "vi": "Theo dõi huyết áp: Kiểm tra huyết áp thường xuyên.",
         "id": "Pantau tekanan darah: Cek tekanan darah secara teratur.",
-        "th": "ตรวจสอบความดันเลือด: ："
+        "th": "วัดความดัน: วัดความดันโลหิตเป็นประจำ"
       }
     ],
     "source_license": "衛署藥輸字第025700號",
@@ -20198,7 +20198,7 @@
         "en": "Avoid direct sunlight, do not expose to the sun after use.",
         "vi": "Tránh ánh nắng trực tiếp, không phơi nắng sau khi sử dụng.",
         "id": "hindari paparan sinar matahari langsung, jangan terpapar sinar matahari setelah penggunaan.",
-        "th": "หลีกเลี่ยงแสงแดด ，"
+        "th": "หลีกเลี่ยงแสงแดดโดยตรง หลังใช้ยาอย่าตากแดด"
       }
     ],
     "source_license": "衛署藥製字第029949號",
@@ -20827,7 +20827,7 @@
         "en": "Store at temperatures below 25°C and keep away from light.",
         "vi": "Đựng ở nhiệt độ dưới 25°C và tránh ánh sáng.",
         "id": "Simpan di bawah suhu 25°C dan jauhkan dari cahaya.",
-        "th": "เก็บในอุณหภูมิไม่เกิน 25°C และ."
+        "th": "เก็บที่อุณหภูมิไม่เกิน 25°C และเก็บให้พ้นแสง"
       },
       {
         "tier": "green",
@@ -20909,7 +20909,7 @@
         "en": "Keep out of reach of children, store in a cool, dry place away from light.",
         "vi": "Để xa tầm tay trẻ em, bảo quản nơi khô ráo, thoáng mát tránh ánh sáng.",
         "id": "Simpan di luar jangkauan anak-anak, simpan di tempat sejuk, kering dan terhindar dari cahaya.",
-        "th": "เก็บให้น้องๆ ไม่สามารถเอื้อมถึงได้ حفظ في مكانเย็น แห้ง และห่างจากแสง"
+        "th": "เก็บให้พ้นมือเด็กและพ้นแสง"
       }
     ],
     "source_license": "衛署藥製字第042932號",
@@ -21308,7 +21308,7 @@
         "en": "Do not apply near the eyes to avoid affecting vision.",
         "vi": "Không bôi gần mắt để tránh ảnh hưởng đến thị lực.",
         "id": "Jangan oleskan dekat mata untuk menghindari mempengaruhi penglihatan.",
-        "th": "อย่าทาใกล้ตาเพื่อป้องกันไม่ให้ 。"
+        "th": "อย่าทาใกล้ดวงตา เพราะอาจมีผลต่อการมองเห็น"
       },
       {
         "tier": "amber",
@@ -22870,7 +22870,7 @@
         "en": "Note: Check your blood sugar before injection to avoid hypoglycemia.",
         "vi": "Lưu ý: Kiểm tra đường huyết trước khi tiêm để tránh hypoglicémia.",
         "id": "Catatan: Cek gula darah sebelum suntik untuk menghindari hipoglikemia.",
-        "th": "ระวัง:."
+        "th": "ระวัง: ตรวจค่าน้ำตาลในเลือดก่อนฉีด เพื่อป้องกันน้ำตาลต่ำ"
       },
       {
         "tier": "amber",
@@ -22959,8 +22959,8 @@
         "zh": "每天量次血壓。",
         "en": "Check your blood pressure daily.",
         "vi": "Kiểm tra huyết áp hàng ngày.",
-        "id": "เช็คความดันเลือดทุกวัน.",
-        "th": ""
+        "id": "Ukur tekanan darah sekali sehari.",
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง"
       }
     ],
     "source_license": "衛署藥製字第036768號",
@@ -23092,7 +23092,7 @@
         "en": "Tell your doctor if you have kidney problems; they may need to adjust your medication.",
         "vi": "Nếu bạn có vấn đề về thận, hãy thông báo cho bác sĩ; họ có thể cần điều chỉnh thuốc của bạn.",
         "id": "Jika Anda memiliki masalah ginjal, sampaikan pada dokter; mereka mungkin perlu menyesuaikan obat Anda.",
-        "th": "ถ้าคุณมีปัญหาเกี่ยวกับไต ให้แจ้งแพทย์ทราบ; 。"
+        "th": "หากมีปัญหาไตให้แจ้งแพทย์ก่อน อาจต้องหยุดยา"
       },
       {
         "tier": "amber",
@@ -23520,7 +23520,7 @@
         "en": "Apply one drop in the affected eye when using eye drops.",
         "vi": "Dùng một giọt thuốc vào mắt bị bệnh khi sử dụng thuốc.",
         "id": "Teteskan satu tetes obat ke mata yang terkena saat menggunakan obat.",
-        "th": "หยดยาเข้าตาที่เป็นครั้งละ 。"
+        "th": "หยอดตาข้างที่มีอาการ ครั้งละ 1 หยด"
       },
       {
         "tier": "amber",
@@ -23750,7 +23750,7 @@
         "en": "Do not take with medications containing Tegafur, Gimeracil, or Oteracil potassium.",
         "vi": "Không dùng cùng với thuốc chứa Tegafur, Gimeracil hoặc Oteracil kali.",
         "id": "Jangan diminum bersama obat yang mengandung Tegafur, Gimeracil, atau Oteracil potasium.",
-        "th": "อย่าทานร่วมกับยาที่มี tegafur, gimeracil หรือ oteracil kalium 。"
+        "th": "อย่ากินร่วมกับยาสูตรผสม tegafur, gimeracil และ oteracil potassium"
       },
       {
         "tier": "amber",
@@ -23758,7 +23758,7 @@
         "en": "Inform your doctor if you have liver or kidney problems.",
         "vi": "Báo cáo với bác sĩ nếu bạn có vấn đề về gan hoặc thận.",
         "id": "Sampaikan pada dokter jika Anda memiliki masalah hati atau ginjal.",
-        "th": "แจ้งแพทย์ทราบถ้าคุณมีปัญหาเกี่ยวกับตับหรือไต ในกรณีนี้。"
+        "th": "หากมีปัญหาตับหรือไตให้แจ้งแพทย์ก่อน"
       },
       {
         "tier": "green",
@@ -23766,7 +23766,7 @@
         "en": "Take at the same time every day, divided into 2-4 doses.",
         "vi": "Dùng hàng ngày vào cùng một thời điểm, chia thành 2-4 liều.",
         "id": "Minum setiap hari pada waktu yang sama, dibagi menjadi 2-4 dosis.",
-        "th": "ทานทุกวันในเวลาเดียวกัน แบ่งเป็น 2-4 ครั้งในวัน ในกรณีนี้。"
+        "th": "กินยาเวลาเดียวกันทุกวัน แบ่งกินวันละ 2-4 ครั้ง"
       }
     ],
     "source_license": "衛署藥輸字第018151號",
@@ -23961,7 +23961,7 @@
       {
         "tier": "amber",
         "zh": "首次使用可能有輕微燒灼感，幾天後皮膚可能會紅腫和脫皮。",
-        "en": "， 。",
+        "en": "You may feel mild burning at first; skin may become red and peel after a few days.",
         "vi": "Lần sử dụng đầu tiên có thể gây cảm giác nóng nhẹ, sau vài ngày da có thể sưng đỏ và bong tróc.",
         "id": "Pertama kali digunakan mungkin ada rasa hangat ringan, beberapa hari kemudian kulit bisa memerah dan bersisik.",
         "th": "ใช้ครั้งแรกอาจมีความรู้สึกเผ็ดเล็กน้อย หลังจากนั้นไม่กี่วันผิวอาจแดงและหลุดร่อน"
@@ -23969,7 +23969,7 @@
       {
         "tier": "green",
         "zh": "每天一次塗抹於受影響區域。",
-        "en": "。",
+        "en": "Apply to the affected area once a day.",
         "vi": "Dùng một lần mỗi ngày tại vùng da bị ảnh hưởng.",
         "id": "Oleskan satu kali sehari pada area yang terkena.",
         "th": "ใช้ครั้งละหนึ่งครั้งต่อวันที่บริเวณที่เป็น"
@@ -24880,7 +24880,7 @@
         "zh": "存放於室溫下，遠離兒童。",
         "en": "Store at room temperature away from children.",
         "vi": "Đựng ở nhiệt độ phòng và tránh xa trẻ em.",
-        "id": "เก็บในอุณหภูมิห้องและห่างจากเด็ก.",
+        "id": "Simpan pada suhu ruang, jauhkan dari anak-anak.",
         "th": "เก็บไว้ที่อุณหภูมิห้องและห่างจากเด็ก"
       }
     ],
@@ -24908,7 +24908,7 @@
         "tier": "amber",
         "zh": "不要和糖皮質激素一起吃，可能會增加胰島素需求。",
         "en": "Do not take with corticosteroids, as it may increase insulin needs.",
-        "vi": "Không dùng cùng corticosteroيد, vì có thể làm tăng nhu cầu insulin.",
+        "vi": "Không dùng cùng corticosteroid, vì có thể làm tăng nhu cầu insulin.",
         "id": "Jangan diminum bersama kortikosteroid, karena dapat meningkatkan kebutuhan insulin.",
         "th": "อย่าใช้ร่วมกับคอร์ติโคสเตอรอล เพราะอาจทำให้ความต้องการอินซูลินเพิ่มขึ้น"
       },
@@ -25510,7 +25510,7 @@
         "en": "Do not take with Vitamin C, as it may affect the efficacy.",
         "vi": "Không dùng cùng Vitamin C vì có thể ảnh hưởng đến hiệu quả.",
         "id": "Jangan diminum bersama Vitamin C karena dapat mempengaruhi efektivitasnya.",
-        "th": "อย่าทานพร้อมวิตามินซี เพราะอาจ 。"
+        "th": "อย่ากินพร้อมวิตามินซี เพราะอาจมีผลต่อประสิทธิภาพของยา"
       },
       {
         "tier": "green",
@@ -25613,7 +25613,7 @@
         "en": "Avoid direct sunlight, store in a cool place.",
         "vi": "Tránh ánh nắng trực tiếp, bảo quản nơi mát mẻ.",
         "id": "Jauhi paparan sinar matahari langsung, simpan di tempat dingin.",
-        "th": "หลีกเลี่ยงแสงแดด ， 。"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       }
     ],
     "source_license": "衛署藥製字第012548號",
@@ -25769,7 +25769,7 @@
         "en": "Take the prescribed dose daily to avoid liver damage from overuse.",
         "vi": "Dùng liều lượng đã chỉ định mỗi ngày để tránh tổn thương gan do sử dụng quá liều.",
         "id": "Minum dosis yang diresepkan setiap hari untuk mencegah kerusakan hati akibat penggunaan berlebihan.",
-        "th": "รับประทานตามขนาดที่กำหนดในแต่ละวันเพื่อป้องกันการเสียหายต่อกبدจากใช้เกินขนาด"
+        "th": "นับจำนวนครั้งที่กินในแต่ละวัน อย่ากินเกินขนาดเพราะอาจทำลายตับ"
       }
     ],
     "source_license": "衛署藥製字第029486號",
@@ -26385,7 +26385,7 @@
         "en": "Take one tablet three times a day.",
         "vi": "Uống một viên mỗi ngày ba lần.",
         "id": "Minum satu tablet tiga kali sehari.",
-        "th": "ทานเม็ดละ ， 。"
+        "th": "กินครั้งละ 1 เม็ด วันละ 3 ครั้ง"
       }
     ],
     "source_license": "衛署藥輸字第013092號",
@@ -26644,7 +26644,7 @@
         "en": "Treatment for athlete's foot lasts four weeks, while jock itch lasts two weeks.",
         "vi": "Thời gian điều trị cho bệnh nấm chân là bốn tuần, trong khi bệnh nấm mông kéo dài hai tuần.",
         "id": "Perawatan untuk kudis berlangsung empat minggu, sementara kudis paha berlangsung dua minggu.",
-        "th": "การรักษาโรคฝ่าเท้าจะใช้เวลา ， 。"
+        "th": "รักษาเชื้อราที่เท้าใช้เวลา 4 สัปดาห์ เชื้อราที่ขาหนีบ 2 สัปดาห์"
       }
     ],
     "source_license": "衛署藥輸字第015525號",
@@ -27643,7 +27643,7 @@
         "en": "Check blood pressure once a day.",
         "vi": "Kiểm tra huyết áp một lần mỗi ngày.",
         "id": "Cek tekanan darah satu kali sehari.",
-        "th": ""
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง"
       },
       {
         "tier": "green",
@@ -27865,7 +27865,7 @@
         "en": "Do not take with tea, it will affect the effect.",
         "vi": "Không uống cùng trà, sẽ ảnh hưởng đến hiệu quả.",
         "id": "Jangan diminum bersama teh, akan mempengaruhi efeknya.",
-        "th": "อย่าทานพร้อมกับชา เพราะจะ 。 ควรทานแยกจากชา"
+        "th": "อย่ากินพร้อมชา เพราะจะมีผลต่อประสิทธิภาพของยา"
       },
       {
         "tier": "green",
@@ -27976,7 +27976,7 @@
         "en": "Avoid direct sunlight, store in a cool place.",
         "vi": "Tránh ánh nắng trực tiếp, bảo quản nơi mát mẻ.",
         "id": "Jauhi paparan sinar matahari langsung, simpan di tempat sejuk.",
-        "th": "หลีกเลี่ยงแสงแดด ， 。"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงส่องโดยตรง"
       },
       {
         "tier": "green",
@@ -28600,7 +28600,7 @@
         "en": "Taking medication during the day may affect your reaction speed, so be cautious.",
         "vi": "Dùng thuốc vào ban ngày có thể ảnh hưởng đến tốc độ phản ứng của bạn, nên cẩn thận.",
         "id": "Mengonsumsi obat pada siang hari dapat mempengaruhi kecepatan reaksi Anda, jadi berhati-hati.",
-        "th": "การทานยาในช่วงกลางวันอาจ ， 。"
+        "th": "กินยาตอนกลางวันอาจทำให้ตอบสนองช้าลง โปรดระวังความปลอดภัย"
       }
     ],
     "source_license": "衛署藥輸字第016477號",
@@ -29258,7 +29258,7 @@
         "en": "Store between 2-30°C, keep away from light.",
         "vi": "Đựng ở nhiệt độ 2-30°C, tránh ánh sáng.",
         "id": "Simpan antara suhu 2-30°C, jauhkan dari cahaya.",
-        "th": "เก็บในอุณหภูมิ 2-30°C และ 。"
+        "th": "เก็บที่อุณหภูมิ 2-30°C และเก็บให้พ้นแสง"
       }
     ],
     "source_license": "衛署藥輸字第023741號",
@@ -29649,7 +29649,7 @@
         "en": "Avoid direct sunlight, keep out of reach of children",
         "vi": "Tránh ánh nắng mặt trời trực tiếp, để xa tầm tay trẻ em",
         "id": "Jauhi paparan sinar matahari langsung, simpan di luar jangkauan anak-anak",
-        "th": "หลีกเลี่ยงแสงแดด ，"
+        "th": "หลีกเลี่ยงแสงแดดโดยตรง เก็บให้พ้นมือเด็ก"
       },
       {
         "tier": "green",
@@ -29686,7 +29686,7 @@
         "en": "Do not take with zinc-containing medications, as it may affect absorption.",
         "vi": "Không dùng cùng với thuốc chứa kẽm, vì có thể ảnh hưởng đến sự hấp thu.",
         "id": "Jangan diminum bersama obat yang mengandung zink, karena dapat mempengaruhi penyerapan.",
-        "th": "อย่าใช้ร่วมกับยาที่มีธาตุเหล็ก เนื่องจากอาจ 。"
+        "th": "อย่ากินพร้อมยาที่มีสังกะสี (ซิงก์) เพราะจะมีผลต่อการดูดซึม"
       },
       {
         "tier": "green",
@@ -30138,7 +30138,7 @@
         "en": "Do not use this drug if there is hyperkalemia.",
         "vi": "Không sử dụng thuốc này nếu có nồng độ kali trong máu cao.",
         "id": "Jangan gunakan obat ini jika terjadi hipokalemia.",
-        "th": "อย่าใช้ยาเมื่อมีระดับカリウムในเลือดสูง."
+        "th": "ห้ามใช้ยานี้เมื่อมีโพแทสเซียมในเลือดสูง"
       },
       {
         "tier": "amber",
@@ -30154,7 +30154,7 @@
         "en": "Closely monitor serum potassium concentration to prevent hyperkalemia.",
         "vi": "Theo dõi chặt chẽ nồng độ kali trong máu để ngăn ngừa hyperkalemia.",
         "id": "Mantau natrium dalam darah secara dekat untuk mencegah hipokalemia.",
-        "th": "ติดตามระดับカリウムในเลือดอย่างใกล้ชิดเพื่อป้องกันhyperkalemia."
+        "th": "ติดตามระดับโพแทสเซียมในเลือดอย่างใกล้ชิด เพื่อป้องกันโพแทสเซียมสูง"
       }
     ],
     "source_license": "衛署藥輸字第025386號",
@@ -30997,7 +30997,7 @@
         "en": "Do not take with grapefruit juice, as it may affect the drug's effectiveness.",
         "vi": "Không uống cùng nước cam bưởi, vì nó có thể ảnh hưởng đến hiệu quả của thuốc.",
         "id": "Jangan diminum bersama jus jeruk pala, karena dapat mempengaruhi efektivitas obat.",
-        "th": "ไม่ควรรับประทานพร้อมกับน้ำส้มสุก 。"
+        "th": "ห้ามกินพร้อมน้ำเกรปฟรุต เพราะจะมีผลต่อฤทธิ์ยา"
       },
       {
         "tier": "amber",
@@ -31005,7 +31005,7 @@
         "en": "Take with meals, preferably at breakfast and dinner.",
         "vi": "Uống với bữa ăn, tốt nhất là vào bữa sáng và tối.",
         "id": "Minum dengan makanan, terutama saat sarapan dan makan malam.",
-        "th": "รับประทานพร้อมอาหาร 。"
+        "th": "กินพร้อมอาหาร ควรเป็นมื้อเช้าและมื้อเย็น"
       },
       {
         "tier": "green",
@@ -31190,7 +31190,7 @@
         "en": "Drink more water, which can help with recovery of the gastrointestinal tract.",
         "vi": "Uống nhiều nước hơn, điều này sẽ giúp phục hồi đường tiêu hóa.",
         "id": "Minum air lebih banyak, hal ini dapat membantu pemulihan saluran pencernaan.",
-        "th": "ดื่มน้ำมากขึ้น เนื่องจากน้ำจะช่วยในการฟื้นฟูทางระบบ��"
+        "th": "ดื่มน้ำมาก ๆ ช่วยให้ทางเดินอาหารฟื้นตัว"
       }
     ],
     "source_license": "衛署藥製字第026588號",
@@ -31597,7 +31597,7 @@
         "en": "Inform your doctor if you have any allergies beforehand.",
         "vi": "Nếu bạn có dị ứng, hãy thông báo cho bác sĩ trước.",
         "id": "Jika Anda alergi, sebaiknya ceritakan pada dokter terlebih dahulu.",
-        "th": "ถ้าคุณ ， 。"
+        "th": "หากเคยแพ้ยา ให้แจ้งแพทย์ก่อน"
       }
     ],
     "source_license": "衛署藥輸字第023964號",
@@ -32482,7 +32482,7 @@
         "en": "Do not take with aspirin; it may affect its effectiveness.",
         "vi": "Không dùng cùng aspirin; nó có thể ảnh hưởng đến hiệu quả.",
         "id": "Jangan diminum bersama aspirin; itu dapat mempengaruhi efektivitasnya.",
-        "th": "อย่าทานร่วมกับแอสไพริน; มันอาจ 。"
+        "th": "อย่ากินพร้อมแอสไพริน เพราะจะมีผลต่อประสิทธิภาพของยา"
       },
       {
         "tier": "amber",
@@ -32979,7 +32979,7 @@
         "en": "Do not take with antihistamines; it may cause excessive drowsiness.",
         "vi": "Không dùng cùng với thuốc chống histamin; có thể gây mệt mỏi quá mức.",
         "id": "Jangan diminum bersama antihistamin; bisa menyebabkan kantuk berlebihan.",
-        "th": "อย่าทานพร้อมกับยาต้านฮิสตา민; อาจทำให้นอนไม่ได้"
+        "th": "อย่ากินพร้อมยาแก้แพ้ (ยาต้านฮิสตามีน) เพราะจะทำให้ง่วงมากขึ้น"
       },
       {
         "tier": "amber",
@@ -34414,7 +34414,7 @@
         "en": "Apply one drop at a time, three times a day.",
         "vi": "Dùng một giọt mỗi lần, ba lần một ngày.",
         "id": "Teteskan satu tetes sekaligus, tiga kali sehari.",
-        "th": "ใช้ยาครั้งละ ， 。"
+        "th": "หยอดตาครั้งละ 1 หยด วันละ 3 ครั้ง"
       },
       {
         "tier": "green",
@@ -35458,7 +35458,7 @@
         "en": "Store in a cool place away from direct sunlight.",
         "vi": "Đựng nơi mát mẻ tránh ánh nắng trực tiếp.",
         "id": "Simpan di tempat dingin jauh dari sinar matahari langsung.",
-        "th": "เก็บไว้ในที่เย็น 。"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       }
     ],
     "source_license": "衛署藥製字第032338號",
@@ -36047,7 +36047,7 @@
         "en": "Do not drink alcohol, as it can affect the medication's effectiveness.",
         "vi": "Không uống rượu vì nó có thể ảnh hưởng đến hiệu quả của thuốc.",
         "id": "Jangan minum alkohol karena dapat mempengaruhi efektivitas obat.",
-        "th": "อย่าดื่มแอลกอฮอล์เพราะอาจ 。"
+        "th": "อย่าดื่มแอลกอฮอล์ เพราะจะมีผลต่อฤทธิ์ยา"
       },
       {
         "tier": "amber",
@@ -37239,7 +37239,7 @@
         "en": "Check blood pressure once a day.",
         "vi": "Kiểm tra huyết áp mỗi ngày.",
         "id": "Periksa tekanan darah setiap hari.",
-        "th": ""
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง"
       }
     ],
     "source_license": "衛署藥輸字第025081號",
@@ -37276,7 +37276,7 @@
         "en": "Take your blood pressure once a day and keep it stable.",
         "vi": "Đo huyết áp mỗi ngày và duy trì ổn định.",
         "id": "ukur tekanan darah Anda setiap hari dan jaga agar tetap stabil.",
-        "th": ""
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง ให้คงที่"
       }
     ],
     "source_license": "衛部藥輸字第026209號",
@@ -37408,7 +37408,7 @@
         "en": "Take one tablet at the same time every day.",
         "vi": "Lấy một viên vào giờ cố định mỗi ngày.",
         "id": "Minum satu tablet pada waktu yang sama setiap hari.",
-        "th": "ทานเม็ดละ 。"
+        "th": "กินวันละ 1 เม็ด เวลาเดียวกันทุกวัน"
       },
       {
         "tier": "green",
@@ -37416,7 +37416,7 @@
         "en": "Store in a dry, cool place where children cannot reach.",
         "vi": "Đựng nơi khô ráo, mát mẻ và con trẻ không thể đến.",
         "id": "Simpan di tempat kering dan sejuk di mana anak tidak bisa mencapai.",
-        "th": "เก็บไว้ในที่แห้งและเย็นที่เด็กไม่สามารถถึงได้。"
+        "th": "เก็บในที่แห้งและเย็น ให้พ้นมือเด็ก"
       },
       {
         "tier": "green",
@@ -37424,7 +37424,7 @@
         "en": "There is no need to pay special attention to food restrictions; you can take it anytime.",
         "vi": "Không cần chú ý đặc biệt đến các hạn chế về thức ăn; bạn có thể uống bất cứ lúc nào.",
         "id": "Tidak perlu memperhatikan khusus larangan makanan; Anda bisa minum kapan saja.",
-        "th": "ไม่จำเป็นต้องใส่ใจกับข้อห้ามอาหารพิเศษ; คุณสามารถทานได้ตลอดเวลา。"
+        "th": "ไม่มีข้อห้ามด้านอาหารเป็นพิเศษ กินเวลาใดก็ได้"
       }
     ],
     "source_license": "內衛藥製字第000444號",
@@ -37651,7 +37651,7 @@
         "en": "Spray two puffs at a time, once in the morning and once at night.",
         "vi": "Sử dụng hai liều mỗi lần, một lần vào buổi sáng và một lần vào buổi tối.",
         "id": "Semprot dua kali pada satu waktu, sekali pagi dan sekali malam.",
-        "th": "ฉีด ， ，."
+        "th": "พ่นครั้งละ 2 ที เช้าและเย็น"
       },
       {
         "tier": "amber",
@@ -38351,7 +38351,7 @@
       {
         "tier": "amber",
         "zh": "搖勻後喝，飯前飯後都可。",
-        "en": "， 。",
+        "en": "Shake well before drinking; may be taken before or after meals.",
         "vi": "lắc đều trước khi uống, có thể uống trước hoặc sau bữa ăn",
         "id": "goyang rata sebelum diminum, bisa diminum sebelum atau sesudah makan",
         "th": "คนให้เข้ากันแล้วจึงดื่มได้ ก่อนหรือหลังอาหารก็ได้"
@@ -38359,7 +38359,7 @@
       {
         "tier": "green",
         "zh": "多喝水，保持水分。",
-        "en": "， 。",
+        "en": "Drink plenty of water to stay hydrated.",
         "vi": "hãy uống nhiều nước để giữ độ ẩm cho cơ thể",
         "id": "minum banyak air untuk menjaga kelembaban tubuh",
         "th": "ดื่มน้ำมาก ๆ เพื่อรักษาความชื้นในร่างกาย"
@@ -38592,7 +38592,7 @@
         "en": "Store out of reach of children and supervise when taking.",
         "vi": "Đựng nơi xa tầm tay trẻ em và giám sát khi dùng.",
         "id": "Simpan di luar jangkauan anak-anak danawasi saat diminum.",
-        "th": "เก็บให้อยู่นอกความ ， 。"
+        "th": "เก็บให้พ้นมือเด็ก และให้ผู้ดูแลคอยดูเวลากินยา"
       },
       {
         "tier": "green",
@@ -38867,7 +38867,7 @@
         "en": "Check your blood pressure daily.",
         "vi": "Kiểm tra huyết áp hàng ngày.",
         "id": "Cek tekanan darah Anda setiap hari.",
-        "th": ""
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง"
       }
     ],
     "source_license": "衛署藥製字第034540號",
@@ -39356,7 +39356,7 @@
         "en": "Avoid direct sunlight, keep it in a cool place.",
         "vi": "Tránh ánh nắng mặt trời trực tiếp, để nơi mát mẻ.",
         "id": "Jauhi paparan sinar matahari langsung, simpan di tempat sejuk.",
-        "th": "หลีกเลี่ยงแสงแดด ，."
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "amber",
@@ -40371,7 +40371,7 @@
         "en": "Use immediately after opening; do not use any remaining liquid.",
         "vi": "Sử dụng ngay sau khi mở nắp; không sử dụng phần lỏng còn lại.",
         "id": "Gunakan segera setelah dibuka; jangan gunakan cairan yang tersisa.",
-        "th": "ใช้ทันทีหลังเปิด ；."
+        "th": "ใช้ทันทีหลังเปิด ห้ามนำยาที่เหลือมาใช้อีก"
       },
       {
         "tier": "amber",
@@ -40934,7 +40934,7 @@
         "en": "Stop taking the medicine and contact your doctor if you experience fever or sore throat.",
         "vi": "Ngừng uống thuốc và liên hệ với bác sĩ nếu bạn bị sốt hoặc đau họng.",
         "id": "Hentikan penggunaan obat dan hubungi dokter jika Anda mengalami demam atau sakit tenggorokan.",
-        "th": "หยุดรับประทานยาและติดต่อดокторถ้าคุณมีไข้หรือไอแห้ง"
+        "th": "หากมีไข้หรือเจ็บคอ ให้หยุดยาและติดต่อแพทย์"
       }
     ],
     "source_license": "內衛藥製字第007870號",
@@ -40971,7 +40971,7 @@
         "en": "Check your blood pressure daily and keep it normal.",
         "vi": "Kiểm tra huyết áp hàng ngày và duy trì ở mức bình thường.",
         "id": "Cek tekanan darah Anda setiap hari dan jaga agar tetap normal.",
-        "th": ""
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง ให้อยู่ในเกณฑ์ปกติ"
       }
     ],
     "source_license": "衛署藥製字第049764號",
@@ -41192,7 +41192,7 @@
         "zh": "儲存在30℃以下",
         "en": "Store below 30°C.",
         "vi": "Đựng ở dưới 30°C.",
-        "id": "เก็บไว้ที่ต่ำกว่า 30°C.",
+        "id": "Simpan di bawah 30°C.",
         "th": "เก็บไว้ที่ต่ำกว่า 30°C."
       }
     ],
@@ -41441,7 +41441,7 @@
         "en": "Take the medicine before bed to avoid drowsiness affecting your activities.",
         "vi": "Uống thuốc trước khi đi ngủ để tránh mệt mỏi ảnh hưởng đến hoạt động của bạn.",
         "id": "Minum obat sebelum tidur untuk menghindari kantuk yang mempengaruhi aktivitas Anda.",
-        "th": "ทานยาก่อนนอนเพื่อป้องกันการง่วงซึ่งจะ 。"
+        "th": "กินยาก่อนนอน เพื่อไม่ให้อาการง่วงรบกวนกิจกรรม"
       },
       {
         "tier": "green",
@@ -43043,7 +43043,7 @@
         "en": "Carefully open along the dotted line and insert.",
         "vi": "Mở theo đường đứt gãy và cẩn thận đưa vào.",
         "id": "Buka sesuai garis titik dan masukkan dengan hati-hati.",
-        "th": "เปิดตามเส้น пункต์และนำเข้าด้วยความระมัดระวัง"
+        "th": "ตัดซองตามรอยประ แล้วสอดยาอย่างระมัดระวัง"
       },
       {
         "tier": "green",
@@ -44222,7 +44222,7 @@
         "en": "Store in a cool place away from direct heat sources.",
         "vi": "Đặt nơi mát mẻ tránh xa nguồn nhiệt trực tiếp.",
         "id": "Simpan di tempat dingin jauh dari sumber panas langsung.",
-        "th": "เก็บไว้ในที่เย็น 。"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงความร้อนสูง"
       }
     ],
     "source_license": "衛署藥輸字第019595號",
@@ -44753,7 +44753,7 @@
         "en": "Ensure the vagina is clean before use to avoid infection.",
         "vi": "Rửa sạch âm đạo trước khi sử dụng để tránh nhiễm trùng.",
         "id": "Pastikan vagina bersih sebelum digunakan untuk mencegah infeksi.",
-        "th": "CLEAN the vagina before use to prevent infection."
+        "th": "ก่อนใช้ยาให้แน่ใจว่าช่องคลอดสะอาด เพื่อป้องกันการติดเชื้อ"
       }
     ],
     "source_license": "衛署藥輸字第018215號",
@@ -45890,7 +45890,7 @@
         "tier": "green",
         "zh": "多喝水，保持水分。",
         "en": "Drink plenty of water, stay hydrated.",
-        "vi": "Uống nhiều nước, giữ ความชุ่มชื้น.",
+        "vi": "Uống nhiều nước để giữ đủ nước cho cơ thể.",
         "id": "Minum banyak air, tetap terhidrasi.",
         "th": "ดื่มน้ำให้เพียงพอ รักษาระดับความชื้น"
       }
@@ -46468,7 +46468,7 @@
         "en": "Note: Adjust the dosage according to the doctor's instructions.",
         "vi": "Lưu ý: Điều chỉnh liều lượng theo chỉ định của bác sĩ.",
         "id": "Catatan: Sesuaikan dosis menurut petunjuk dokter.",
-        "th": "หมายเหตุ: 。"
+        "th": "หมายเหตุ: ต้องปรับขนาดยาตามคำสั่งแพทย์"
       },
       {
         "tier": "amber",
@@ -46476,7 +46476,7 @@
         "en": "Note: It cannot be taken orally; it can only be administered intravenously.",
         "vi": "Lưu ý: Không được uống bằng đường miệng; chỉ được tiêm tĩnh mạch.",
         "id": "Catatan: Tidak boleh diminum oral; hanya dapat diberikan intravena.",
-        "th": "หมายเหตุ:ไม่สามารถรับประทานทาง입으로; สามารถฉีดเข้าทางหลอดเลือดดำเท่านั้น."
+        "th": "หมายเหตุ: ห้ามกิน ใช้ฉีดเข้าหลอดเลือดดำเท่านั้น"
       },
       {
         "tier": "green",
@@ -46854,7 +46854,7 @@
         "en": "Take it after meals to reduce gastrointestinal discomfort.",
         "vi": "Dùng sau bữa ăn để giảm cảm giác khó chịu ở đường tiêu hóa.",
         "id": "Minum setelah makan untuk mengurangi ketidaknyamanan pencernaan.",
-        "th": "ทานหลังอาหารเพื่อลดความไม่สบายในระบบ��."
+        "th": "ควรกินหลังอาหาร ช่วยลดอาการไม่สบายท้อง"
       },
       {
         "tier": "green",
@@ -47990,7 +47990,7 @@
       {
         "tier": "amber",
         "zh": "空腹服用，至少飯前一小時或飯後兩小時.",
-        "en": "，.",
+        "en": "Take on an empty stomach, at least 1 hour before or 2 hours after a meal.",
         "vi": "nên uống khi đói, ít nhất một giờ trước bữa ăn hoặc hai giờ sau bữa ăn.",
         "id": "minum saat perut kosong, setidaknya satu jam sebelum makan atau dua jam setelah makan.",
         "th": "ทานยาตอนท้องว่าง อย่างน้อยหนึ่งชั่วโมงก่อนอาหารหรือสองชั่วโมงหลังอาหาร"
@@ -47998,7 +47998,7 @@
       {
         "tier": "amber",
         "zh": "若嘔吐應考慮增加額外抗生素治療.",
-        "en": ".",
+        "en": "If vomiting occurs, ask your doctor whether extra antibiotic treatment is needed.",
         "vi": "nếu nôn mửa nên cân nhắc tăng liều kháng sinh bổ sung.",
         "id": "jika muntah, pertimbangkan untuk meningkatkan dosis antibiotik tambahan.",
         "th": "ถ้ามีอาการอาเจียน ควรพิจารณาเพิ่มปริมาณยาปฏิชีวนะเพิ่มเติม"
@@ -48006,7 +48006,7 @@
       {
         "tier": "red",
         "zh": "對阿奇黴紛或紅黴素過敏者禁用.",
-        "en": ".",
+        "en": "Do not use if you are allergic to azithromycin or erythromycin.",
         "vi": "không sử dụng cho người dị ứng với azithromycin hoặc erythromycin.",
         "id": "tidak boleh digunakan bagi yang alergi terhadap azithromycin atau erythromycin.",
         "th": "ไม่ควรใช้สำหรับผู้ที่"
@@ -48014,7 +48014,7 @@
       {
         "tier": "green",
         "zh": "服用前先加入60 mL水，搖勻後服用.",
-        "en": "60 mL ，.",
+        "en": "Add 60 mL of water and mix well before taking.",
         "vi": "trước khi uống, thêm 60 mL nước vào và khuấy đều.",
         "id": "sebelum diminum, tambahkan 60 mL air dan aduk rata.",
         "th": "ก่อนการดื่ม ต้องเติมน้ำ 60 มล. และคนให้เข้ากัน"
@@ -49026,7 +49026,7 @@
         "en": "Be careful when applying the eye drops and do not touch the other eye.",
         "vi": "Khi bôi thuốc vào mắt, hãy cẩn thận và không chạm vào mắt kia.",
         "id": "Jaga kesadaran saat menggunakan obat mata dan jangan menyentuh mata lainnya.",
-        "th": "ใช้ยาตาม ， 。"
+        "th": "ป้ายตาอย่างระมัดระวัง อย่าให้โดนตาอีกข้าง"
       },
       {
         "tier": "green",
@@ -49531,7 +49531,7 @@
         "en": "Store in a dry place: Keep in a dry place away from direct sunlight.",
         "vi": "Đựng nơi khô ráo: Đựng nơi khô ráo tránh ánh nắng trực tiếp.",
         "id": "Simpan di tempat yang kering: Simpan di tempat yang kering jauh dari sinar matahari langsung.",
-        "th": "เก็บในที่แห้ง: เก็บในที่แห้งและห่างจากแสงแดด trực접"
+        "th": "เก็บในที่แห้ง: เก็บในที่แห้งและหลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "green",
@@ -49803,7 +49803,7 @@
         "en": "Inform your doctor if you have allergies and stop taking the medication and seek medical attention if you develop a rash or experience breathing difficulties.",
         "vi": "Nếu bạn có tiền sử dị ứng, hãy thông báo cho bác sĩ. Nếu phát hiện mẩn đỏ hoặc khó thở, ngưng dùng thuốc và đi khám ngay.",
         "id": "Jika Anda alergi, sebutkan pada dokter. Hentikan penggunaan obat dan periksa ke dokter jika muncul ruam atau kesulitan bernapas.",
-        "th": "ถ้าคุณ ， 。 ， 。"
+        "th": "หากเคยแพ้ยาให้แจ้งแพทย์ก่อน หากมีผื่นหรือหายใจลำบากให้หยุดยาและพบแพทย์ทันที"
       },
       {
         "tier": "amber",
@@ -49948,7 +49948,7 @@
       {
         "tier": "amber",
         "zh": "飯後2~3小時服用，避免胃痛",
-        "en": "2~3 ，",
+        "en": "Take 2-3 hours after meals to avoid stomach pain.",
         "vi": "nên uống sau khi ăn khoảng 2-3 giờ để tránh đau dạ dày",
         "id": "minum setelah makan sekitar 2-3 jam untuk menghindari nyeri perut",
         "th": "ทานหลังอาหาร 2-3 ชั่วโมง เพื่อป้องกันการปวดท้อง"
@@ -49956,7 +49956,7 @@
       {
         "tier": "amber",
         "zh": "有肝腎問題先告訴醫師",
-        "en": "",
+        "en": "Tell your doctor first if you have liver or kidney problems.",
         "vi": "nếu có vấn đề gan hoặc thận thì hãy thông báo cho bác sĩ trước",
         "id": "jika memiliki masalah hati atau ginjal, sebutkan pada dokter terlebih dahulu",
         "th": "ถ้ามีปัญหาตับหรือไต ควรบอกให้แพทย์ทราบก่อน"
@@ -49964,7 +49964,7 @@
       {
         "tier": "green",
         "zh": "多喝水，保持水分",
-        "en": "，",
+        "en": "Drink plenty of water to stay hydrated.",
         "vi": "hãy uống nhiều nước để giữ độ ẩm",
         "id": "minum banyak air untuk menjaga kelembapan",
         "th": "ดื่มน้ำมาก ๆ เพื่อรักษาความชื้น"
@@ -49988,7 +49988,7 @@
         "en": "Shake well before measuring 10 mL, three times a day.",
         "vi": "Đánh đều trước khi lấy 10 mL, mỗi ngày 3 lần.",
         "id": "Goyang baik sebelum mengukur 10 mL, tiga kali sehari.",
-        "th": "คนให้เข้าส่วนผสมให้เข้ากันก่อน 10 ， 。"
+        "th": "เขย่าขวดแล้วตวง 10 มล. วันละ 3 ครั้ง"
       },
       {
         "tier": "amber",
@@ -50205,7 +50205,7 @@
         "en": "Use for a short period only, avoid long-term use to prevent liver damage.",
         "vi": "Dùng trong thời gian ngắn, tránh sử dụng dài hạn để tránh tổn thương gan.",
         "id": "Gunakan dalam jangka waktu singkat saja, hindari penggunaan jangka panjang untuk mencegah kerusakan hati.",
-        "th": "ใช้ในระยะสั้นเท่านั้น หลีกเลี่ยงการใช้อย่างต่อเนื่องเพื่อป้องกันความเสียหายต่อกبد"
+        "th": "ใช้ระยะสั้นเท่านั้น อย่ากินติดต่อกันนาน เพราะอาจทำลายตับ"
       }
     ],
     "source_license": "衛署藥製字第020125號",
@@ -50307,7 +50307,7 @@
         "zh": "儲存在室溫下.",
         "en": "Store at room temperature.",
         "vi": "Đựng ở nhiệt độ phòng.",
-        "id": "เก็บในอุณหภูมิห้อง.",
+        "id": "Simpan pada suhu ruang.",
         "th": "เก็บไว้ที่อุณหภูมิห้อง."
       },
       {
@@ -51891,7 +51891,7 @@
         "en": "Do not exceed the recommended dosage, take three times a day.",
         "vi": "Không vượt quá liều lượng khuyến nghị, uống ba lần mỗi ngày.",
         "id": "Jangan melebihi dosis yang direkomendasikan, minum tiga kali sehari.",
-        "th": "อย่า ，"
+        "th": "อย่าใช้เกินขนาดที่แนะนำ วันละ 3 ครั้ง"
       }
     ],
     "source_license": "衛署藥輸字第008644號",
@@ -52282,7 +52282,7 @@
         "en": "Shake well before use. Spray into affected area, three times a day.",
         "vi": "Lắc đều trước khi sử dụng. Bơm thuốc vào vùng bị ảnh hưởng, mỗi ngày 3 lần.",
         "id": "Goyang baik sebelum digunakan. Semprotkan ke daerah yang terkena, tiga kali sehari.",
-        "th": "สั่นให้เข้าที่ก่อนใช้. ， 。"
+        "th": "เขย่าก่อนพ่น พ่นบริเวณที่มีอาการ วันละ 3 ครั้ง"
       },
       {
         "tier": "amber",
@@ -53035,7 +53035,7 @@
       {
         "tier": "amber",
         "zh": "要冷藏儲存，不能放在室溫下。",
-        "en": "， 。",
+        "en": "Keep refrigerated; do not store at room temperature.",
         "vi": "Phải bảo quản trong ngăn mát tủ lạnh, không được để ở nhiệt độ phòng.",
         "id": "Harus disimpan di dalam lemari es, jangan ditempatkan di suhu ruangan.",
         "th": "ต้องเก็บในช่องแช่แข็ง ไม่ควรวางที่อุณหภูมิห้อง"
@@ -53043,7 +53043,7 @@
       {
         "tier": "green",
         "zh": "每天一次，每次一到兩顆。",
-        "en": "， 。",
+        "en": "Once a day, 1 to 2 tablets each time.",
         "vi": "Mỗi ngày một lần, mỗi lần từ một đến hai viên.",
         "id": "Setiap hari satu kali, setiap kali satu hingga dua butir.",
         "th": "ใช้ทุกวัน ครั้งละ 1-2 เม็ด"
@@ -53175,7 +53175,7 @@
       {
         "tier": "green",
         "zh": "每天按時滴眼，每次一兩滴.",
-        "en": ".",
+        "en": "Use the eye drops on time every day, 1-2 drops each time.",
         "vi": "Dùng nước mắt theo lịch trình, mỗi lần 1-2 giọt.",
         "id": "Teteskan obat mata sesuai jadwal, setiap kali 1-2 tetes.",
         "th": "ใช้ยาตามเวลา ครั้งละ 1-2 หยด"
@@ -53183,7 +53183,7 @@
       {
         "tier": "green",
         "zh": "滴眼後輕閉眼幾分鐘.",
-        "en": ".",
+        "en": "Gently close your eyes for a few minutes after the drops.",
         "vi": "Đóng mắt trong vài phút rồi nhẹ nhàng bấm vào mắt.",
         "id": "Tutup mata beberapa menit kemudian tekan lembut.",
         "th": "ปิดตาไว้สักพักแล้วกดเบาๆ"
@@ -53191,7 +53191,7 @@
       {
         "tier": "green",
         "zh": "儲存在室溫，避免陽光直射.",
-        "en": "，.",
+        "en": "Store at room temperature, away from direct sunlight.",
         "vi": "Đặt ở nhiệt độ phòng, tránh ánh nắng trực tiếp.",
         "id": "Simpan pada suhu kamar, hindari paparan sinar matahari langsung.",
         "th": "เก็บในอุณหภูมิห้อง หลีกเลี่ยงการส่องแสงแดดโดยตรง"
@@ -53408,7 +53408,7 @@
         "en": "Do not take with aluminum, calcium, magnesium, or iron-containing substances.",
         "vi": "Không dùng cùng với các chất chứa canxi, magiê, sắt hoặc alumin.",
         "id": "Jangan diminum bersamaan dengan zat-zat yang mengandung aluminium, kalsium, magnesium, atau besi.",
-        "th": "ไม่ควรรับประทานพร้อมกับสารที่มี 、 、"
+        "th": "อย่ากินพร้อมสิ่งที่มีอะลูมิเนียม แคลเซียม แมกนีเซียม หรือธาตุเหล็ก"
       },
       {
         "tier": "amber",
@@ -53868,7 +53868,7 @@
         "en": "Avoid contact with eyes and mouth.",
         "vi": "Tránh tiếp xúc với mắt và miệng.",
         "id": "Jauhkan kontak dengan mata dan mulut.",
-        "th": ""
+        "th": "อย่าให้ยาโดนตาและปาก"
       }
     ],
     "source_license": "衛署藥輸字第022407號",
@@ -55617,7 +55617,7 @@
         "en": "Take other antihistamines first, then this one.",
         "vi": "Uống thuốc kháng histamin khác trước, sau đó mới uống loại này.",
         "id": "Minum antihistamin lain terlebih dahulu, baru kemudian jenis ini.",
-        "th": "ทานยาต้านฮิสตา민ชนิดอื่นก่อน แล้วจึงทานยานี้"
+        "th": "กินยาแก้แพ้ตัวอื่นก่อน แล้วจึงกินยานี้"
       },
       {
         "tier": "amber",
@@ -55810,7 +55810,7 @@
         "en": "Do not take with antihistamines or alcohol.",
         "vi": "Không dùng cùng với thuốc kháng histamin hoặc rượu.",
         "id": "Jangan diminum bersama antihistamin atau alkohol.",
-        "th": "อย่าทานร่วมกับยาต้านฮิสตา민หรือแอลกอฮอล์"
+        "th": "อย่าใช้ร่วมกับยากลุ่มบาร์บิทูเรตหรือแอลกอฮอล์"
       },
       {
         "tier": "amber",
@@ -55929,7 +55929,7 @@
         "en": "Tell your doctor if you have poor kidney function, as this may affect what you can take.",
         "vi": "Nói với bác sĩ nếu bạn có chức năng thận kém, vì điều này có thể ảnh hưởng đến những gì bạn có thể dùng.",
         "id": "Sampaikan pada dokter jika Anda memiliki fungsi ginjal buruk, karena hal ini dapat mempengaruhi apa yang bisa diminum.",
-        "th": "บอกแพทย์ถ้าคุณมีฟังก์ชันไตไม่ดี ซึ่งอาจ 。"
+        "th": "หากไตทำงานไม่ดีให้แจ้งแพทย์ก่อน อาจกินยานี้ไม่ได้"
       },
       {
         "tier": "amber",
@@ -56217,7 +56217,7 @@
         "en": "Do not take with aluminum antacids.",
         "vi": "Không dùng cùng với thuốc giảm axit dạ dày có chứa magiê.",
         "id": "Jangan diminum bersama antasida yang mengandung aluminium.",
-        "th": "อย่าใช้ร่วมกับยาลดกรดในกระเพาะอาหารที่มี 。"
+        "th": "อย่ากินพร้อมยาลดกรดที่มีอะลูมิเนียม"
       },
       {
         "tier": "green",
@@ -56365,7 +56365,7 @@
         "en": "See a doctor if coughing persists for more than a week.",
         "vi": "Nếu ho kéo dài hơn một tuần thì đi khám.",
         "id": "Kunjungi dokter jika batuk berlangsung lebih dari satu minggu.",
-        "th": "SEEK"
+        "th": "หากไอนานเกิน 1 สัปดาห์ ให้ไปพบแพทย์"
       }
     ],
     "source_license": "衛署藥製字第000137號",
@@ -56423,7 +56423,7 @@
         "en": "Avoid taking with antihistamines.",
         "vi": "Tránh dùng cùng với thuốc kháng histamin.",
         "id": "Jangan diminum bersama dengan obat antihistamin.",
-        "th": "ห้ามใช้ร่วมกับยาต้านฮิสตา민."
+        "th": "หลีกเลี่ยงการกินพร้อมยาแก้แพ้ (ยาต้านฮิสตามีน)"
       },
       {
         "tier": "green",
@@ -57501,7 +57501,7 @@
         "en": "Take your blood pressure every day.",
         "vi": "Kiểm tra huyết áp hàng ngày.",
         "id": "Cek tekanan darah setiap hari.",
-        "th": "."
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง"
       },
       {
         "tier": "green",
@@ -58439,7 +58439,7 @@
         "en": "Apply one drop in your eye once a night.",
         "vi": "Dùng một giọt vào mắt mỗi tối.",
         "id": "Teteskan satu tetes ke mata Anda setiap malam.",
-        "th": "หยดยาเข้าตาคืนละ 。"
+        "th": "หยอดตาวันละ 1 ครั้งตอนเย็น ครั้งละ 1 หยด"
       },
       {
         "tier": "amber",
@@ -58521,7 +58521,7 @@
         "en": "Take your blood pressure daily.",
         "vi": "Kiểm tra huyết áp hàng ngày.",
         "id": "ukur tekanan darah Anda setiap hari.",
-        "th": ""
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง"
       }
     ],
     "source_license": "衛署藥製字第015670號",
@@ -59121,7 +59121,7 @@
         "en": "You can take it with food, no need to take on an empty stomach.",
         "vi": "Bạn có thể uống cùng thức ăn, không cần phải đói bụng.",
         "id": "Anda bisa minum bersama makanan, tidak perlu kosong perut.",
-        "th": "คุณสามารถทานพร้อมอาหารได้ ไม่จำเป็นต้องว่าง복"
+        "th": "กินพร้อมอาหารได้ ไม่จำเป็นต้องท้องว่าง"
       },
       {
         "tier": "amber",
@@ -59689,7 +59689,7 @@
         "en": "Avoid direct sunlight, store in a cool place.",
         "vi": "Tránh ánh nắng trực tiếp, bảo quản ở nơi mát mẻ.",
         "id": "Hindari sinar matahari langsung, simpan di tempat sejuk.",
-        "th": "หลีกเลี่ยงแสงแดด ，เก็บไว้ในที่เย็น."
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "green",
@@ -59807,7 +59807,7 @@
         "zh": "每日數次塗抹，直至藥膏吸收消失.",
         "en": "Apply several times a day until the cream is fully absorbed.",
         "vi": "Bôi nhiều lần trong ngày cho đến khi kem được hấp thụ hoàn toàn.",
-        "id": "Oleskan beberapa kali sehari sampai krim ter ， 。 ， ， ， 。",
+        "id": "Oleskan beberapa kali sehari sampai salep meresap habis.",
         "th": "เมื่อรับประทานยาจีนเข้าไปในร่างกายจะช่วยให้ยาทำงานได้อย่างมีประสิทธิภาพ อย่างไรก็ตาม ควรปฏิบัติตามคำแนะนำของแพทย์อย่างเคร่งครัด เพื่อความปลอดภัยและประสิทธิภาพในการรักษา"
       }
     ],
@@ -60074,7 +60074,7 @@
         "zh": "存放於室溫陰涼處，避免陽光直射.",
         "en": "Store at room temperature away from direct sunlight.",
         "vi": "Đựng ở nhiệt độ phòng tránh ánh nắng trực tiếp.",
-        "id": "เก็บในอุณหภูมิห้องและห่างจากแสงแดด.",
+        "id": "Simpan di tempat sejuk pada suhu ruang, hindari sinar matahari langsung.",
         "th": "เก็บไว้ในอุณหภูมิห้องและห่างจากแสงแดด."
       }
     ],
@@ -61198,7 +61198,7 @@
         "en": "Tell your doctor if you have allergies to avoid using it.",
         "vi": "Nếu bạn bị dị ứng, hãy thông báo cho bác sĩ để tránh sử dụng.",
         "id": "Jelaskan kepada dokter jika Anda alergi untuk menghindari penggunaannya.",
-        "th": "บอกแพทย์ถ้าคุณ ：มีประวัติแพ้ เพื่อป้องกันการใช้ยา"
+        "th": "หากเคยแพ้ยาให้แจ้งแพทย์ก่อน และหลีกเลี่ยงการใช้"
       },
       {
         "tier": "amber",
@@ -61687,7 +61687,7 @@
         "en": "Do not drink alcohol together to avoid liver damage.",
         "vi": "Không uống rượu cùng để tránh tổn thương gan",
         "id": "Jangan minum alkohol bersama untuk menghindari kerusakan hati",
-        "th": "อย่าดื่มแอลกอฮอล์พร้อมกันเพื่อป้องกันการเสียหายต่อกبد"
+        "th": "อย่าดื่มแอลกอฮอล์ร่วมด้วย เพราะอาจทำลายตับ"
       },
       {
         "tier": "amber",
@@ -61695,7 +61695,7 @@
         "en": "Seek medical attention immediately if you take too much, as it can harm your liver or even be fatal.",
         "vi": "Nhanh chóng đến bệnh viện nếu bạn uống quá liều, vì nó có thể gây hại cho gan hoặc thậm chí là nguy hiểm tính mạng",
         "id": "Cari bantuan medis segera jika Anda mengonsumsi terlalu banyak, karena dapat merusak hati atau bahkan berbahaya bagi kesehatan",
-        "th": "รีบไปโรงพยาบาลดังกล่าวถ้าคุณรับประทานเกินขนาด เพราะอาจทำให้เสียหายต่อกبدหรือเป็นอันตรายถึงชีวิต"
+        "th": "หากกินยาเกินขนาด อาจทำลายตับหรือถึงแก่ชีวิต ให้รีบไปพบแพทย์ทันที"
       },
       {
         "tier": "green",
@@ -62374,7 +62374,7 @@
         "en": "Do not take with milk, as it may affect absorption.",
         "vi": "Không dùng cùng sữa vì có thể ảnh hưởng đến khả năng hấp thụ.",
         "id": "Jangan diminum bersama susu karena dapat mempengaruhi penyerapan.",
-        "th": "อย่าทานพร้อมนมเพราะอาจ 。"
+        "th": "อย่ากินพร้อมนม เพราะจะมีผลต่อการดูดซึม"
       },
       {
         "tier": "green",
@@ -62556,7 +62556,7 @@
       {
         "tier": "amber",
         "zh": "飯後或飯間吃，有助吸收.",
-        "en": "，.",
+        "en": "Take after or between meals to help absorption.",
         "vi": "ăn sau bữa ăn hoặc giữa các bữa ăn để tăng khả năng hấp thụ",
         "id": "makan setelah atau antara makanan untuk meningkatkan penyerapan",
         "th": "ทานหลังอาหารหรือระหว่างมื้ออาหารเพื่อเพิ่มการดูดซึม"
@@ -62564,7 +62564,7 @@
       {
         "tier": "green",
         "zh": "多喝水，保持身體水分.",
-        "en": "，.",
+        "en": "Drink plenty of water to stay hydrated.",
         "vi": "uống nhiều nước để duy trì độ ẩm cho cơ thể",
         "id": "minum banyak air untuk menjaga kelembaban tubuh",
         "th": "ดื่มน้ำมาก ๆ เพื่อรักษาความชื้นในร่างกาย"
@@ -64041,7 +64041,7 @@
         "en": "Do not take with iron supplements, as it may affect absorption.",
         "vi": "Không dùng cùng với thuốc bổ sắt, vì có thể ảnh hưởng đến sự hấp thu.",
         "id": "Jangan diminum bersama suplemen besi, karena dapat mempengaruhi penyerapan.",
-        "th": "อย่าทานร่วมกับวิตามินเหล็ก เนื่องจากอาจ 。"
+        "th": "อย่ากินพร้อมยาธาตุเหล็ก เพราะจะมีผลต่อการดูดซึม"
       },
       {
         "tier": "green",
@@ -64049,7 +64049,7 @@
         "en": "Take at the same time every day, preferably after meals.",
         "vi": "Uống vào giờ cố định hàng ngày, tốt nhất sau khi ăn.",
         "id": "Minum pada waktu yang sama setiap hari, sebaiknya setelah makan.",
-        "th": "ทานทุกวันเวลาเดียวกัน 。"
+        "th": "กินเวลาเดียวกันทุกวัน ควรกินหลังอาหาร"
       }
     ],
     "source_license": "衛署藥製字第022262號",
@@ -64387,7 +64387,7 @@
         "en": "Do not exceed the daily maximum dose, or you may experience constipation.",
         "vi": "Không được vượt quá liều dùng hàng ngày, nếu không sẽ gây táo bón.",
         "id": "Jangan melebihi dosis harian, karena bisa menyebabkan sembelit.",
-        "th": "อย่า ， 。"
+        "th": "อย่ากินเกินขนาดสูงสุดต่อวัน มิฉะนั้นจะท้องผูก"
       },
       {
         "tier": "amber",
@@ -64432,7 +64432,7 @@
         "en": "Store in a place below 25°C, away from direct sunlight.",
         "vi": "Đặt nơi có nhiệt độ dưới 25°C, tránh ánh nắng trực tiếp.",
         "id": "Simpan di tempat suhu di bawah 25°C, jauh dari sinar matahari langsung.",
-        "th": "เก็บในที่มีอุณหภูมิต่ำกว่า 25°C และห่างจากแสงแดด trực접"
+        "th": "เก็บที่อุณหภูมิต่ำกว่า 25°C หลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "green",
@@ -64913,7 +64913,7 @@
         "en": "Do not take with aluminum-containing stomach medicines to avoid health risks.",
         "vi": "Không dùng cùng với thuốc chữa đau dạ dày chứa alumini để tránh nguy cơ sức khỏe.",
         "id": "Jangan diminum bersama obat asam lambung yang mengandung aluminium untuk mencegah risiko kesehatan.",
-        "th": "อย่าทานร่วมกับยาลดกรดในกระเพาะที่มี 。"
+        "th": "อย่ากินพร้อมยาลดกรดที่มีอะลูมิเนียม เพราะอาจมีผลต่อสุขภาพ"
       },
       {
         "tier": "green",
@@ -65497,7 +65497,7 @@
         "en": "Avoid exposure to direct sunlight, store in a cool place.",
         "vi": "Tránh để trực tiếp dưới ánh nắng mặt trời, bảo quản ở nơi mát mẻ.",
         "id": "Jauhkan dari paparan sinar matahari langsung, simpan di tempat dingin.",
-        "th": "หลีกเลี่ยงการ exposition แสงแดด ，เก็บไว้ในที่เย็น"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "amber",
@@ -65542,7 +65542,7 @@
         "en": "Check your blood pressure daily and pay attention to any changes",
         "vi": "Kiểm tra huyết áp hàng ngày và chú ý đến bất kỳ sự thay đổi nào",
         "id": "Cek tekanan darah Anda setiap hari dan perhatikan perubahannya",
-        "th": ""
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง และสังเกตการเปลี่ยนแปลง"
       }
     ],
     "source_license": "衛署藥製字第008606號",
@@ -66414,7 +66414,7 @@
         "en": "Do not exceed 4000 mg per day as it is harmful to the liver, be cautious.",
         "vi": "Không vượt quá 4000 mg/ngày vì điều này gây hại cho gan, hãy cẩn thận.",
         "id": "Jangan melebihi 4000 mg per hari karena hal ini berbahaya bagi hati, jaga diri.",
-        "th": "อย่าเกิน 4000 มิลลิกรัมต่อวัน เพราะอาจเป็นอันตรายต่อกبد โปรดระมัดระวัง"
+        "th": "อย่ากินเกินวันละ 4000 มิลลิกรัม เพราะเป็นอันตรายต่อตับ โปรดระวัง"
       }
     ],
     "source_license": "衛署藥製字第011493號",
@@ -66807,7 +66807,7 @@
       {
         "tier": "amber",
         "zh": "嚼碎吃效果更好。",
-        "en": "。",
+        "en": "Works better when chewed.",
         "vi": "ăn nhai kỹ sẽ hiệu quả hơn",
         "id": "dimakan dicerna terlebih dahulu akan lebih baik",
         "th": "ทานให้เคี้ยวละเอียดจะทำให้ดีขึ้น"
@@ -66815,7 +66815,7 @@
       {
         "tier": "amber",
         "zh": "不要和頭孢類抗生素一起吃。",
-        "en": "。",
+        "en": "Do not take with cephalosporin antibiotics.",
         "vi": "không ăn cùng với kháng sinh nhóm cephalosporin",
         "id": "jangan dimakan bersama antibiotik kelompok cephalosporin",
         "th": "อย่าทานพร้อมกับยาปฏิชีวนะกลุ่มซีเฟลาซอร์ปิน"
@@ -66823,9 +66823,9 @@
       {
         "tier": "amber",
         "zh": "不要和含鋁、鎂、鈣藥物一起吃。",
-        "en": "、 、 。",
+        "en": "Do not take with medicines containing aluminum, magnesium, or calcium.",
         "vi": "không ăn cùng với thuốc chứa canxi, magiê hoặc",
-        "id": "jangan dimakan bersama dengan obat yang mengandung kalsium, magnesium atau",
+        "id": "Jangan diminum bersama obat yang mengandung aluminium, magnesium, atau kalsium.",
         "th": "อย่าทานพร้อมกับยาที่มีแคลเซียม, มัลติวิตามินหรือ"
       }
     ],
@@ -67183,7 +67183,7 @@
         "en": "Avoid exposure to direct sunlight, store in a cool place.",
         "vi": "Tránh để trực tiếp dưới ánh nắng mặt trời, bảo quản nơi mát mẻ.",
         "id": "Jauhkan dari paparan sinar matahari langsung, simpan di tempat sejuk.",
-        "th": "หลีกเลี่ยงการสัมผัสกับแสงแดด ，เก็บไว้ในที่ร่ม"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       }
     ],
     "source_license": "衛署藥製字第032935號",
@@ -67506,7 +67506,7 @@
         "tier": "green",
         "zh": "多吃點蔬菜水果，有助吸收.",
         "en": "Eat more vegetables and fruits to aid absorption.",
-        "vi": "。",
+        "vi": "Ăn nhiều rau quả để giúp hấp thu.",
         "id": "Makan lebih banyak sayuran dan buah-buahan untuk membantu penyerapan.",
         "th": "ทานผักและผลไม้มากขึ้นเพื่อช่วยให้ดูดซึมได้ดีขึ้น."
       },
@@ -67928,7 +67928,7 @@
         "en": "Store at room temperature and use up quickly after opening.",
         "vi": "Cất ở nhiệt độ phòng và sử dụng nhanh chóng sau khi mở nắp.",
         "id": "Simpan di suhu kamar dan gunakan segera setelah dibuka.",
-        "th": "เก็บไว้ที่อุณหภูมิห้องและใช้เร็วๆ หลังจากเปิด ："
+        "th": "เก็บที่อุณหภูมิห้อง เปิดแล้วให้ใช้หมดโดยเร็ว"
       }
     ],
     "source_license": "衛署藥製字第039037號",
@@ -69148,7 +69148,7 @@
       {
         "tier": "amber",
         "zh": "不要和β-受體阻滯劑一起用。",
-        "en": "β- 。",
+        "en": "Do not use together with beta-blockers.",
         "vi": "Không sử dụng cùng với các chất ức chế thụ thể beta.",
         "id": "Jangan digunakan bersama dengan agonis reseptor beta.",
         "th": "ไม่ควรใช้ร่วมกับยาต้านสารกระตุ้นรับ beta."
@@ -69156,7 +69156,7 @@
       {
         "tier": "green",
         "zh": "按需使用，每次1噴。",
-        "en": "， 1 。",
+        "en": "Use as needed, 1 spray each time.",
         "vi": "Sử dụng khi cần thiết, mỗi lần 1 liều.",
         "id": "Gunakan sesuai kebutuhan, setiap kali 1 dosis.",
         "th": "ใช้เมื่อจำเป็น ครั้งละ 1 ครั้ง."
@@ -69291,7 +69291,7 @@
         "en": "Tell your doctor if you have allergies and stop taking the medication immediately if you experience any whole-body symptoms.",
         "vi": "Nếu bạn có tiền sử dị ứng, hãy thông báo cho bác sĩ. Nếu xuất hiện các triệu chứng toàn thân, hãy dừng thuốc ngay lập tức.",
         "id": "Jika Anda alergi, sebutkan pada dokter. Hentikan obat jika Anda mengalami gejala keseluruhan tubuh.",
-        "th": "บอกแพทย์ถ้าคุณ ， 。 ， 。"
+        "th": "หากเคยแพ้ยาให้แจ้งแพทย์ก่อน หากมีอาการทั่วร่างกายให้หยุดยาทันที"
       },
       {
         "tier": "amber",
@@ -69489,15 +69489,15 @@
       {
         "tier": "amber",
         "zh": "搖勻後喝，飯前飯後都行。",
-        "en": "， 。",
+        "en": "Shake well before drinking; may be taken before or after meals.",
         "vi": "Lắc đều rồi uống, trước hay sau bữa ăn đều được.",
         "id": "Kocok terlebih dahulu baru minum, sebelum atau sesudah makan boleh.",
-        "th": "คนให้เข้า ， 。"
+        "th": "เขย่าขวดก่อนดื่ม กินก่อนหรือหลังอาหารก็ได้"
       },
       {
         "tier": "green",
         "zh": "多喝水，有助吸收。",
-        "en": "， 。",
+        "en": "Drink plenty of water to help absorption.",
         "vi": "Uống nhiều nước, giúp hấp thụ tốt hơn.",
         "id": "Minum banyak air, membantu penyerapan yang lebih baik.",
         "th": "ดื่มน้ำมากขึ้น ช่วยให้ดูดซับได้ดีขึ้น"
@@ -69632,7 +69632,7 @@
         "en": "Do not swallow. If accidentally swallowed, contact a dentist immediately.",
         "vi": "Không được nuốt. Nếu nuốt vào vô tình, hãy liên hệ với nha sĩ ngay lập tức.",
         "id": "Jangan diminum. Jika ter-swallow, hubungi dokter gigi segera.",
-        "th": "ห้ามกินเข้าไป หาก ， 。"
+        "th": "ห้ามกลืน หากกลืนเข้าไปให้แจ้งทันตแพทย์ทันที"
       },
       {
         "tier": "green",
@@ -69698,7 +69698,7 @@
         "en": "Shake well before use. Spray 5ml, 10 times.",
         "vi": "Lắc đều trước khi sử dụng. Bơm 5ml, 10 lần.",
         "id": "Goyang baik sebelum digunakan. Semprot 5ml, 10 kali.",
-        "th": "สั่นให้เข้ากันก่อนใช้. 5 ，10 。"
+        "th": "เขย่าก่อนพ่น ครั้งละ 5 มล. 10 ครั้ง"
       },
       {
         "tier": "green",
@@ -71096,7 +71096,7 @@
         "en": "Take after meals, not on an empty stomach.",
         "vi": "Uống sau khi ăn, không nên đói bụng.",
         "id": "Minum setelah makan, jangan pada perut kosong.",
-        "th": "ทานหลังอาหารไม่ควรว่าง복부"
+        "th": "กินหลังอาหาร อย่ากินตอนท้องว่าง"
       },
       {
         "tier": "green",
@@ -72177,7 +72177,7 @@
         "en": "Avoid direct sunlight, keep in a cool place.",
         "vi": "Tránh ánh nắng trực tiếp, để nơi mát mẻ.",
         "id": "Jauhkan dari sinar matahari langsung, simpan di tempat sejuk.",
-        "th": "หลีกเลี่ยงแสงแดด ， 。"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "amber",
@@ -72222,7 +72222,7 @@
         "en": "Check your blood pressure every day and pay attention to any abnormalities.",
         "vi": "Kiểm tra huyết áp hàng ngày và chú ý đến bất thường nào đó.",
         "id": "Cek tekanan darah Anda setiap hari dan perhatikan adanya gangguan.",
-        "th": "。 ， 。"
+        "th": "วัดความดันโลหิตวันละ 1 ครั้ง และสังเกตความผิดปกติ"
       }
     ],
     "source_license": "衛署藥製字第010172號",
@@ -72499,7 +72499,7 @@
       {
         "tier": "green",
         "zh": "定期回診，讓醫師評估療效。",
-        "en": "Visit your doctor regularly for 。",
+        "en": "See your doctor regularly to check how well the treatment is working.",
         "vi": "Đi khám định kỳ để đánh giá hiệu quả.",
         "id": "Kunjungi dokter secara rutin untuk mengevaluasi efektivitas.",
         "th": "ไปพบแพทย์เป็นประจำเพื่อประเมินผลการรักษา."
@@ -73498,7 +73498,7 @@
         "en": "Spray two puffs, once in the morning and once at night.",
         "vi": "Hút hai lần, một lần vào buổi sáng và một lần vào buổi tối.",
         "id": "Semprot dua kali, satu kali pagi dan satu kali malam.",
-        "th": "ฉีด ， ， 。"
+        "th": "พ่นครั้งละ 2 ที เช้าและเย็น"
       },
       {
         "tier": "amber",
@@ -73712,7 +73712,7 @@
         "en": "Shake well before use. Spray 1-2 times in each nostril.",
         "vi": "Lắc đều trước khi sử dụng. Bơm 1-2 lần vào mỗi lỗ mũi.",
         "id": "Goyang baik sebelum digunakan. Semprot 1-2 kali ke setiap lubang hidung.",
-        "th": "สั่นให้เข้าที่ก่อนใช้. 1-2 。"
+        "th": "เขย่าก่อนพ่น พ่นรูจมูกละ 1-2 ที"
       },
       {
         "tier": "green",
@@ -73741,7 +73741,7 @@
         "en": "Store in a cool place away from direct sunlight.",
         "vi": "Đặt nơi mát mẻ tránh ánh nắng trực tiếp.",
         "id": "Simpan di tempat sejuk jauh dari sinar matahari langsung.",
-        "th": "เก็บในที่ร่มเย็นและห่างจากแสงแดด trực접"
+        "th": "เก็บในที่เย็น หลีกเลี่ยงแสงแดดโดยตรง"
       },
       {
         "tier": "green",
@@ -74010,7 +74010,7 @@
       {
         "tier": "green",
         "zh": "每天使用前先清潔乾燥患處。",
-        "en": "。",
+        "en": "Clean and dry the affected area before each daily use.",
         "vi": "Sử dụng trước khi làm sạch và làm khô vùng da bị ảnh hưởng.",
         "id": "Gunakan sebelum membersihkan dan mengeringkan area yang terkena.",
         "th": "ใช้ก่อนทำความสะอาดและทำให้แห้งบริเวณที่เป็น"
@@ -74018,7 +74018,7 @@
       {
         "tier": "green",
         "zh": "避免接觸眼睛，如不慎入眼馬上沖洗。",
-        "en": "， 。",
+        "en": "Avoid contact with eyes; if it gets in your eyes, rinse right away.",
         "vi": "Tránh tiếp xúc với mắt, nếu vô tình vào mắt ngay lập tức rửa mắt.",
         "id": "Jauhkan kontak dengan mata, jika tidak sengaja masuk mata segera bersihkan.",
         "th": "หลีกเลี่ยงการสัมผัสกับตา หากไม่ระมัดระวังแล้วเข้าตา ควรล้างตาทันที"
@@ -74494,7 +74494,7 @@
         "en": "Shake well before use and spray twice, four times daily.",
         "vi": "Lắc đều trước khi sử dụng và hít 2 lần mỗi lần, 4 lần/ngày.",
         "id": "Goyang dengan baik sebelum digunakan dan semprot dua kali, empat kali sehari.",
-        "th": "สั่นให้เข้ากันก่อนใช้และฉีด ， 。"
+        "th": "เขย่าทุกครั้งก่อนพ่น พ่นครั้งละ 2 ที วันละ 4 ครั้ง"
       },
       {
         "tier": "amber",
