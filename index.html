@@ -2831,7 +2831,7 @@
 
     // 臨床檢核規則與版本常數（單一修改點，供免責聲明、設定頁與回報環境共用）
     const CLINICAL_RULE_VERSIONS = Object.freeze({
-      appVersion: 'CareRx-v58',
+      appVersion: 'CareRx-v59',
       beersCriteria: '2023 AGS Beers Criteria（Tables 2–7）',
       renalRulesChecked: '2026-12（70 品項規則庫）'
     });
@@ -9874,7 +9874,11 @@ ${JSON.stringify(items)}
       // 2. TFDA 官方外觀資料庫（drugs_meta_part*.json，來自 42_5.json）
       const oa = m.officialAppearance;
       if (oa && (oa.color || oa.shape)) {
-        const metaDesc = [oa.color, oa.shape].filter(Boolean).join(' ');
+        // 食藥署外觀資料的顏色只寫單字（綠;;;白、黃、藍綠），要補上「色」才認得；形狀取第一個
+        const colorWords = String(oa.color || '').split(/;;;|[、,，/]/).map(x => x.trim()).filter(Boolean)
+          .map(x => /色$|透明/.test(x) ? x : x + '色');
+        const shapeWord = String(oa.shape || '').split(';;;')[0].trim();
+        const metaDesc = [colorWords.join('、'), shapeWord].filter(Boolean).join(' ');
         const parsedMeta = rxParseAppearance(metaDesc, m);
         if (parsedMeta) {
           if (!parsedMeta.score && oa.score) parsedMeta.score = oa.score;
@@ -9912,6 +9916,12 @@ ${JSON.stringify(items)}
       }
       if (/錠|膠囊|tablet|capsule/i.test(`${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`)) {
         const sh = /膠囊|capsule/i.test(`${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`) ? '膠囊' : '圓形';
+        // 官方形狀寫「其他」時，至少沿用官方顏色
+        const oaColors = String((oa && oa.color) || '').split(/;;;|[、,，/]/).map(x => x.trim()).filter(Boolean).map(x => /色$|透明/.test(x) ? x : x + '色');
+        const pc = oaColors.length ? rxParseAppearance(`${oaColors.join('、')} ${sh}`, m) : null;
+        if (pc && pc.color && !pc.neutralColor) {
+          return { text: m.appearance || `${oaColors.join('、')}${m.dosageForm || sh}`, data: { color: pc.color, shape: sh, score: (oa && oa.score) || RX_SCORE[lid] || '' }, source: 'TFDA 官方顏色＋劑型預設形狀' };
+        }
         return { text: m.dosageForm || sh, data: { color: '白', shape: sh, score: RX_SCORE[lid] || '', neutralColor: true }, source: '劑型預設（可自訂顏色）' };
       }
       return { text: '', data: null, source: '尚無外觀資料（可手動輸入）' };
