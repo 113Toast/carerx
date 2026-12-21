@@ -590,6 +590,20 @@
       border-bottom: 1px solid #E9D5FF;
     }
     .beers-tag.avoid { background: var(--danger); }
+    .beers-alert.dupok { background: #F0FDF4; border-left: 4px solid #16A34A; border-top: 1px solid #BBF7D0; border-right: 1px solid #BBF7D0; border-bottom: 1px solid #BBF7D0; }
+    .beers-tag.dupok { background: #16A34A; color: #fff; }
+    .dup-review { margin-top: 8px; }
+    .dup-review > summary { display: inline-block; cursor: pointer; list-style: none; padding: 5px 12px; border-radius: 8px; border: 1px solid #16A34A; color: #15803D; background: #fff; font-weight: 700; font-size: 12.5px; }
+    .dup-review > summary::-webkit-details-marker { display: none; }
+    .dup-review[open] > summary { background: #DCFCE7; }
+    .dup-review-box { margin-top: 8px; padding: 8px 10px; border: 1px dashed #86EFAC; border-radius: 8px; background: #fff; font-size: 12.5px; }
+    .dup-review-box label { display: block; margin: 3px 0; cursor: pointer; }
+    .dup-review-box input[type=text] { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 5px 7px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 12.5px; }
+    .dup-review-actions { margin-top: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .dup-review-btn { padding: 5px 12px; border-radius: 8px; border: none; background: #16A34A; color: #fff; font-weight: 700; cursor: pointer; font-size: 12.5px; }
+    .dup-review-btn.ghost { background: #fff; color: #6B7280; border: 1px solid #D1D5DB; font-weight: 500; }
+    .dup-stale { margin-top: 6px; padding: 5px 8px; border-radius: 6px; background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 600; }
+    .dup-log { margin-top: 6px; font-size: 11.5px; color: #4B5563; }
     .beers-tag.caution { background: #D97706; }
     .beers-tag.ddi { background: #7C3AED; }
     .beers-tag.renal { background: #0369A1; }
@@ -2831,7 +2845,7 @@
 
     // 臨床檢核規則與版本常數（單一修改點，供免責聲明、設定頁與回報環境共用）
     const CLINICAL_RULE_VERSIONS = Object.freeze({
-      appVersion: 'CareRx-v59',
+      appVersion: 'CareRx-v62',
       beersCriteria: '2023 AGS Beers Criteria（Tables 2–7）',
       renalRulesChecked: '2026-12（70 品項規則庫）'
     });
@@ -3238,10 +3252,10 @@
     function translateAppearancePhrase(text, lang) {
       if (!text || lang === 'zh') return text;
       const wordMap = {
-        en: [['白橘雙色','White/Orange '],['淡黃色','Light yellow '],['粉紅色','Pink '],['白色','White '],['黃色','Yellow '],['紅色','Red '],['藍色','Blue '],['綠色','Green '],['橘色','Orange '],['褐色','Brown '],['棕色','Brown '],['紫色','Purple '],['灰色','Gray '],['黑色','Black '],['透明','Clear '],['藍','Blue'],['粉','Pink'],['白','White'],['黃','Yellow'],['紅','Red'],['綠','Green'],['橘','Orange'],['八角形','octagonal '],['橢圓形','oval '],['長條形','oblong '],['長圓形','oblong '],['圓柱形','cylindrical '],['圓形','round '],['三角形','triangular '],['方形','square '],['菱形','diamond '],['持續性藥效膜衣錠','extended-release tablet'],['膜衣錠','film-coated tablet'],['口溶錠','orally disintegrating tablet'],['腸溶錠','enteric tablet'],['咀嚼錠','chewable tablet'],['膠囊劑','capsule'],['膠囊','capsule'],['錠劑','tablet'],['錠','tablet'],['液劑','solution'],['乳膏劑','cream'],['軟膏','ointment'],['、有刻痕',', scored'],['有刻痕','scored'],['刻字：','Imprint: '],['刻字:','Imprint: '],['／','/'],['、',', ']],
-        vi: [['白橘雙色','Trắng/Cam '],['淡黃色','Vàng nhạt '],['粉紅色','Hồng '],['白色','Trắng '],['黃色','Vàng '],['紅色','Đỏ '],['藍色','Xanh dương '],['綠色','Xanh lá '],['橘色','Cam '],['褐色','Nâu '],['棕色','Nâu '],['紫色','Tím '],['灰色','Xám '],['黑色','Đen '],['透明','Trong suốt '],['藍','Xanh'],['粉','Hồng'],['白','Trắng'],['黃','Vàng'],['紅','Đỏ'],['綠','Xanh lá'],['橘','Cam'],['八角形','bát giác '],['橢圓形','bầu dục '],['長條形','thuôn dài '],['長圓形','thuôn dài '],['圓柱形','hình trụ '],['圓形','tròn '],['三角形','tam giác '],['方形','vuông '],['菱形','hình thoi '],['持續性藥效膜衣錠','viên nén phóng thích kéo dài'],['膜衣錠','viên nén bao phim'],['口溶錠','viên ngậm tan'],['腸溶錠','viên bao tan trong ruột'],['咀嚼錠','viên nhai'],['膠囊劑','viên nang'],['膠囊','viên nang'],['錠劑','viên nén'],['錠','viên'],['液劑','dung dịch'],['乳膏劑','kem bôi'],['軟膏','thuốc mỡ'],['、有刻痕',', có rãnh bẻ'],['有刻痕','có rãnh bẻ'],['刻字：','Ký hiệu: '],['刻字:','Ký hiệu: '],['／','/'],['、',', ']],
-        id: [['白橘雙色','Putih/Oranye '],['淡黃色','Kuning muda '],['粉紅色','Merah muda '],['白色','Putih '],['黃色','Kuning '],['紅色','Merah '],['藍色','Biru '],['綠色','Hijau '],['橘色','Oranye '],['褐色','Cokelat '],['棕色','Cokelat '],['紫色','Ungu '],['灰色','Abu-abu '],['黑色','Hitam '],['透明','Bening '],['藍','Biru'],['粉','Merah muda'],['白','Putih'],['黃','Kuning'],['紅','Merah'],['綠','Hijau'],['橘','Oranye'],['八角形','segi delapan '],['橢圓形','oval '],['長條形','lonjong '],['長圓形','lonjong '],['圓柱形','silinder '],['圓形','bulat '],['三角形','segitiga '],['方形','kotak '],['菱形','wajik '],['持續性藥效膜衣錠','tablet lepas lambat'],['膜衣錠','tablet salut selaput'],['口溶錠','tablet larut mulut'],['腸溶錠','tablet salut enterik'],['咀嚼錠','tablet kunyah'],['膠囊劑','kapsul'],['膠囊','kapsul'],['錠劑','tablet'],['錠','tablet'],['液劑','larutan'],['乳膏劑','krim'],['軟膏','salep'],['、有刻痕',', bergaris belah'],['有刻痕','bergaris belah'],['刻字：','Tulisan: '],['刻字:','Tulisan: '],['／','/'],['、',', ']],
-        th: [['白橘雙色','สีขาว/ส้ม '],['淡黃色','สีเหลืองอ่อน '],['粉紅色','สีชมพู '],['白色','สีขาว '],['黃色','สีเหลือง '],['紅色','สีแดง '],['藍色','สีฟ้า '],['綠色','สีเขียว '],['橘色','สีส้ม '],['褐色','สีน้ำตาล '],['棕色','สีน้ำตาล '],['紫色','สีม่วง '],['灰色','สีเทา '],['黑色','สีดำ '],['透明','ใส '],['藍','สีฟ้า'],['粉','สีชมพู'],['白','สีขาว'],['黃','สีเหลือง'],['紅','สีแดง'],['綠','สีเขียว'],['橘','สีส้ม'],['八角形','แปดเหลี่ยม '],['橢圓形','วงรี '],['長條形','ทรงรี '],['長圓形','ทรงรี '],['圓柱形','ทรงกระบอก '],['圓形','ทรงกลม '],['三角形','สามเหลี่ยม '],['方形','สี่เหลี่ยม '],['菱形','ข้าวหลามตัด '],['持續性藥效膜衣錠','ยาเม็ดออกฤทธิ์เนิ่น'],['膜衣錠','ยาเม็ดเคลือบฟิล์ม'],['口溶錠','ยาเม็ดละลายในปาก'],['腸溶錠','ยาเม็ดเคลือบแตกตัวในลำไส้'],['咀嚼錠','ยาเม็ดเคี้ยว'],['膠囊劑','แคปซูล'],['膠囊','แคปซูล'],['錠劑','ยาเม็ด'],['錠','ยาเม็ด'],['液劑','ยาน้ำ'],['乳膏劑','ยาครีม'],['軟膏','ยาขี้ผึ้ง'],['、有刻痕',' มีรอยหักแบ่ง'],['有刻痕','มีรอยหักแบ่ง'],['刻字：','อักษรบนเม็ด: '],['刻字:','อักษรบนเม็ด: '],['／','/'],['、',', ']]
+        en: [['白橘雙色','White/Orange '],['淡黃色','Light yellow '],['粉紅色','Pink '],['白色','White '],['黃色','Yellow '],['紅色','Red '],['藍色','Blue '],['綠色','Green '],['橘色','Orange '],['褐色','Brown '],['棕色','Brown '],['紫色','Purple '],['灰色','Gray '],['黑色','Black '],['透明','Clear '],['藍','Blue'],['粉','Pink'],['白','White'],['黃','Yellow'],['紅','Red'],['綠','Green'],['橘','Orange'],['八角形','octagonal '],['橢圓形','oval '],['長條形','oblong '],['長圓形','oblong '],['圓柱形','cylindrical '],['圓形','round '],['三角形','triangular '],['長方形','rectangular '],['正方形','square '],['方形','square '],['菱形','diamond '],['持續性藥效膜衣錠','extended-release tablet'],['膜衣錠','film-coated tablet'],['口溶錠','orally disintegrating tablet'],['腸溶錠','enteric tablet'],['咀嚼錠','chewable tablet'],['膠囊劑','capsule'],['膠囊','capsule'],['錠劑','tablet'],['錠','tablet'],['液劑','solution'],['乳膏劑','cream'],['軟膏','ointment'],['、有刻痕',', scored'],['有刻痕','scored'],['刻字：','Imprint: '],['刻字:','Imprint: '],['／','/'],['、',', ']],
+        vi: [['白橘雙色','Trắng/Cam '],['淡黃色','Vàng nhạt '],['粉紅色','Hồng '],['白色','Trắng '],['黃色','Vàng '],['紅色','Đỏ '],['藍色','Xanh dương '],['綠色','Xanh lá '],['橘色','Cam '],['褐色','Nâu '],['棕色','Nâu '],['紫色','Tím '],['灰色','Xám '],['黑色','Đen '],['透明','Trong suốt '],['藍','Xanh'],['粉','Hồng'],['白','Trắng'],['黃','Vàng'],['紅','Đỏ'],['綠','Xanh lá'],['橘','Cam'],['八角形','bát giác '],['橢圓形','bầu dục '],['長條形','thuôn dài '],['長圓形','thuôn dài '],['圓柱形','hình trụ '],['圓形','tròn '],['三角形','tam giác '],['長方形','chữ nhật '],['正方形','vuông '],['方形','vuông '],['菱形','hình thoi '],['持續性藥效膜衣錠','viên nén phóng thích kéo dài'],['膜衣錠','viên nén bao phim'],['口溶錠','viên ngậm tan'],['腸溶錠','viên bao tan trong ruột'],['咀嚼錠','viên nhai'],['膠囊劑','viên nang'],['膠囊','viên nang'],['錠劑','viên nén'],['錠','viên'],['液劑','dung dịch'],['乳膏劑','kem bôi'],['軟膏','thuốc mỡ'],['、有刻痕',', có rãnh bẻ'],['有刻痕','có rãnh bẻ'],['刻字：','Ký hiệu: '],['刻字:','Ký hiệu: '],['／','/'],['、',', ']],
+        id: [['白橘雙色','Putih/Oranye '],['淡黃色','Kuning muda '],['粉紅色','Merah muda '],['白色','Putih '],['黃色','Kuning '],['紅色','Merah '],['藍色','Biru '],['綠色','Hijau '],['橘色','Oranye '],['褐色','Cokelat '],['棕色','Cokelat '],['紫色','Ungu '],['灰色','Abu-abu '],['黑色','Hitam '],['透明','Bening '],['藍','Biru'],['粉','Merah muda'],['白','Putih'],['黃','Kuning'],['紅','Merah'],['綠','Hijau'],['橘','Oranye'],['八角形','segi delapan '],['橢圓形','oval '],['長條形','lonjong '],['長圓形','lonjong '],['圓柱形','silinder '],['圓形','bulat '],['三角形','segitiga '],['長方形','persegi panjang '],['正方形','persegi '],['方形','kotak '],['菱形','wajik '],['持續性藥效膜衣錠','tablet lepas lambat'],['膜衣錠','tablet salut selaput'],['口溶錠','tablet larut mulut'],['腸溶錠','tablet salut enterik'],['咀嚼錠','tablet kunyah'],['膠囊劑','kapsul'],['膠囊','kapsul'],['錠劑','tablet'],['錠','tablet'],['液劑','larutan'],['乳膏劑','krim'],['軟膏','salep'],['、有刻痕',', bergaris belah'],['有刻痕','bergaris belah'],['刻字：','Tulisan: '],['刻字:','Tulisan: '],['／','/'],['、',', ']],
+        th: [['白橘雙色','สีขาว/ส้ม '],['淡黃色','สีเหลืองอ่อน '],['粉紅色','สีชมพู '],['白色','สีขาว '],['黃色','สีเหลือง '],['紅色','สีแดง '],['藍色','สีฟ้า '],['綠色','สีเขียว '],['橘色','สีส้ม '],['褐色','สีน้ำตาล '],['棕色','สีน้ำตาล '],['紫色','สีม่วง '],['灰色','สีเทา '],['黑色','สีดำ '],['透明','ใส '],['藍','สีฟ้า'],['粉','สีชมพู'],['白','สีขาว'],['黃','สีเหลือง'],['紅','สีแดง'],['綠','สีเขียว'],['橘','สีส้ม'],['八角形','แปดเหลี่ยม '],['橢圓形','วงรี '],['長條形','ทรงรี '],['長圓形','ทรงรี '],['圓柱形','ทรงกระบอก '],['圓形','ทรงกลม '],['三角形','สามเหลี่ยม '],['長方形','สี่เหลี่ยมผืนผ้า '],['正方形','สี่เหลี่ยมจัตุรัส '],['方形','สี่เหลี่ยม '],['菱形','ข้าวหลามตัด '],['持續性藥效膜衣錠','ยาเม็ดออกฤทธิ์เนิ่น'],['膜衣錠','ยาเม็ดเคลือบฟิล์ม'],['口溶錠','ยาเม็ดละลายในปาก'],['腸溶錠','ยาเม็ดเคลือบแตกตัวในลำไส้'],['咀嚼錠','ยาเม็ดเคี้ยว'],['膠囊劑','แคปซูล'],['膠囊','แคปซูล'],['錠劑','ยาเม็ด'],['錠','ยาเม็ด'],['液劑','ยาน้ำ'],['乳膏劑','ยาครีม'],['軟膏','ยาขี้ผึ้ง'],['、有刻痕',' มีรอยหักแบ่ง'],['有刻痕','มีรอยหักแบ่ง'],['刻字：','อักษรบนเม็ด: '],['刻字:','อักษรบนเม็ด: '],['／','/'],['、',', ']]
       };
       let out = String(text);
       if (wordMap[lang]) {
@@ -3489,13 +3503,19 @@
       const isValid = v => v && !/^(?:none|null|undefined|n\/a|無|-)$/i.test(String(v).trim());
       const parts = [];
       if (isValid(d.color)) {
-        const colors = String(d.color).split(/[;；,、\/]+/).map(x => x.trim()).filter(isValid);
+        const colors = [...new Set(String(d.color).split(/[;；,、\/]+/).map(x => x.trim()).filter(isValid))];
         if (colors.length) {
           const joined = colors.join(' / ');
           parts.push(joined.endsWith('色') ? joined : (joined + '色'));
         }
       }
-      if (isValid(d.shape)) parts.push(String(d.shape).trim());
+      {
+        // 形狀：先套用已核對照片的更正；食藥署「四邊形」實際多為長條方錠，顯示為長方形
+        const fixLid = String((d && (d.license_id || d.licenseId)) || '').normalize('NFKC').trim();
+        const sh = (typeof RX_OFFICIAL_SHAPE_FIX !== 'undefined' && RX_OFFICIAL_SHAPE_FIX[fixLid])
+          || [...new Set(String(d.shape || '').split(/;;;/).map(x => x.trim()).filter(isValid))].join(' / ');
+        if (isValid(sh)) parts.push(sh.replace(/四邊形/g, '長方形'));
+      }
       const imprints = [d.imprint_1, d.imprint_2].map(x => String(x || '').trim()).filter(isValid);
       if (imprints.length) parts.push('刻字：' + imprints.join(' / '));
       return cleanAppearanceStr(parts.join('、') || (isValid(d.dosage_form) ? d.dosage_form : ''));
@@ -3533,15 +3553,34 @@
     // 「需要時」類用語（PRN）。可以和時段並存，例如「睡前需要時吃半顆」
     const RX_PRN_RE = /需要時|必要時|有需要|痛時|不適時|睡不著|失眠時|發燒時|喘時|胸痛時|\bprn\b/i;
     // 從一段處方文字解析時段（與匯入時的規則相同）；回傳 slot 編號陣列（0–6），可能為空
+    // 這一段處方是不是「飯前」：飯前、餐前、早餐前、三餐前、空腹都算（「睡前」不算）
+    function rxSegIsAC(seg) {
+      const t = String(seg || '').replace(/睡前/g, '睡＿');
+      return /飯前|餐前|食前|空腹|\bac\b/i.test(t) && !/飯後|餐後|食後|\bpc\b/i.test(t);
+    }
+    // 逐餐判斷前後：在含有該餐字樣的子句裡，往後找第一個「前／後／時／空腹」
+    // 例：「早晚餐前」→ 早、晚都是前；「早餐前 1 顆、晚餐後 1 顆」→ 早前、晚後
+    function rxMealIsAC(seg, mealRe) {
+      const t = String(seg || '').replace(/睡前/g, '睡＿');
+      const globalAC = rxSegIsAC(t);
+      for (const c of t.split(/[，,、；;。\n]|及|和|與|並且/)) {
+        const m = c.match(mealRe);
+        if (!m) continue;
+        const q = c.slice(m.index).match(/空腹|前|後|時|隨餐|配餐/);
+        if (q) return q[0] === '前' || q[0] === '空腹';
+        return /空腹/.test(c) || globalAC;
+      }
+      return globalAC;
+    }
     function rxUsageSegmentSlots(seg) {
       seg = String(seg || '');
-      const isAC = /飯前|空腹/.test(seg);
+      const isAC = rxSegIsAC(seg);
       const hasBedtime = /睡前/.test(seg);
       const hasExplicitEvening = /晚餐|晚飯|早晚|三餐/.test(seg);
       const out = [];
-      if (/早|三餐/.test(seg)) out.push(isAC ? '0' : '1');
-      if (/午|中/.test(seg) || /三餐/.test(seg)) out.push(isAC ? '2' : '3');
-      if (hasExplicitEvening || (/晚/.test(seg) && !hasBedtime)) out.push(isAC ? '4' : '5');
+      if (/早|三餐/.test(seg)) out.push(rxMealIsAC(seg, /早|三餐/) ? '0' : '1');
+      if (/午|中/.test(seg) || /三餐/.test(seg)) out.push(rxMealIsAC(seg, /午|中午|三餐/) ? '2' : '3');
+      if (hasExplicitEvening || (/晚/.test(seg) && !hasBedtime)) out.push(rxMealIsAC(seg, /晚|三餐/) ? '4' : '5');
       if (hasBedtime) out.push('6');
       // 只寫次數、沒寫時段（每天四次、每天三次、每天兩次）：依次數攤到餐次，不可以落回「每日一次」
       if (!out.length) {
@@ -4011,6 +4050,72 @@
       return `${r.name}：${st}${unverified}｜${adv}（目前 ${h.mLbl}）`;
     }
 
+    // =========================================================================
+    // 同成分併用審核：藥師核對處方目的、總劑量、頻次、服藥時間後，可把「重複用藥」轉為「已核對：合理併用」
+    // ・只解除這一組的同成分警示，其他 Beers／交互作用警示照常
+    // ・同一組藥的品項、劑量、頻次或時段有變動，核對自動失效，重新跳回待確認
+    // =========================================================================
+    let dupReviews = {};        // groupKey -> { fp, at, note, checks, names }
+    let dupReviewLog = [];      // { at, action: 'confirm'|'undo'|'invalidated', names, note }
+    let latestDupReviewed = []; // 本次檢核中「已核對」的組別（顯示用）
+    const DUP_REVIEW_CHECKS = ['處方目的（刻意搭配，非跨院重複）', '每日總劑量合理', '服用頻次', '服藥時間（各自時段已排好）'];
+    function rxDupMedIdentity(m) {
+      return String(m.licenseId || (m.nhiCodes && m.nhiCodes[0]) || m.nameZh || m.nameEn || m.id || '').normalize('NFKC').trim();
+    }
+    function rxDupGroupKey(meds) { return meds.map(rxDupMedIdentity).sort().join('｜'); }
+    function rxDupFingerprint(meds) {
+      return meds.map(m => {
+        const r = m.rx || {};
+        const rows = (r.rows || []).map(x => [x.slot, x.qty, x.unit, x.extra].map(v => String(v ?? '')).join('/')).join(';');
+        return [rxDupMedIdentity(m), String(m.usage || '').trim(), r.freq || '', r.customFreq || '', rows].join('#');
+      }).sort().join('||');
+    }
+    function rxDupNames(meds) { return meds.map(x => x.nameZh || x.nameEn || x.generic || '未命名'); }
+    function rxDupTimeStr(t) {
+      const d = new Date(t); const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function confirmDupReview(key, btn) {
+      const box = btn && btn.closest('.dup-review-box');
+      const checks = box ? [...box.querySelectorAll('input[type=checkbox]')] : [];
+      if (checks.length && checks.some(c => !c.checked)) {
+        alert('請先逐項勾選：處方目的、每日總劑量、服用頻次、服藥時間，都核對完才能標示為合理併用。');
+        return;
+      }
+      const note = box ? String(box.querySelector('input[type=text]')?.value || '').trim() : '';
+      const a = (latestBeersAlerts || []).find(x => x.dupKey === key);
+      if (!a) return;
+      const meds = (a.medIds || []).map(id => medList.find(m => m.id === id)).filter(Boolean);
+      const names = rxDupNames(meds);
+      dupReviews[key] = { fp: rxDupFingerprint(meds), at: Date.now(), note, checks: DUP_REVIEW_CHECKS.slice(), names };
+      dupReviewLog.push({ at: Date.now(), action: 'confirm', names, note });
+      runBeersAndRender();
+    }
+    function undoDupReview(key) {
+      const r = dupReviews[key];
+      if (!r) return;
+      if (!confirm('要取消這組的「合理併用」核對嗎？警示會回到待確認狀態。')) return;
+      dupReviewLog.push({ at: Date.now(), action: 'undo', names: r.names, note: '' });
+      delete dupReviews[key];
+      runBeersAndRender();
+    }
+    // 藥品編輯（劑量、頻次、時段）不一定會重跑安全檢核；每次重畫用藥清單時順便檢查已核對的組別有沒有被改過
+    let _dupRecheckBusy = false;
+    function rxRecheckDupReviews() {
+      if (_dupRecheckBusy || !latestDupReviewed.length) return;
+      const changed = latestDupReviewed.some(g => {
+        const meds = g.medIds.map(id => medList.find(m => m.id === id));
+        return meds.some(m => !m) || rxDupFingerprint(meds) !== (dupReviews[g.key] || {}).fp;
+      });
+      if (!changed) return;
+      _dupRecheckBusy = true;
+      try {
+        runBeersCriteria2023();
+        if (typeof syncFinalNotesIfAuto === 'function') syncFinalNotesIfAuto();
+      } finally { _dupRecheckBusy = false; }
+    }
+    function unreviewedDupAlerts() { return (latestBeersAlerts || []).filter(a => a.level === 'dup'); }
+
     function runBeersCriteria2023() {
       const age = parseFloat(document.getElementById('p_age').value) || 0;
       const sex = document.getElementById('p_sex').value;
@@ -4057,25 +4162,59 @@
           genericBucket.get(ng).push(m);
         }
       }
+      // 同一組藥品重複的成分合併成一張卡（例：美道普兩顆 → Levodopa＋Benserazide 一張，不要拆兩張）
+      const dupGroups = new Map(); // medId 組合 -> { meds, ings }
       for (const [ng, dupMeds] of genericBucket.entries()) {
-        if (dupMeds.length >= 2) {
-          const niceIng = formatGenericDisplayName(ng);
-          const namesDesc = dupMeds.map((x, idx) => {
-            const nm = x.nameZh || x.nameEn || x.generic || '未命名';
-            const comboNote = x.isCombo ? '（複方）' : '';
-            return `「${nm}」${comboNote}`;
-          }).join(' ＋ ');
-          const hasComboInvolved = dupMeds.some(x => x.isCombo);
-          addAlert(
-            'dup',
-            '重複用藥',
-            `重複主成分：${niceIng}（共 ${dupMeds.length} 項品項含相同學名）`,
-            `涉及藥品：${namesDesc}。${hasComboInvolved ? '其中包含複方藥品，容易忽略重複成分！' : '即使商品名或劑量不同，仍屬相同有效成分，併用可能導致劑量過高或副作用加倍。'}`,
-            '請核對是否為跨院／跨科重複開立、或醫師刻意以不同劑量組合調配；若屬重複處方請聯繫醫師整合，切勿讓病人重複吞服。',
-            dupMeds.map(x => x.id)
-          );
+        if (dupMeds.length < 2) continue;
+        const key = dupMeds.map(x => x.id).sort().join('|');
+        if (!dupGroups.has(key)) dupGroups.set(key, { meds: dupMeds, ings: [] });
+        dupGroups.get(key).ings.push(formatGenericDisplayName(ng));
+      }
+      const reviewedNow = [];
+      for (const { meds: dupMeds, ings } of dupGroups.values()) {
+        const niceIng = ings.join(' ＋ ');
+        const dupKey = rxDupGroupKey(dupMeds);
+        const dupFp = rxDupFingerprint(dupMeds);
+        const review = dupReviews[dupKey];
+        let reviewStale = false;
+        if (review && review.fp === dupFp) {
+          reviewedNow.push({ key: dupKey, medIds: dupMeds.map(x => x.id), ings: niceIng, names: rxDupNames(dupMeds), review });
+          continue; // 已核對：不列入重複用藥警示（其他 Beers 警示不受影響）
+        }
+        if (review) {
+          // 品項／劑量／頻次／時段變了：核對失效，重新審核
+          dupReviewLog.push({ at: Date.now(), action: 'invalidated', names: rxDupNames(dupMeds), note: '藥品、劑量、頻次或服藥時間已變更' });
+          delete dupReviews[dupKey];
+          reviewStale = true;
+        }
+        const namesDesc = dupMeds.map(x => {
+          const nm = x.nameZh || x.nameEn || x.generic || '未命名';
+          return `「${nm}」${x.isCombo ? '（複方）' : ''}${rxIsModifiedRelease(x) ? '（長效）' : ''}`;
+        }).join(' ＋ ');
+        const hasComboInvolved = dupMeds.some(x => x.isCombo);
+        // 長效＋速效同成分併用（例：Madopar HBS ＋ Madopar、Sinemet CR ＋ Sinemet）多為醫師刻意搭配
+        const mrCount = dupMeds.filter(rxIsModifiedRelease).length;
+        const isMrIrPair = mrCount > 0 && mrCount < dupMeds.length;
+        const before = alerts.length;
+        addAlert(
+          'dup',
+          isMrIrPair ? '重複用藥・長短效併用' : '重複用藥',
+          `${isMrIrPair ? '長效＋速效併用' : '重複主成分'}：${niceIng}（共 ${dupMeds.length} 項品項含相同學名）`,
+          isMrIrPair
+            ? `涉及藥品：${namesDesc}。同成分的長效劑型與速效劑型一起開立，臨床上常是刻意搭配（例如巴金森氏症以速效應付「藥效減退」、長效維持夜間），不一定是重複處方。`
+            : `涉及藥品：${namesDesc}。${hasComboInvolved ? '其中包含複方藥品，容易忽略重複成分！' : '即使商品名或劑量不同，仍屬相同有效成分，併用可能導致劑量過高或副作用加倍。'}`,
+          isMrIrPair
+            ? '請確認兩者是否出自同一位醫師的同一張處方、每日總量是否合理、服用時間是否分開；若是不同醫院分別開立，才需聯繫醫師整合。衛教單不會叫長輩停用其中一種，只提醒兩種都要照時間吃、不要自己加量。'
+            : '請核對是否為跨院／跨科重複開立、或醫師刻意以不同劑量組合調配；若屬重複處方請聯繫醫師整合，切勿讓病人重複吞服。',
+          dupMeds.map(x => x.id)
+        );
+        if (alerts[before]) {
+          if (isMrIrPair) alerts[before].intentional = true;
+          alerts[before].dupKey = dupKey;
+          alerts[before].reviewStale = reviewStale;
         }
       }
+      latestDupReviewed = reviewedNow;
 
       // 若年齡 < 65，先顯示提示但仍允許檢視（可讓藥師預先評估）
       if (age > 0 && age < 65 && medList.length > 0) {
@@ -4411,12 +4550,27 @@
       }
 
       const dupCnt = alerts.filter(a => a.level === 'dup').length;
+      const okCnt = latestDupReviewed.length;
+      const reviewedHtml = latestDupReviewed.map(g => {
+        const r = g.review;
+        const logs = dupReviewLog.filter(l => l.names.join('|') === g.names.join('|')).slice(-3)
+          .map(l => `${rxDupTimeStr(l.at)} ${({ confirm: '核對為合理併用', undo: '取消核對', invalidated: '處方變更，核對失效' })[l.action]}${l.note ? '（' + escapeHtml(l.note) + '）' : ''}`).join('<br>');
+        return `
+          <div class="beers-alert dupok">
+            <div><span class="beers-tag dupok">已核對：合理併用</span><strong>同成分：${escapeHtml(g.ings)}</strong></div>
+            <div style="margin-top:3px; color:#374151;">• 涉及藥品：${g.names.map(n => '「' + escapeHtml(n) + '」').join(' ＋ ')}</div>
+            <div style="color:#15803D; font-weight:600;">• 已確認：${escapeHtml((r.checks || []).join('、'))}${r.note ? '；備註：' + escapeHtml(r.note) : ''}</div>
+            <div class="dup-log">核決紀錄：<br>${logs || rxDupTimeStr(r.at) + ' 核對為合理併用'}</div>
+            <div class="dup-review-actions"><span style="font-size:11.5px;color:#6B7280;">藥卡會印中性提醒；藥品、劑量、頻次或時間變更時會自動重新審核。</span>
+              <button type="button" class="dup-review-btn ghost" onclick="undoDupReview(${escapeHtml(JSON.stringify(g.key))})">取消核對</button></div>
+          </div>`;
+      }).join('');
       const avoidCnt = alerts.filter(a => a.level === 'avoid').length;
       const cautionCnt = alerts.filter(a => a.level === 'caution').length;
       const totalAlerts = alerts.length;
 
       if (!totalAlerts) {
-        badge.textContent = '✅ 無重複／無 Beers 警示';
+        badge.textContent = okCnt ? `✅ 無待處理警示｜已核對合理併用 ${okCnt} 組` : '✅ 無重複／無 Beers 警示';
         badge.style.color = 'var(--ok-text)';
         if (tabBadge) {
           tabBadge.style.display = 'inline-flex';
@@ -4431,7 +4585,9 @@
           quickAction.textContent = '檢視 →';
         }
         if (filterBar) filterBar.style.display = 'none';
-        container.innerHTML = '<div class="beers-summary-ok">✅ 目前清單中的 ' + medList.length + ' 種藥品，未檢出同學名重複用藥，亦未觸發 2023 AGS Beers Criteria 警示。</div>';
+        container.innerHTML = (okCnt
+          ? '<div class="beers-summary-ok">✅ 目前清單中的 ' + medList.length + ' 種藥品沒有待處理的警示；同成分用藥已由藥師核對為合理併用。</div>'
+          : '<div class="beers-summary-ok">✅ 目前清單中的 ' + medList.length + ' 種藥品，未檢出同學名重複用藥，亦未觸發 2023 AGS Beers Criteria 警示。</div>') + reviewedHtml;
         return;
       }
 
@@ -4439,6 +4595,7 @@
       if (dupCnt > 0) badgeParts.push(`🟣 重複用藥 ${dupCnt} 項`);
       if (avoidCnt > 0) badgeParts.push(`🔴 建議避免 ${avoidCnt} 項`);
       if (cautionCnt > 0) badgeParts.push(`🟡 謹慎 ${cautionCnt} 項`);
+      if (okCnt > 0) badgeParts.push(`✅ 已核對併用 ${okCnt} 組`);
       const summaryLine = badgeParts.join(' ｜ ');
 
       badge.textContent = summaryLine;
@@ -4463,7 +4620,7 @@
         const btnAvoid = filterBar.querySelector('[data-filter="avoid"]');
         const btnCaution = filterBar.querySelector('[data-filter="caution"]');
         if (btnAll) btnAll.textContent = `全部 (${totalAlerts})`;
-        if (btnDup) { btnDup.textContent = `🟣 重複用藥 (${dupCnt})`; btnDup.style.display = dupCnt ? 'inline-block' : 'none'; }
+        if (btnDup) { btnDup.textContent = okCnt ? `🟣 重複用藥 (待核對 ${dupCnt}｜已核對 ${okCnt})` : `🟣 重複用藥 (${dupCnt})`; btnDup.style.display = (dupCnt || okCnt) ? 'inline-block' : 'none'; }
         if (btnAvoid) { btnAvoid.textContent = `🔴 建議避免 (${avoidCnt})`; btnAvoid.style.display = avoidCnt ? 'inline-block' : 'none'; }
         if (btnCaution) { btnCaution.textContent = `🟡 謹慎 (${cautionCnt})`; btnCaution.style.display = cautionCnt ? 'inline-block' : 'none'; }
       }
@@ -4471,20 +4628,40 @@
       const visibleAlerts = currentBeersFilter === 'all'
         ? alerts
         : alerts.filter(a => a.level === currentBeersFilter);
-      const listToShow = visibleAlerts.length ? visibleAlerts : alerts;
+      const listToShow = (visibleAlerts.length || (currentBeersFilter === 'dup' && okCnt)) ? visibleAlerts : alerts;
+      const showReviewed = currentBeersFilter === 'all' || currentBeersFilter === 'dup';
 
       container.innerHTML = listToShow.map(a => {
         const tagClass = a.level === 'dup' ? 'dup' : (a.tableTag.includes('Table 5') ? 'ddi' : (a.tableTag.includes('Table 6') ? 'renal' : a.level));
         const detailHtml = a.detail ? `<div style="margin-top:3px; color:#374151;">• 說明：${escapeHtml(a.detail).replace(/\n/g, '<br>')}</div>` : '';
         const adviceHtml = a.advice ? `<div style="color:var(--primary-dark); font-weight:600;">• 藥師建議：${escapeHtml(a.advice)}</div>` : '';
+        let reviewHtml = '';
+        if (a.level === 'dup' && a.dupKey) {
+          const k = escapeHtml(JSON.stringify(a.dupKey));
+          reviewHtml = `
+            ${a.reviewStale ? '<div class="dup-stale">⚠️ 這組先前已核對為合理併用，但藥品、劑量、頻次或服藥時間已變更，請重新核對。</div>' : ''}
+            <details class="dup-review">
+              <summary>✓ 確認合理併用，保留藥卡</summary>
+              <div class="dup-review-box">
+                <div style="font-weight:600; margin-bottom:3px;">請逐項核對後勾選：</div>
+                ${DUP_REVIEW_CHECKS.map(c => `<label><input type="checkbox"> ${escapeHtml(c)}</label>`).join('')}
+                <input type="text" placeholder="核對備註（選填）：例如 HBS 睡前維持夜間、速效白天應付 wearing-off">
+                <div class="dup-review-actions">
+                  <button type="button" class="dup-review-btn" onclick="confirmDupReview(${k}, this)">確認：合理併用</button>
+                  <span style="font-size:11.5px;color:#6B7280;">只解除這組同成分提醒，其他用藥安全警示照常保留。</span>
+                </div>
+              </div>
+            </details>`;
+        }
         return `
           <div class="beers-alert ${a.level}">
             <div><span class="beers-tag ${tagClass}">${escapeHtml(a.tableTag)}</span><strong>${escapeHtml(a.title)}</strong></div>
             ${detailHtml}
             ${adviceHtml}
+            ${reviewHtml}
           </div>
         `;
-      }).join('');
+      }).join('') + (showReviewed ? reviewedHtml : '');
     }
 
     let followUpEditedByUser = false;
@@ -4560,12 +4737,19 @@
     }
 
     // 某顆藥的照護類別（依左側檢核結果）；回傳 { cats: [...], dupWith: [藥名] }
+    // 長效／緩釋劑型（持續性藥效、HBS、CR、SR、ER、XR…）
+    function rxIsModifiedRelease(m) {
+      const t = `${m?.nameZh || ''} ${m?.nameEn || ''} ${m?.dosageForm || ''}`;
+      return /持續性|長效|緩釋|控釋|延長釋放|徐放|持續釋放|延釋/.test(t)
+        || /(?<![a-z])(?:HBS|CR|SR|ER|XR|XL|LA|MR|ZOK|OROS|retard|depot|prolonged|extended|sustained|controlled)(?![a-z])/i.test(t);
+    }
     function rxMedCare(m, lang = 'zh') {
       const cats = new Set();
       const dupWith = new Set();
       (latestBeersAlerts || []).forEach(a => {
         if (!(a.medIds || []).includes(m.id)) return;
         if (a.level === 'dup') {
+          if (a.intentional) return; // 長效＋速效刻意搭配：不叫長輩「不要重複吃」
           cats.add('dup');
           a.medIds.filter(id => id !== m.id).forEach(id => { const o = medList.find(x => x.id === id); if (o) dupWith.add(rxShortName(o, lang)); });
           return;
@@ -5822,6 +6006,7 @@
       const comorb = document.getElementById('comorbDetails');
       if (comorb) comorb.open = false;
       currentBeersFilter = 'all';
+      dupReviews = {}; dupReviewLog = []; latestDupReviewed = [];
       clearPatientInfo(); // 內含重新檢核與重繪
       setPrintLang('zh');
     }
@@ -5955,6 +6140,7 @@
     }
 
     function renderMedEditorList() {
+      rxRecheckDupReviews();
       const box = document.getElementById('medEditorList');
       document.getElementById('medListCount').textContent = medList.length;
       const tabMedCnt = document.getElementById('tabMedsCount');
@@ -9792,7 +9978,8 @@ ${JSON.stringify(items)}
         ['六邊形', /六角形|六邊形|hexagonal/i],
         ['五邊形', /五角形|五邊形|pentagonal/i],
         ['三角形', /三角形|三角錠|triangular/i],
-        ['四邊形', /正方形|四方形|四邊形|方形|長方形|矩形|四角形|square|rectangular/i],
+        ['正方形', /正方形|四方形|square/i],
+        ['四邊形', /四邊形|方形|長方形|矩形|四角形|rectangular/i],
         ['菱形', /菱形|diamond/i],
         ['長形', /長橢圓形|長條形|長圓形|長圓柱形|圓柱形|桿狀|膠囊形錠|膠囊形膜衣|膠囊狀膜衣|膠囊狀錠|膠囊形狀|膠囊形雙凸|膠囊形藥錠|長形|caplet|oblong/i],
         ['橢圓形', /橢圓形|橢圓|卵圓形|卵形|蛋形|鵝蛋形|鵝卵形|杏仁形|杏仁狀|橄欖形|心形|水滴形|梨形|蘋果形|淚珠形|瓜子形|oval|olive/i],
@@ -9866,6 +10053,13 @@ ${JSON.stringify(items)}
       return null;
     }
 
+    // 食藥署 42_5 外觀資料與官方外觀照片不符的品項（逐張看過照片）
+    // 另：食藥署的「四邊形」多半是長條方錠（例如 Zolpidem、Ezetimibe），所以畫成長方形
+    const RX_OFFICIAL_SHAPE_FIX = {
+      '衛署藥輸字第021531號': '橢圓形', // 使蒂諾斯 Stilnox 10mg：登錄八邊形，照片為長橢圓錠
+      '衛署藥製字第057306號': '橢圓形', // 柔拍 Zolpidem "CYH"：登錄四邊形，照片為長橢圓錠
+      '衛署藥製字第057975號': '圓形'    // 永立膜衣錠：登錄八邊形，照片為圓形
+    };
     function rxAppearanceSource(m) {
       // 1. 藥師自訂外觀
       const manual = String(m.rxAppearanceManual || '').trim();
@@ -9877,7 +10071,9 @@ ${JSON.stringify(items)}
         // 食藥署外觀資料的顏色只寫單字（綠;;;白、黃、藍綠），要補上「色」才認得；形狀取第一個
         const colorWords = String(oa.color || '').split(/;;;|[、,，/]/).map(x => x.trim()).filter(Boolean)
           .map(x => /色$|透明/.test(x) ? x : x + '色');
-        const shapeWord = String(oa.shape || '').split(';;;')[0].trim();
+        // 食藥署外觀資料少數形狀登錄有誤（已對照官方外觀照片），以照片為準
+        const fixLid = String(m.licenseId || '').normalize('NFKC').trim();
+        const shapeWord = RX_OFFICIAL_SHAPE_FIX[fixLid] || String(oa.shape || '').split(';;;')[0].trim();
         const metaDesc = [colorWords.join('、'), shapeWord].filter(Boolean).join(' ');
         const parsedMeta = rxParseAppearance(metaDesc, m);
         if (parsedMeta) {
@@ -9983,7 +10179,8 @@ ${JSON.stringify(items)}
         '圓形':'<circle cx="32" cy="20" r="15"/>',
         '橢圓形':'<ellipse cx="32" cy="20" rx="27" ry="13"/>',
         '膠囊':'<rect x="5" y="8" width="54" height="24" rx="12"/>',
-        '四邊形':'<rect x="15" y="3" width="34" height="34" rx="4"/>',
+        '正方形':'<rect x="15" y="3" width="34" height="34" rx="4"/>',
+        '四邊形':'<rect x="6" y="9" width="52" height="22" rx="7"/>',
         '三角形':'<path d="M32 4 L57 34 H7 Z"/>',
         '五邊形':'<path d="M32 3 L54 17 L45 36 H19 L10 17 Z"/>',
         '六邊形':'<path d="M18 4 H46 L59 20 L46 36 H18 L5 20 Z"/>',
@@ -9997,7 +10194,7 @@ ${JSON.stringify(items)}
           isNonOral: false
         };
       }
-      const shapeNameZh = ss[0].replace('八邊形','八角形').replace('四邊形','方形').replace('長形','長條形');
+      const shapeNameZh = ss[0].replace('八邊形','八角形').replace('四邊形','長方形').replace('長形','長條形');
       let label = d.neutralColor
         ? (ss[0] === '膠囊' ? '膠囊' : `${shapeNameZh}錠`)
         : (cs.map(x => RX_COLOR_ZH[x] || x).join('/') + shapeNameZh);
@@ -10436,7 +10633,7 @@ ${JSON.stringify(items)}
         }
         const segSlots = rxUsageSegmentSlots(seg);
         if (RX_PRN_RE.test(seg) && !segSlots.length) segSlots.push('7');
-        if (!segSlots.length) segSlots.push(isNtgSublingual ? '7' : (spFreq && spFreq.noSlot ? '8' : '1'));
+        if (!segSlots.length) segSlots.push(isNtgSublingual ? '7' : (spFreq && spFreq.noSlot ? '8' : (rxSegIsAC(segText) ? '0' : '1')));
         return segSlots.map(sl => ({ slot: sl, qty, unit, extra: extraDefault }));
       };
 
@@ -10524,6 +10721,23 @@ ${JSON.stringify(items)}
       for (const v of [...Object.values(RX_FORM_CARE_TIPS), ...Object.values(RX_FORM_I18N)]) if (rxClauseKey(v.zh) === key) return v;
       for (const v of Object.values(SPECIAL_ALERT_I18N)) if (rxClauseKey(v.zh.text) === key) return { en: v.en.text, vi: v.vi.text, id: v.id.text, th: v.th.text };
       return null;
+    }
+
+    // 注意事項裡「寫死頻次或份量」的句子（每天固定時間吃、每天三次每次一錠…）會和實際處方打架，
+    // 用法一律以處方與時間表為準；但「每日最多 X」這類安全上限、量血壓／喝水等照護句保留
+    function rxIsScheduleClaim(text) {
+      const t = String(text || '');
+      if (/最多|最大|不超過|不要超過|勿超過|上限/.test(t)) return false;
+      return t.split(/[，,。；;！!]/).some(p => p.trim()
+        && !/切勿|不要|勿|別|非每|不是每|並非|量|測|檢查|喝足|喝水|多喝|水分|運動|刷牙|漱口|洗|清潔|追蹤|監測|記錄|回診/.test(p)
+        && /(?:每天|每日|天天|一天|一日|每週|每周|每晚|每早|每次|一次)[^，,。；;]*?(?:吃|服|塗|擦|抹|點|滴|噴|注射|貼|使用|喝|半\s*[粒顆錠片]|[一二兩三四五六1-6]\s*(?:次|粒|顆|錠|片|包|匙|滴|噴|下|毫升))|固定時間(?:吃|服)/.test(p));
+    }
+    // 不是每天吃的藥（每週、隔日、每 N 天、每月、Methotrexate）
+    function rxIsNonDaily(m) {
+      const r = (m && m.rx) || {};
+      if (['5', '6', '7', '8', '9', '10', '11'].includes(String(r.freq))) return true;
+      if (String(r.freq) === '12' && /每週|每周|每\s*\d+\s*(?:天|週|個月)|隔日|每月/.test(r.customFreq || '')) return true;
+      return /\bmethotrexate\b/i.test(`${m?.generic || ''} ${m?.nameEn || ''}`);
     }
 
     function rxBuildCleanDraftText(m, lang) {
@@ -11389,6 +11603,8 @@ ${JSON.stringify(items)}
       const processClause = (rawClause, catIdx = 4, medCtx = null, med = null) => {
         const clause = cleanMarkdownTablesToProse(rawClause).replace(/^[\s•・\-–—]+/, '').trim();
         if (!clause || clause.length < 3 || rxIsGarbledClinicalTableText(clause)) return;
+        // 不是每天吃的藥，任何「每天吃」的句子都不印
+        if (med && rxIsNonDaily(med) && rxIsScheduleClaim(clause)) return;
         let matchedAny = false;
         for (const th of RX_SEMANTIC_THEMES) {
           if (th.guard && medCtx && !th.guard(medCtx, clause)) continue;
@@ -11432,6 +11648,7 @@ ${JSON.stringify(items)}
           addFromText(autoDraft);
           m.counselingEntry.tips.forEach(tipObj => {
             if (!String(tipObj.zh || '').trim()) return;
+            if (rxIsScheduleClaim(tipObj.zh)) return; // 頻次與份量以處方為準
             const tTier = ['red', 'amber', 'green'].includes(tipObj.tier) ? tipObj.tier : 'amber';
             const { zh, en, vi, id, th } = tipObj;
             addItem(tTier, { zh, en, vi, id, th }, '', m);
@@ -11454,7 +11671,8 @@ ${JSON.stringify(items)}
       // 2. 依安全檢核於紅／綠區塊補上白話回診提醒（並避免與 lab_followup 重複兩條回診句）
       const egfrVal = parseFloat(document.getElementById('p_egfr')?.value);
       const hasRenalAlert = latestBeersAlerts.some(a => /腎功能/.test(a.tableTag)) || (!isNaN(egfrVal) && egfrVal < 60);
-      const hasDupAlert = latestBeersAlerts.some(a => a.level === 'dup');
+      const hasDupAlert = latestBeersAlerts.some(a => a.level === 'dup' && !a.intentional);
+      const hasMrIrPair = latestBeersAlerts.some(a => a.level === 'dup' && a.intentional);
       const hasBeersAvoid = latestBeersAlerts.some(a => a.level === 'avoid');
 
       const medsWhere = fn => meds.filter(fn);
@@ -11465,7 +11683,29 @@ ${JSON.stringify(items)}
           vi: 'Kiểm tra thuốc trùng: Mang tất cả túi thuốc cho bác sĩ/dược sĩ xem tránh uống trùng.',
           id: 'Cek obat ganda: Bawa semua obat ke dokter/apoteker agar tidak diminum ganda.',
           th: 'ตรวจยาซ้ำซ้อน: นำซองยาทั้งหมดให้แพทย์หรือเภสัชกรเช็กเพื่อไม่ให้กินซ้ำ'
-        }), 'dup_check', medsWhere(m => m.hasDuplicate));
+        }), 'dup_check', medsWhere(m => latestBeersAlerts.some(a => a.level === 'dup' && !a.intentional && (a.medIds || []).includes(m.id))));
+      }
+      if (hasMrIrPair) {
+        // 長效＋速效、尚未經藥師核對：不先替醫師下結論，只請長輩照藥袋吃、有疑問問藥師
+        const ids = new Set(latestBeersAlerts.filter(a => a.level === 'dup' && a.intentional).flatMap(a => a.medIds || []));
+        addItem('amber', ({
+          zh: '長效＋速效一起開：這兩種藥成分相同但作用快慢不同，請照藥袋上的時間吃，不要自己加量或停掉其中一種；有疑問請先問藥師。',
+          en: 'Long-acting + fast-acting: These share an ingredient but work at different speeds. Take them at the times on the bag; do not add doses or stop either one yourself, and ask your pharmacist if unsure.',
+          vi: 'Thuốc tác dụng dài + nhanh: Cùng hoạt chất nhưng tác dụng nhanh chậm khác nhau. Uống đúng giờ ghi trên túi thuốc, không tự tăng liều hay bỏ một loại; có thắc mắc hãy hỏi dược sĩ.',
+          id: 'Lepas lambat + cepat: Kandungannya sama tetapi kerjanya berbeda cepatnya. Minum sesuai jam di kantong obat, jangan menambah dosis atau menghentikan salah satunya sendiri; bila ragu tanya apoteker.',
+          th: 'ยาออกฤทธิ์นาน + ออกฤทธิ์เร็ว: ตัวยาเหมือนกันแต่ออกฤทธิ์เร็วช้าต่างกัน ให้กินตามเวลาบนซองยา ห้ามเพิ่มยาหรือหยุดยาตัวใดเอง หากสงสัยให้ถามเภสัชกร'
+        }), 'mr_ir_pair', medsWhere(m => ids.has(m.id)));
+      }
+      if (latestDupReviewed.length) {
+        // 藥師已核對為合理併用：中性、安全的衛教文字
+        const ids = new Set(latestDupReviewed.flatMap(g => g.medIds));
+        addItem('green', ({
+          zh: '這兩種藥含有相同成分，經醫療人員確認需搭配使用，請依指定時間及劑量服用，勿自行增減或停藥。',
+          en: 'These medicines contain the same ingredient and have been checked by your healthcare team to be used together. Take them at the set times and doses; do not change or stop them on your own.',
+          vi: 'Các thuốc này có cùng hoạt chất và đã được nhân viên y tế xác nhận cần dùng phối hợp. Hãy uống đúng giờ và đúng liều, không tự ý tăng giảm hay ngưng thuốc.',
+          id: 'Obat-obat ini mengandung zat yang sama dan sudah dipastikan oleh tenaga kesehatan perlu dipakai bersama. Minum sesuai jam dan dosis yang ditentukan; jangan menambah, mengurangi, atau menghentikan sendiri.',
+          th: 'ยาเหล่านี้มีตัวยาเดียวกัน และบุคลากรทางการแพทย์ยืนยันแล้วว่าต้องใช้ร่วมกัน ให้กินตามเวลาและขนาดที่กำหนด ห้ามเพิ่ม ลด หรือหยุดยาเอง'
+        }), 'dup_reviewed', medsWhere(m => ids.has(m.id)));
       }
 
       if (hasRenalAlert) {
@@ -11486,7 +11726,7 @@ ${JSON.stringify(items)}
         }), 'beers_followup');
       } else if (!seenThemes.has('lab_followup')) {
         addItem('green', ({
-          zh: '按時回診：每天照時間吃藥、定期回診，別自己去買成藥混著吃。',
+          zh: '按時回診：照醫師指示的時間吃藥、定期回診，別自己去買成藥混著吃。',
           en: 'Regular checkups: Take pills on time and ask before adding over-the-counter medicines.',
           vi: 'Tái khám đều đặn: Uống thuốc đúng giờ và không tự mua thuốc ngoài uống chung.',
           id: 'Kontrol teratur: Minum obat tepat waktu dan tanya dulu sebelum minum obat bebas.',
@@ -12342,6 +12582,8 @@ ${sourceText.slice(0, 4000)}`
       if (typeof flushPendingPreviewRender === 'function') flushPendingPreviewRender();
       const sheetTxt = document.getElementById('a4Preview')?.innerText || '';
       if (hasIdentifiers(sheetTxt) && !confirm('🔒 單張上有疑似身分證號、電話或 Email，建議先刪除再列印。\n\n仍要列印嗎？')) return;
+      const pendingDup = unreviewedDupAlerts();
+      if (pendingDup.length && !confirm(`還有 ${pendingDup.length} 組同成分用藥尚未核對：\n\n${pendingDup.slice(0, 4).map(a => '・' + a.title).join('\n')}\n\n藥卡會印出「待確認」的提醒。仍要列印嗎？`)) return;
       const left = untranslatedOnSheet();
       if (left.length && !confirm(`還有 ${left.length} 處內容尚未翻譯，會印出中文：\n\n${left.slice(0, 5).map(x => `・${x.name}：${x.text.slice(0, 30)}`).join('\n')}${left.length > 5 ? '\n…' : ''}\n\n仍要列印嗎？`)) return;
       window.print();
