@@ -2845,7 +2845,7 @@
 
     // 臨床檢核規則與版本常數（單一修改點，供免責聲明、設定頁與回報環境共用）
     const CLINICAL_RULE_VERSIONS = Object.freeze({
-      appVersion: 'CareRx-v63',
+      appVersion: 'CareRx-v64',
       beersCriteria: '2023 AGS Beers Criteria（Tables 2–7）',
       renalRulesChecked: '2026-12（70 品項規則庫）'
     });
@@ -3252,10 +3252,10 @@
     function translateAppearancePhrase(text, lang) {
       if (!text || lang === 'zh') return text;
       const wordMap = {
-        en: [['白橘雙色','White/Orange '],['淡黃色','Light yellow '],['粉紅色','Pink '],['白色','White '],['黃色','Yellow '],['紅色','Red '],['藍色','Blue '],['綠色','Green '],['橘色','Orange '],['褐色','Brown '],['棕色','Brown '],['紫色','Purple '],['灰色','Gray '],['黑色','Black '],['透明','Clear '],['藍','Blue'],['粉','Pink'],['白','White'],['黃','Yellow'],['紅','Red'],['綠','Green'],['橘','Orange'],['八角形','octagonal '],['橢圓形','oval '],['長條形','oblong '],['長圓形','oblong '],['圓柱形','cylindrical '],['圓形','round '],['三角形','triangular '],['長方形','rectangular '],['正方形','square '],['方形','square '],['菱形','diamond '],['持續性藥效膜衣錠','extended-release tablet'],['膜衣錠','film-coated tablet'],['口溶錠','orally disintegrating tablet'],['腸溶錠','enteric tablet'],['咀嚼錠','chewable tablet'],['膠囊劑','capsule'],['膠囊','capsule'],['錠劑','tablet'],['錠','tablet'],['液劑','solution'],['乳膏劑','cream'],['軟膏','ointment'],['、有刻痕',', scored'],['有刻痕','scored'],['刻字：','Imprint: '],['刻字:','Imprint: '],['／','/'],['、',', ']],
-        vi: [['白橘雙色','Trắng/Cam '],['淡黃色','Vàng nhạt '],['粉紅色','Hồng '],['白色','Trắng '],['黃色','Vàng '],['紅色','Đỏ '],['藍色','Xanh dương '],['綠色','Xanh lá '],['橘色','Cam '],['褐色','Nâu '],['棕色','Nâu '],['紫色','Tím '],['灰色','Xám '],['黑色','Đen '],['透明','Trong suốt '],['藍','Xanh'],['粉','Hồng'],['白','Trắng'],['黃','Vàng'],['紅','Đỏ'],['綠','Xanh lá'],['橘','Cam'],['八角形','bát giác '],['橢圓形','bầu dục '],['長條形','thuôn dài '],['長圓形','thuôn dài '],['圓柱形','hình trụ '],['圓形','tròn '],['三角形','tam giác '],['長方形','chữ nhật '],['正方形','vuông '],['方形','vuông '],['菱形','hình thoi '],['持續性藥效膜衣錠','viên nén phóng thích kéo dài'],['膜衣錠','viên nén bao phim'],['口溶錠','viên ngậm tan'],['腸溶錠','viên bao tan trong ruột'],['咀嚼錠','viên nhai'],['膠囊劑','viên nang'],['膠囊','viên nang'],['錠劑','viên nén'],['錠','viên'],['液劑','dung dịch'],['乳膏劑','kem bôi'],['軟膏','thuốc mỡ'],['、有刻痕',', có rãnh bẻ'],['有刻痕','có rãnh bẻ'],['刻字：','Ký hiệu: '],['刻字:','Ký hiệu: '],['／','/'],['、',', ']],
-        id: [['白橘雙色','Putih/Oranye '],['淡黃色','Kuning muda '],['粉紅色','Merah muda '],['白色','Putih '],['黃色','Kuning '],['紅色','Merah '],['藍色','Biru '],['綠色','Hijau '],['橘色','Oranye '],['褐色','Cokelat '],['棕色','Cokelat '],['紫色','Ungu '],['灰色','Abu-abu '],['黑色','Hitam '],['透明','Bening '],['藍','Biru'],['粉','Merah muda'],['白','Putih'],['黃','Kuning'],['紅','Merah'],['綠','Hijau'],['橘','Oranye'],['八角形','segi delapan '],['橢圓形','oval '],['長條形','lonjong '],['長圓形','lonjong '],['圓柱形','silinder '],['圓形','bulat '],['三角形','segitiga '],['長方形','persegi panjang '],['正方形','persegi '],['方形','kotak '],['菱形','wajik '],['持續性藥效膜衣錠','tablet lepas lambat'],['膜衣錠','tablet salut selaput'],['口溶錠','tablet larut mulut'],['腸溶錠','tablet salut enterik'],['咀嚼錠','tablet kunyah'],['膠囊劑','kapsul'],['膠囊','kapsul'],['錠劑','tablet'],['錠','tablet'],['液劑','larutan'],['乳膏劑','krim'],['軟膏','salep'],['、有刻痕',', bergaris belah'],['有刻痕','bergaris belah'],['刻字：','Tulisan: '],['刻字:','Tulisan: '],['／','/'],['、',', ']],
-        th: [['白橘雙色','สีขาว/ส้ม '],['淡黃色','สีเหลืองอ่อน '],['粉紅色','สีชมพู '],['白色','สีขาว '],['黃色','สีเหลือง '],['紅色','สีแดง '],['藍色','สีฟ้า '],['綠色','สีเขียว '],['橘色','สีส้ม '],['褐色','สีน้ำตาล '],['棕色','สีน้ำตาล '],['紫色','สีม่วง '],['灰色','สีเทา '],['黑色','สีดำ '],['透明','ใส '],['藍','สีฟ้า'],['粉','สีชมพู'],['白','สีขาว'],['黃','สีเหลือง'],['紅','สีแดง'],['綠','สีเขียว'],['橘','สีส้ม'],['八角形','แปดเหลี่ยม '],['橢圓形','วงรี '],['長條形','ทรงรี '],['長圓形','ทรงรี '],['圓柱形','ทรงกระบอก '],['圓形','ทรงกลม '],['三角形','สามเหลี่ยม '],['長方形','สี่เหลี่ยมผืนผ้า '],['正方形','สี่เหลี่ยมจัตุรัส '],['方形','สี่เหลี่ยม '],['菱形','ข้าวหลามตัด '],['持續性藥效膜衣錠','ยาเม็ดออกฤทธิ์เนิ่น'],['膜衣錠','ยาเม็ดเคลือบฟิล์ม'],['口溶錠','ยาเม็ดละลายในปาก'],['腸溶錠','ยาเม็ดเคลือบแตกตัวในลำไส้'],['咀嚼錠','ยาเม็ดเคี้ยว'],['膠囊劑','แคปซูล'],['膠囊','แคปซูล'],['錠劑','ยาเม็ด'],['錠','ยาเม็ด'],['液劑','ยาน้ำ'],['乳膏劑','ยาครีม'],['軟膏','ยาขี้ผึ้ง'],['、有刻痕',' มีรอยหักแบ่ง'],['有刻痕','มีรอยหักแบ่ง'],['刻字：','อักษรบนเม็ด: '],['刻字:','อักษรบนเม็ด: '],['／','/'],['、',', ']]
+        en: [['白橘雙色','White/Orange '],['淡黃色','Light yellow '],['粉紅色','Pink '],['白色','White '],['黃色','Yellow '],['紅色','Red '],['藍色','Blue '],['綠色','Green '],['橘色','Orange '],['褐色','Brown '],['棕色','Brown '],['紫色','Purple '],['灰色','Gray '],['黑色','Black '],['透明','Clear '],['藍','Blue'],['粉','Pink'],['白','White'],['黃','Yellow'],['紅','Red'],['綠','Green'],['橘','Orange'],['八角形','octagonal '],['橢圓形','oval '],['長條形','oblong '],['長圓形','oblong '],['圓柱形','cylindrical '],['圓形','round '],['三角形','triangular '],['長方形','rectangular '],['正方形','square '],['方形','square '],['菱形','diamond '],['持續性藥效膜衣錠','extended-release tablet'],['膜衣錠','film-coated tablet'],['口溶錠','orally disintegrating tablet'],['腸溶錠','enteric tablet'],['咀嚼錠','chewable tablet'],['膠囊形錠','capsule-shaped tablet'],['膠囊劑','capsule'],['膠囊','capsule'],['錠劑','tablet'],['錠','tablet'],['液劑','solution'],['乳膏劑','cream'],['軟膏','ointment'],['、有刻痕',', scored'],['有刻痕','scored'],['刻字：','Imprint: '],['刻字:','Imprint: '],['／','/'],['、',', ']],
+        vi: [['白橘雙色','Trắng/Cam '],['淡黃色','Vàng nhạt '],['粉紅色','Hồng '],['白色','Trắng '],['黃色','Vàng '],['紅色','Đỏ '],['藍色','Xanh dương '],['綠色','Xanh lá '],['橘色','Cam '],['褐色','Nâu '],['棕色','Nâu '],['紫色','Tím '],['灰色','Xám '],['黑色','Đen '],['透明','Trong suốt '],['藍','Xanh'],['粉','Hồng'],['白','Trắng'],['黃','Vàng'],['紅','Đỏ'],['綠','Xanh lá'],['橘','Cam'],['八角形','bát giác '],['橢圓形','bầu dục '],['長條形','thuôn dài '],['長圓形','thuôn dài '],['圓柱形','hình trụ '],['圓形','tròn '],['三角形','tam giác '],['長方形','chữ nhật '],['正方形','vuông '],['方形','vuông '],['菱形','hình thoi '],['持續性藥效膜衣錠','viên nén phóng thích kéo dài'],['膜衣錠','viên nén bao phim'],['口溶錠','viên ngậm tan'],['腸溶錠','viên bao tan trong ruột'],['咀嚼錠','viên nhai'],['膠囊形錠','viên nén hình con nhộng'],['膠囊劑','viên nang'],['膠囊','viên nang'],['錠劑','viên nén'],['錠','viên'],['液劑','dung dịch'],['乳膏劑','kem bôi'],['軟膏','thuốc mỡ'],['、有刻痕',', có rãnh bẻ'],['有刻痕','có rãnh bẻ'],['刻字：','Ký hiệu: '],['刻字:','Ký hiệu: '],['／','/'],['、',', ']],
+        id: [['白橘雙色','Putih/Oranye '],['淡黃色','Kuning muda '],['粉紅色','Merah muda '],['白色','Putih '],['黃色','Kuning '],['紅色','Merah '],['藍色','Biru '],['綠色','Hijau '],['橘色','Oranye '],['褐色','Cokelat '],['棕色','Cokelat '],['紫色','Ungu '],['灰色','Abu-abu '],['黑色','Hitam '],['透明','Bening '],['藍','Biru'],['粉','Merah muda'],['白','Putih'],['黃','Kuning'],['紅','Merah'],['綠','Hijau'],['橘','Oranye'],['八角形','segi delapan '],['橢圓形','oval '],['長條形','lonjong '],['長圓形','lonjong '],['圓柱形','silinder '],['圓形','bulat '],['三角形','segitiga '],['長方形','persegi panjang '],['正方形','persegi '],['方形','kotak '],['菱形','wajik '],['持續性藥效膜衣錠','tablet lepas lambat'],['膜衣錠','tablet salut selaput'],['口溶錠','tablet larut mulut'],['腸溶錠','tablet salut enterik'],['咀嚼錠','tablet kunyah'],['膠囊形錠','tablet bentuk kapsul'],['膠囊劑','kapsul'],['膠囊','kapsul'],['錠劑','tablet'],['錠','tablet'],['液劑','larutan'],['乳膏劑','krim'],['軟膏','salep'],['、有刻痕',', bergaris belah'],['有刻痕','bergaris belah'],['刻字：','Tulisan: '],['刻字:','Tulisan: '],['／','/'],['、',', ']],
+        th: [['白橘雙色','สีขาว/ส้ม '],['淡黃色','สีเหลืองอ่อน '],['粉紅色','สีชมพู '],['白色','สีขาว '],['黃色','สีเหลือง '],['紅色','สีแดง '],['藍色','สีฟ้า '],['綠色','สีเขียว '],['橘色','สีส้ม '],['褐色','สีน้ำตาล '],['棕色','สีน้ำตาล '],['紫色','สีม่วง '],['灰色','สีเทา '],['黑色','สีดำ '],['透明','ใส '],['藍','สีฟ้า'],['粉','สีชมพู'],['白','สีขาว'],['黃','สีเหลือง'],['紅','สีแดง'],['綠','สีเขียว'],['橘','สีส้ม'],['八角形','แปดเหลี่ยม '],['橢圓形','วงรี '],['長條形','ทรงรี '],['長圓形','ทรงรี '],['圓柱形','ทรงกระบอก '],['圓形','ทรงกลม '],['三角形','สามเหลี่ยม '],['長方形','สี่เหลี่ยมผืนผ้า '],['正方形','สี่เหลี่ยมจัตุรัส '],['方形','สี่เหลี่ยม '],['菱形','ข้าวหลามตัด '],['持續性藥效膜衣錠','ยาเม็ดออกฤทธิ์เนิ่น'],['膜衣錠','ยาเม็ดเคลือบฟิล์ม'],['口溶錠','ยาเม็ดละลายในปาก'],['腸溶錠','ยาเม็ดเคลือบแตกตัวในลำไส้'],['咀嚼錠','ยาเม็ดเคี้ยว'],['膠囊形錠','ยาเม็ดทรงแคปซูล'],['膠囊劑','แคปซูล'],['膠囊','แคปซูล'],['錠劑','ยาเม็ด'],['錠','ยาเม็ด'],['液劑','ยาน้ำ'],['乳膏劑','ยาครีม'],['軟膏','ยาขี้ผึ้ง'],['、有刻痕',' มีรอยหักแบ่ง'],['有刻痕','มีรอยหักแบ่ง'],['刻字：','อักษรบนเม็ด: '],['刻字:','อักษรบนเม็ด: '],['／','/'],['、',', ']]
       };
       let out = String(text);
       if (wordMap[lang]) {
@@ -3514,7 +3514,11 @@
         const fixLid = String((d && (d.license_id || d.licenseId)) || '').normalize('NFKC').trim();
         const sh = (typeof RX_OFFICIAL_SHAPE_FIX !== 'undefined' && RX_OFFICIAL_SHAPE_FIX[fixLid])
           || [...new Set(String(d.shape || '').split(/;;;/).map(x => x.trim()).filter(isValid))].join(' / ');
-        if (isValid(sh)) parts.push(sh.replace(/四邊形/g, '長方形'));
+        if (isValid(sh)) {
+          let shTxt = sh.replace(/四邊形/g, '長方形');
+          if (rxIsTabletDosageForm(d.dosage_form || d.dosageForm)) shTxt = shTxt.replace(/膠囊(?![形型狀])/g, '膠囊形錠');
+          parts.push(shTxt);
+        }
       }
       const imprints = [d.imprint_1, d.imprint_2].map(x => String(x || '').trim()).filter(isValid);
       if (imprints.length) parts.push('刻字：' + imprints.join(' / '));
@@ -10024,6 +10028,7 @@ ${JSON.stringify(items)}
         .replace(/楕/g, '橢');
 
       const shapeRules = [
+        ['膠囊形錠', /膠囊[形型狀](?:膜衣)?錠|膠囊[形型狀]膜衣|膠囊[形型狀]雙凸|膠囊[形型狀]藥錠|capsule[- ]shaped/i],
         ['膠囊', /硬膠囊|軟膠囊|膠囊(?!形錠|形膜衣|形雙凸|狀錠|狀膜衣|狀雙凸|形狀錠|形狀膜衣|形狀之膜衣|形狀雙凸|形藥錠|橢圓形錠)|capsule/i],
         ['八邊形', /八角形|八邊形|octagonal/i],
         ['六邊形', /六角形|六邊形|hexagonal/i],
@@ -10040,8 +10045,10 @@ ${JSON.stringify(items)}
       for (const [sk, pat] of shapeRules) {
         if (pat.test(tShell)) { shape = sk; break; }
       }
+      // 「膠囊形／膠囊狀」的錠劑（例：釋多糖 XR）是長條形錠，不是膠囊
+      if (shape === '膠囊' && (/膠囊[形狀]/.test(tShell) || (m && rxIsTabletDosageForm(m.dosageForm) && !/硬膠囊|軟膠囊/.test(tShell)))) shape = '長形';
       if (!shape) {
-        if (/蓋.*體|帽.*身|頭.*身|CAP.*BODY|膠囊/i.test(tShell)) shape = '膠囊';
+        if (/蓋.*體|帽.*身|頭.*身|CAP.*BODY|膠囊/i.test(tShell)) shape = (m && rxIsTabletDosageForm(m.dosageForm)) ? '長形' : '膠囊';
         else if (/錠|片劑|藥片|口溶|咀嚼|裸錠|膜衣|糖衣|腸溶|tablet/i.test(tShell + ' ' + (m?.dosageForm || ''))) shape = '圓形';
       }
 
@@ -10111,6 +10118,10 @@ ${JSON.stringify(items)}
       '衛署藥製字第057306號': '橢圓形', // 柔拍 Zolpidem "CYH"：登錄四邊形，照片為長橢圓錠
       '衛署藥製字第057975號': '圓形'    // 永立膜衣錠：登錄八邊形，照片為圓形
     };
+    function rxIsTabletDosageForm(df) {
+      const t = String(df || '');
+      return /錠/.test(t) && !/膠囊/.test(t);
+    }
     function rxAppearanceSource(m) {
       // 1. 藥師自訂外觀
       const manual = String(m.rxAppearanceManual || '').trim();
@@ -10124,7 +10135,9 @@ ${JSON.stringify(items)}
           .map(x => /色$|透明/.test(x) ? x : x + '色');
         // 食藥署外觀資料少數形狀登錄有誤（已對照官方外觀照片），以照片為準
         const fixLid = String(m.licenseId || '').normalize('NFKC').trim();
-        const shapeWord = RX_OFFICIAL_SHAPE_FIX[fixLid] || String(oa.shape || '').split(';;;')[0].trim();
+        let shapeWord = RX_OFFICIAL_SHAPE_FIX[fixLid] || String(oa.shape || '').split(';;;')[0].trim();
+        // 食藥署的「膠囊」是指膠囊形狀；劑型是錠劑時改叫膠囊形錠（例：釋多糖 XR），免得長輩以為是膠囊
+        if (shapeWord === '膠囊' && rxIsTabletDosageForm(m.dosageForm)) shapeWord = '膠囊形錠';
         const metaDesc = [colorWords.join('、'), shapeWord].filter(Boolean).join(' ');
         const parsedMeta = rxParseAppearance(metaDesc, m);
         if (parsedMeta) {
@@ -10226,6 +10239,7 @@ ${JSON.stringify(items)}
       const ss = [...new Set(String(d.shape || '').split(';;;').map(x => x.trim()).filter(Boolean))];
       const shapes = {
         '長形':'<rect x="5" y="9" width="54" height="22" rx="11"/>',
+        '膠囊形錠':'<rect x="5" y="9" width="54" height="22" rx="11"/>',
         '菱形':'<path d="M32 3 L59 20 L32 37 L5 20 Z"/>',
         '圓形':'<circle cx="32" cy="20" r="15"/>',
         '橢圓形':'<ellipse cx="32" cy="20" rx="27" ry="13"/>',
@@ -10247,7 +10261,7 @@ ${JSON.stringify(items)}
       }
       const shapeNameZh = ss[0].replace('八邊形','八角形').replace('四邊形','長方形').replace('長形','長條形');
       let label = d.neutralColor
-        ? (ss[0] === '膠囊' ? '膠囊' : `${shapeNameZh}錠`)
+        ? (ss[0] === '膠囊' ? '膠囊' : (/錠$/.test(shapeNameZh) ? shapeNameZh : `${shapeNameZh}錠`))
         : (cs.map(x => RX_COLOR_ZH[x] || x).join('/') + shapeNameZh);
 
       if (lang !== 'zh') {
