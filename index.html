@@ -2845,7 +2845,7 @@
 
     // 臨床檢核規則與版本常數（單一修改點，供免責聲明、設定頁與回報環境共用）
     const CLINICAL_RULE_VERSIONS = Object.freeze({
-      appVersion: 'CareRx-v62',
+      appVersion: 'CareRx-v63',
       beersCriteria: '2023 AGS Beers Criteria（Tables 2–7）',
       renalRulesChecked: '2026-12（70 品項規則庫）'
     });
@@ -4116,6 +4116,23 @@
     }
     function unreviewedDupAlerts() { return (latestBeersAlerts || []).filter(a => a.level === 'dup'); }
 
+    const RX_MR_IR_OK_RE = /levodopa|carbidopa|benserazide|morphine|oxycodone|hydromorphone|tramadol|tapentadol|fentanyl|methylphenidate/i;
+    // 同類藥物重複（成分不同但同一類，臨床上幾乎不會同時開兩種）
+    const RX_CLASS_DUP = [
+      { cls: 'SGLT2 抑制劑', re: /empagliflozin|dapagliflozin|canagliflozin|ertugliflozin|ipragliflozin|luseogliflozin|tofogliflozin|sotagliflozin/i },
+      { cls: 'DPP-4 抑制劑', re: /sitagliptin|vildagliptin|saxagliptin|linagliptin|alogliptin|teneligliptin|gemigliptin/i },
+      { cls: 'GLP-1 受體促效劑', re: /liraglutide|dulaglutide|semaglutide|exenatide|lixisenatide|tirzepatide/i },
+      { cls: '磺醯尿素類（降血糖）', re: /glimepiride|gliclazide|glipizide|glibenclamide|glyburide|gliquidone/i },
+      { cls: 'Statin 降血脂藥', re: /atorvastatin|rosuvastatin|simvastatin|pravastatin|pitavastatin|fluvastatin|lovastatin/i },
+      { cls: 'ARB 降血壓藥', re: /losartan|valsartan|irbesartan|candesartan|telmisartan|olmesartan|azilsartan|eprosartan/i },
+      { cls: 'ACEI 降血壓藥', re: /captopril|enalapril|lisinopril|ramipril|perindopril|imidapril|fosinopril|quinapril|benazepril|cilazapril|zofenopril/i },
+      { cls: '氫離子幫浦阻斷劑（PPI）', re: /omeprazole|esomeprazole|lansoprazole|dexlansoprazole|pantoprazole|rabeprazole|vonoprazan/i },
+      { cls: 'H2 阻斷劑', re: /famotidine|ranitidine|cimetidine|nizatidine/i }
+    ];
+    function rxIsTopicalForClassDup(m) {
+      return /外用|軟膏|乳膏|凝膠|貼|眼|耳|鼻|噴|洗|栓|陰道|塞劑|ointment|cream|gel|patch|drop|spray/i.test(`${m.dosageForm || ''} ${m.nameZh || ''}`);
+    }
+
     function runBeersCriteria2023() {
       const age = parseFloat(document.getElementById('p_age').value) || 0;
       const sex = document.getElementById('p_sex').value;
@@ -4193,8 +4210,11 @@
         }).join(' ＋ ');
         const hasComboInvolved = dupMeds.some(x => x.isCombo);
         // 長效＋速效同成分併用（例：Madopar HBS ＋ Madopar、Sinemet CR ＋ Sinemet）多為醫師刻意搭配
+        // 只有巴金森藥（Levodopa 類）與鴉片類止痛藥這類「長效＋速效」是常見的刻意搭配；
+        // 複方裡別的成分是長效（例：釋多糖的 Metformin 長效、Dapagliflozin 不是），不算
         const mrCount = dupMeds.filter(rxIsModifiedRelease).length;
-        const isMrIrPair = mrCount > 0 && mrCount < dupMeds.length;
+        const ingText = ings.join(' ');
+        const isMrIrPair = mrCount > 0 && mrCount < dupMeds.length && RX_MR_IR_OK_RE.test(ingText);
         const before = alerts.length;
         addAlert(
           'dup',
@@ -4213,6 +4233,33 @@
           alerts[before].dupKey = dupKey;
           alerts[before].reviewStale = reviewStale;
         }
+      }
+      // ---------------- 同類藥物重複（例：兩種不同的 SGLT2 抑制劑） ----------------
+      for (const { cls, re } of RX_CLASS_DUP) {
+        const hits = medList.filter(m => !rxIsTopicalForClassDup(m) && re.test(m.generic || ''));
+        const distinct = new Set(hits.map(m => (String(m.generic || '').match(re) || [''])[0].toLowerCase()));
+        if (distinct.size < 2) continue; // 同一成分已由上面的同成分檢核處理
+        const dupKey = 'class:' + cls + '：' + rxDupGroupKey(hits);
+        const dupFp = rxDupFingerprint(hits);
+        const review = dupReviews[dupKey];
+        const names = rxDupNames(hits);
+        if (review && review.fp === dupFp) {
+          reviewedNow.push({ key: dupKey, medIds: hits.map(x => x.id), ings: cls, names, review, classDup: true });
+          continue;
+        }
+        let reviewStale = false;
+        if (review) {
+          dupReviewLog.push({ at: Date.now(), action: 'invalidated', names, note: '藥品、劑量、頻次或服藥時間已變更' });
+          delete dupReviews[dupKey];
+          reviewStale = true;
+        }
+        const before = alerts.length;
+        addAlert('dup', '重複用藥・同類藥',
+          `同類藥重複：${cls}（${[...distinct].map(x => formatGenericDisplayName(x)).join(' ＋ ')}）`,
+          `涉及藥品：${names.map(n => '「' + n + '」').join(' ＋ ')}。成分不同但屬同一類藥，作用機轉相同，一起吃通常不會更有效，反而副作用加倍。`,
+          '多半是跨院／跨科重複開立或換藥後舊藥未停，請聯繫醫師確認保留哪一種；確認前請提醒病人不要兩種一起加吃。',
+          hits.map(x => x.id));
+        if (alerts[before]) Object.assign(alerts[before], { dupKey, reviewStale, classDup: true });
       }
       latestDupReviewed = reviewedNow;
 
@@ -4557,7 +4604,7 @@
           .map(l => `${rxDupTimeStr(l.at)} ${({ confirm: '核對為合理併用', undo: '取消核對', invalidated: '處方變更，核對失效' })[l.action]}${l.note ? '（' + escapeHtml(l.note) + '）' : ''}`).join('<br>');
         return `
           <div class="beers-alert dupok">
-            <div><span class="beers-tag dupok">已核對：合理併用</span><strong>同成分：${escapeHtml(g.ings)}</strong></div>
+            <div><span class="beers-tag dupok">已核對：合理併用</span><strong>${g.classDup ? '同類藥' : '同成分'}：${escapeHtml(g.ings)}</strong></div>
             <div style="margin-top:3px; color:#374151;">• 涉及藥品：${g.names.map(n => '「' + escapeHtml(n) + '」').join(' ＋ ')}</div>
             <div style="color:#15803D; font-weight:600;">• 已確認：${escapeHtml((r.checks || []).join('、'))}${r.note ? '；備註：' + escapeHtml(r.note) : ''}</div>
             <div class="dup-log">核決紀錄：<br>${logs || rxDupTimeStr(r.at) + ' 核對為合理併用'}</div>
@@ -4716,12 +4763,16 @@
         short: { zh: '與{X}成分相同，先問藥師', en: 'Same ingredient as {X}—ask pharmacist', vi: 'Trùng hoạt chất với {X}—hỏi dược sĩ', id: 'Sama kandungan dengan {X}—tanya apoteker', th: 'ตัวยาซ้ำกับ {X} ถามเภสัชกร' },
         full: { zh: '和{X}含有相同成分，請把藥都拿給藥師確認，不要重複吃', en: 'Contains the same ingredient as {X}—show them to your pharmacist and do not take both', vi: 'Có cùng hoạt chất với {X}—hãy đưa cho dược sĩ xem, không uống trùng', id: 'Kandungannya sama dengan {X}—tunjukkan ke apoteker, jangan diminum bersamaan', th: 'มีตัวยาเหมือนกับ {X} กรุณานำยาให้เภสัชกรตรวจ อย่ากินซ้ำ' }
       },
+      dupclass: {
+        short: { zh: '與{X}同一類藥，先問藥師', en: 'Same type of medicine as {X}—ask pharmacist', vi: 'Cùng nhóm thuốc với {X}—hỏi dược sĩ', id: 'Satu golongan dengan {X}—tanya apoteker', th: 'ยากลุ่มเดียวกับ {X} ถามเภสัชกร' },
+        full: { zh: '和{X}是作用相同的同一類藥，請把藥都拿給醫師或藥師確認，確認前不要自己多吃', en: 'Works the same way as {X}—show both to your doctor or pharmacist and do not take extra before checking', vi: 'Cùng nhóm, tác dụng giống {X}—hãy đưa cho bác sĩ/dược sĩ xem, chưa hỏi thì đừng tự uống thêm', id: 'Cara kerjanya sama dengan {X}—tunjukkan ke dokter/apoteker, jangan minum tambahan sebelum dicek', th: 'ออกฤทธิ์เหมือน {X} กรุณานำยาให้แพทย์หรือเภสัชกรตรวจ ก่อนตรวจห้ามกินเพิ่มเอง' }
+      },
       general: {
         short: { zh: '有不舒服請回診', en: 'See your doctor if unwell', vi: 'Đi khám nếu khó chịu', id: 'Ke dokter bila tidak enak badan', th: 'หากไม่สบายให้พบแพทย์' },
         full: { zh: '高齡者使用要多留意，若有任何不舒服請盡快回診', en: 'Needs extra care in older adults; see your doctor soon if you feel unwell', vi: 'Người cao tuổi cần chú ý hơn; nếu thấy khó chịu hãy tái khám sớm', id: 'Lansia perlu lebih waspada; segera kontrol bila merasa tidak enak badan', th: 'ผู้สูงอายุควรระวังเป็นพิเศษ หากรู้สึกไม่สบายให้รีบพบแพทย์' }
       }
     };
-    const RX_CARE_ORDER = ['sglt2', 'hypo', 'bleed', 'sodium', 'potassium', 'antichol', 'fall', 'renal', 'dup', 'general'];
+    const RX_CARE_ORDER = ['sglt2', 'hypo', 'bleed', 'sodium', 'potassium', 'antichol', 'fall', 'renal', 'dup', 'dupclass', 'general'];
 
     // 衛教單上用的簡短藥名：「釋多糖持續性藥效膜衣錠 10/1000 毫克」→「釋多糖」
     function rxShortName(m, lang = 'zh') {
@@ -4750,7 +4801,7 @@
         if (!(a.medIds || []).includes(m.id)) return;
         if (a.level === 'dup') {
           if (a.intentional) return; // 長效＋速效刻意搭配：不叫長輩「不要重複吃」
-          cats.add('dup');
+          cats.add(a.classDup ? 'dupclass' : 'dup');
           a.medIds.filter(id => id !== m.id).forEach(id => { const o = medList.find(x => x.id === id); if (o) dupWith.add(rxShortName(o, lang)); });
           return;
         }
@@ -4799,7 +4850,7 @@
       const q = L === 'zh' ? ['「', '」'] : ['"', '"'];
       return info.cats.slice(0, max).map(k => {
         let t = RX_CARE[k][kind][L];
-        if (k === 'dup') t = t.replace('{X}', info.dupWith.map(n => q[0] + n + q[1]).join(L === 'zh' ? '、' : ', ') || (L === 'zh' ? '其他藥' : 'another medicine'));
+        if (k === 'dup' || k === 'dupclass') t = t.replace('{X}', info.dupWith.map(n => q[0] + n + q[1]).join(L === 'zh' ? '、' : ', ') || (L === 'zh' ? '其他藥' : 'another medicine'));
         return t;
       });
     }
@@ -11671,7 +11722,8 @@ ${JSON.stringify(items)}
       // 2. 依安全檢核於紅／綠區塊補上白話回診提醒（並避免與 lab_followup 重複兩條回診句）
       const egfrVal = parseFloat(document.getElementById('p_egfr')?.value);
       const hasRenalAlert = latestBeersAlerts.some(a => /腎功能/.test(a.tableTag)) || (!isNaN(egfrVal) && egfrVal < 60);
-      const hasDupAlert = latestBeersAlerts.some(a => a.level === 'dup' && !a.intentional);
+      const hasDupAlert = latestBeersAlerts.some(a => a.level === 'dup' && !a.intentional && !a.classDup);
+      const hasClassDup = latestBeersAlerts.some(a => a.level === 'dup' && a.classDup);
       const hasMrIrPair = latestBeersAlerts.some(a => a.level === 'dup' && a.intentional);
       const hasBeersAvoid = latestBeersAlerts.some(a => a.level === 'avoid');
 
@@ -11683,7 +11735,16 @@ ${JSON.stringify(items)}
           vi: 'Kiểm tra thuốc trùng: Mang tất cả túi thuốc cho bác sĩ/dược sĩ xem tránh uống trùng.',
           id: 'Cek obat ganda: Bawa semua obat ke dokter/apoteker agar tidak diminum ganda.',
           th: 'ตรวจยาซ้ำซ้อน: นำซองยาทั้งหมดให้แพทย์หรือเภสัชกรเช็กเพื่อไม่ให้กินซ้ำ'
-        }), 'dup_check', medsWhere(m => latestBeersAlerts.some(a => a.level === 'dup' && !a.intentional && (a.medIds || []).includes(m.id))));
+        }), 'dup_check', medsWhere(m => latestBeersAlerts.some(a => a.level === 'dup' && !a.intentional && !a.classDup && (a.medIds || []).includes(m.id))));
+      }
+      if (hasClassDup) {
+        addItem('red', ({
+          zh: '核對同類藥品：藥袋裡有作用相同的兩種藥，請全部帶給醫師或藥師確認，確認前不要自己多吃。',
+          en: 'Check similar medicines: Two of your medicines work the same way. Bring all medicine bags to your doctor or pharmacist; do not take extra before checking.',
+          vi: 'Kiểm tra thuốc cùng nhóm: Có hai thuốc tác dụng giống nhau. Mang tất cả túi thuốc cho bác sĩ/dược sĩ xem, chưa hỏi thì đừng tự uống thêm.',
+          id: 'Cek obat sejenis: Ada dua obat dengan cara kerja sama. Bawa semua obat ke dokter/apoteker; jangan minum tambahan sebelum dicek.',
+          th: 'ตรวจยากลุ่มเดียวกัน: มียาสองตัวที่ออกฤทธิ์เหมือนกัน นำซองยาทั้งหมดให้แพทย์หรือเภสัชกรตรวจ ก่อนตรวจห้ามกินเพิ่มเอง'
+        }), 'class_dup_check', medsWhere(m => latestBeersAlerts.some(a => a.level === 'dup' && a.classDup && (a.medIds || []).includes(m.id))));
       }
       if (hasMrIrPair) {
         // 長效＋速效、尚未經藥師核對：不先替醫師下結論，只請長輩照藥袋吃、有疑問問藥師
@@ -11696,9 +11757,19 @@ ${JSON.stringify(items)}
           th: 'ยาออกฤทธิ์นาน + ออกฤทธิ์เร็ว: ตัวยาเหมือนกันแต่ออกฤทธิ์เร็วช้าต่างกัน ให้กินตามเวลาบนซองยา ห้ามเพิ่มยาหรือหยุดยาตัวใดเอง หากสงสัยให้ถามเภสัชกร'
         }), 'mr_ir_pair', medsWhere(m => ids.has(m.id)));
       }
-      if (latestDupReviewed.length) {
+      if (latestDupReviewed.some(g => g.classDup)) {
+        const ids = new Set(latestDupReviewed.filter(g => g.classDup).flatMap(g => g.medIds));
+        addItem('green', ({
+          zh: '這兩種藥屬於同一類，經醫療人員確認需搭配使用，請依指定時間及劑量服用，勿自行增減或停藥。',
+          en: 'These medicines are in the same group and have been checked by your healthcare team to be used together. Take them at the set times and doses; do not change or stop them on your own.',
+          vi: 'Các thuốc này cùng một nhóm và đã được nhân viên y tế xác nhận cần dùng phối hợp. Hãy uống đúng giờ và đúng liều, không tự ý tăng giảm hay ngưng thuốc.',
+          id: 'Obat-obat ini satu golongan dan sudah dipastikan oleh tenaga kesehatan perlu dipakai bersama. Minum sesuai jam dan dosis yang ditentukan; jangan menambah, mengurangi, atau menghentikan sendiri.',
+          th: 'ยาเหล่านี้อยู่กลุ่มเดียวกัน และบุคลากรทางการแพทย์ยืนยันแล้วว่าต้องใช้ร่วมกัน ให้กินตามเวลาและขนาดที่กำหนด ห้ามเพิ่ม ลด หรือหยุดยาเอง'
+        }), 'class_dup_reviewed', medsWhere(m => ids.has(m.id)));
+      }
+      if (latestDupReviewed.some(g => !g.classDup)) {
         // 藥師已核對為合理併用：中性、安全的衛教文字
-        const ids = new Set(latestDupReviewed.flatMap(g => g.medIds));
+        const ids = new Set(latestDupReviewed.filter(g => !g.classDup).flatMap(g => g.medIds));
         addItem('green', ({
           zh: '這兩種藥含有相同成分，經醫療人員確認需搭配使用，請依指定時間及劑量服用，勿自行增減或停藥。',
           en: 'These medicines contain the same ingredient and have been checked by your healthcare team to be used together. Take them at the set times and doses; do not change or stop them on your own.',
