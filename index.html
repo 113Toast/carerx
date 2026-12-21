@@ -2831,7 +2831,7 @@
 
     // 臨床檢核規則與版本常數（單一修改點，供免責聲明、設定頁與回報環境共用）
     const CLINICAL_RULE_VERSIONS = Object.freeze({
-      appVersion: 'CareRx-v56',
+      appVersion: 'CareRx-v58',
       beersCriteria: '2023 AGS Beers Criteria（Tables 2–7）',
       renalRulesChecked: '2026-12（70 品項規則庫）'
     });
@@ -2851,7 +2851,7 @@
     // =========================================================================
     const RX_S2T_DIFF = {
       '疗':'療','泻':'瀉','驱':'驅','辅':'輔','浓':'濃','湿':'濕','痉':'痙','挛':'攣',
-      '胆':'膽','风':'風','过':'過','症':'癥','疡':'瘍','恶':'噁','呕':'嘔','晕':'暈',
+      '胆':'膽','风':'風','过':'過','疡':'瘍','恶':'噁','呕':'嘔','晕':'暈',
       '肾':'腎','压':'壓','气':'氣','癫':'癲','痫':'癇','结':'結','窦':'竇','肠':'腸',
       '阴':'陰','疮':'瘡','伤':'傷','疟':'瘧','肿':'腫','贫':'貧','绞':'絞','进':'進',
       '经':'經','怀':'懷','儿':'兒','医':'醫','药':'藥','护':'護','处':'處','说':'說',
@@ -2865,7 +2865,7 @@
       '解':'解','检':'檢','查':'查','型':'型','病':'病','餐':'餐','口':'口','愈':'癒',
       '合':'合','消':'消','毒':'毒','菌':'菌','控':'控','制':'制','糖':'糖','尿':'尿',
       '血':'血','散':'散','瞳':'瞳','睫':'睫','状':'狀','肌':'肌','麻':'麻','痹':'痺',
-      '底':'底','暂':'暫','时':'時','疹':'疹','布':'布','等':'等','疾':'疾','干':'乾',
+      '底':'底','暂':'暫','时':'時','疹':'疹','布':'布','等':'等','疾':'疾',
       '燥':'燥','瘙':'搔','炎':'炎','疲':'疲','劳':'勞','度':'度','急':'急','性':'性',
       '不':'不','敏':'敏','障':'障','碍':'礙','寒':'寒','感':'感','冒':'冒','引':'引',
       '起':'起','的':'的','咳':'咳','嗽':'嗽','治':'治','促':'促','皮':'皮','腔':'腔',
@@ -2902,6 +2902,8 @@
         out += (RX_S2T_DIFF[ch] || ch);
       }
       return out
+        .replace(/癥(?!結)/g, '症')
+        .replace(/口干/g, '口乾').replace(/干燥/g, '乾燥').replace(/干咳/g, '乾咳').replace(/眼干/g, '眼乾').replace(/干眼/g, '乾眼').replace(/皮肤干|皮膚干/g, '皮膚乾')
         .replace(/癥狀/g, '症狀')
         .replace(/併發癥/g, '併發症')
         .replace(/適應癥/g, '適應症')
@@ -3501,7 +3503,9 @@
 
     // 自動判斷高齡「特別警示」（優先檢出致命高警訊藥品，回傳 key 以支援 5 國語言即時切換）
     function detectSpecialAlert(d) {
-      const s = `${(d.ingredients || []).join(' ')} ${d.name_en || ''} ${d.name_zh || ''}`.toLowerCase();
+      const s0 = `${(d.ingredients || []).join(' ')} ${d.name_en || ''} ${d.name_zh || ''}`.toLowerCase();
+      // 「不含阿片」的複方甘草合劑不是鴉片類
+      const s = /without\s*opium|不含(?:阿片|鴉片)|無(?:阿片|鴉片)/.test(s0) ? s0.replace(/opium|brown\s*mixture|甘草止咳/g, ' ') : s0;
       if (/\bmethotrexate/i.test(s)) return { key: 'mtx', ...SPECIAL_ALERT_I18N.mtx.zh };
       if (/\ballopurinol/i.test(s)) return { key: 'allopurinol', ...SPECIAL_ALERT_I18N.allopurinol.zh };
       if (/\bamiodarone/i.test(s)) return { key: 'amiodarone', ...SPECIAL_ALERT_I18N.amiodarone.zh };
@@ -4974,7 +4978,7 @@
         th: { purpose: 'บรรเทาอาการแพ้ น้ำมูกไหล จาม หรือผื่นคัน', sideEffects: 'อาจง่วงซึมเล็กน้อยหรือปากแห้งในบางราย', lifestyle: 'ง่วงน้อยกว่ายารุ่นเก่า แต่ควรสังเกตอาการก่อนขับรถ', diet: 'ดื่มพร้อมน้ำเปล่า หลีกเลี่ยงแอลกอฮอล์และน้ำผลไม้บางชนิด' }
       },
       {
-        key: 'opium_cough', re: /\bopium\b|甘草止咳|brown\s*mixture/i,
+        key: 'opium_cough', re: /^(?![\s\S]*(?:without\s*opium|不含(?:阿片|鴉片)|無(?:阿片|鴉片)))[\s\S]*(?:\bopium\b|甘草止咳|brown\s*mixture)/i,
         zh: { purpose: '鎮咳、化痰（含微量阿片成分止咳）', sideEffects: '容易想睡覺、頭暈、便祕或口乾', lifestyle: '喝完避免開車或操作危險機械，起身放慢防跌倒；勿長期或自行加量飲用以免依賴', diet: '喝前搖勻量準刻度；絕對不要喝酒，高血壓患者勿過量飲用' },
         en: { purpose: 'Relieves cough and loosens phlegm (contains opium tincture)', sideEffects: 'Drowsiness, dizziness, constipation, or dry mouth', lifestyle: 'Avoid driving after taking and stand slowly to prevent falls; do not overuse or take long-term', diet: 'Shake well and measure exact mL; avoid alcohol' },
         vi: { purpose: 'Giảm ho, long đờm (có chứa thuốc phiện liều nhỏ)', sideEffects: 'Dễ buồn ngủ, chóng mặt, táo bón hoặc khô miệng', lifestyle: 'Tránh lái xe sau khi uống, đứng dậy từ từ phòng té ngã; không tự ý uống quá liều hoặc kéo dài', diet: 'Lắc đều và đong đúng mL; tuyệt đối tránh rượu bia' },
@@ -5006,7 +5010,7 @@
         th: { purpose: 'ช่วยคุมระดับน้ำตาลในเลือดหลังมื้ออาหารอย่างอ่อนโยน', sideEffects: 'ส่วนใหญ่ทนยาได้ดี หากปวดท้องรุนแรงหรือมีตุ่มพองที่ผิวหนังให้พบแพทย์', lifestyle: 'กินยาตรงเวลาทุกวันและตรวจน้ำตาลตามนัด', diet: 'รับประทานอาหารสมดุลตรงเวลา ลดขนมหวานและเครื่องดื่มรสหวาน' }
       },
       {
-        key: 'insulin', re: /\b(insulin|glargine|detemir|degludec|aspart|lispro|glulisine|humulin|novorapid|lantus|tresiba|toujeo)/i,
+        key: 'insulin', re: /\b(insulin|glargine|detemir|degludec|aspart|lispro|glulisine|humulin|novorapid|lantus|tresiba|toujeo)\b/i,
         zh: { purpose: '補充胰島素，幫助有效控制血糖', sideEffects: '低血糖（手抖、冒冷汗、心悸、頭暈）或注射部位硬塊', lifestyle: '每次輪替不同注射部位；出門隨身帶糖果防低血糖；開封後室溫保存勿冷凍', diet: '注射後務必按時吃飯，不要空腹喝酒' },
         en: { purpose: 'Replaces insulin to control blood sugar effectively', sideEffects: 'Low blood sugar (shaking, cold sweats, dizziness) or injection site lumps', lifestyle: 'Rotate injection sites; carry candy for low sugar; never freeze insulin', diet: 'Always eat meals on time after injecting; avoid alcohol on empty stomach' },
         vi: { purpose: 'Bổ sung insulin giúp kiểm soát đường huyết hiệu quả', sideEffects: 'Hạ đường huyết (run tay, vã mồ hôi lạnh, chóng mặt) hoặc nổi cục chỗ tiêm', lifestyle: 'Đổi vị trí tiêm mỗi lần; mang theo kẹo phòng hạ đường huyết; không để đông đá', diet: 'Luôn ăn đúng bữa sau khi tiêm; tránh uống rượu khi đói' },
@@ -7053,7 +7057,7 @@ ${JSON.stringify(items)}
         IU: '單位', U: '單位', UNIT: '單位', UNITS: '單位'
       };
 
-      const isInsulin = /insulin|glargine|detemir|degludec|aspart|lispro|glulisine|levemir|lantus|novorapid|tresiba|toujeo|humulin|胰島素|易筆/i.test(meta);
+      const isInsulin = /(?<![a-z])(?:insulin|glargine|detemir|degludec|aspart|lispro|glulisine|levemir|lantus|novorapid|tresiba|toujeo|humulin)(?![a-z])|胰島素|易筆/i.test(meta);
       let unitZh = explicitUnitMap[uRaw] || '';
 
       if (!unitZh) {
@@ -9669,36 +9673,75 @@ ${JSON.stringify(items)}
     const RX_COLORS = {'灰白':'#e9e8e4','乳白':'#fff7e4','淡黃':'#f7e6a0','淺藍':'#b9dafa','深藍':'#416a9b','白':'#ffffff','黃':'#f6d45b','粉':'#eda0b7','橘':'#f1a15c','藍':'#84b4df','綠':'#9bc89d','紅':'#e47b76','棕':'#a67b5a','紫':'#b49bd7','灰':'#b4b7ba','黑':'#484848','透明':'#ffffff'};
     const RX_COLOR_ZH = {'灰白':'灰白色','乳白':'乳白色','淡黃':'淡黃色','淺藍':'淺藍色','深藍':'深藍色','白':'白色','黃':'黃色','粉':'粉紅色','橘':'橘色','藍':'藍色','綠':'綠色','紅':'紅色','棕':'棕色','紫':'紫色','灰':'灰色','黑':'黑色','透明':'透明'};
 
+    // 官方劑型已明確時，品名只能「補細節」（外用液劑→漱口水、懸液劑→鼻噴劑），不能把口服藥水改成外用藥膏
+    const RX_FORM_NAME_REFINE = {
+      eye_drops: ['eye_ointment'],
+      ointment: ['mouthwash', 'topical_spray', 'enema', 'nasal_spray', 'oral_spray', 'eye_drops', 'ear_drops', 'vaginal_cream', 'inhaler', 'eye_ointment'],
+      liquid: ['nasal_spray', 'enema', 'mouthwash', 'topical_spray', 'oral_spray', 'inhaler', 'eye_drops', 'ear_drops'],
+      topical_spray: ['inhaler', 'oral_spray', 'nasal_spray'],
+      suppository: ['vaginal_cream']
+    };
+    // 官方劑型字串本身就能確定、但通用規則判不出來（或判錯）的劑型
+    function rxFormFromOfficialDf(df, nm) {
+      const d = String(df || '').trim();
+      if (!d) return '';
+      if (/陰道用?(?:軟)?膠囊/.test(d)) return 'suppository';
+      if (/點鼻|滴鼻/.test(d)) return 'nasal_spray';
+      if (/眼用洗劑|洗眼/.test(d)) return 'eye_drops';
+      if (/植入劑/.test(d)) return 'injection';
+      if (/(?:內服|口服)(?:凝膠|乳劑|懸|液|溶液|滴)/.test(d) && !/粉|顆粒/.test(d)) return 'liquid';
+      if (/^酊劑$/.test(d)) return /阿片|鴉片|opium|橙皮|aurantii/i.test(nm) ? 'liquid' : 'ointment';
+      if (/^外用錠劑$/.test(d)) return /陰道|vaginal/i.test(nm) ? 'suppository' : 'ointment';
+      if (/^(?:油劑|乳劑|棒劑|洗髮劑|敷料劑|含藥紗布|紗布敷料劑)$/.test(d)) return 'ointment';
+      if (/^外用懸/.test(d)) return 'ointment';
+      return '';
+    }
+
     function rxDetectNonOralForm(m, extraText = '') {
-      const df = String(m?.dosageForm || '');
-      const nm = `${m?.nameZh || ''} ${m?.nameEn || ''}`;
+      const dfRaw = String(m?.dosageForm || '');
+      const nmRaw = `${m?.nameZh || ''} ${m?.nameEn || ''}`;
+      const fixed = rxFormFromOfficialDf(dfRaw, nmRaw);
+      if (fixed) return fixed;
+      const r = rxDetectNonOralFormCore(m, extraText);
+      if (!dfRaw.trim()) return r;
+      const rDf = rxDetectNonOralFormCore({ dosageForm: dfRaw, nameZh: '', nameEn: '' });
+      if (!rDf) return (/^滴劑$/.test(dfRaw.trim()) && !r) ? 'liquid' : r;
+      if (r === rDf || (RX_FORM_NAME_REFINE[rDf] || []).includes(r)) return r;
+      return rDf;
+    }
+
+    function rxDetectNonOralFormCore(m, extraText = '') {
+      // 「雞眼」不是眼睛
+      const df = String(m?.dosageForm || '').replace(/雞眼/g, '雞目');
+      const nm = `${m?.nameZh || ''} ${m?.nameEn || ''}`.replace(/雞眼/g, '雞目');
       const primary = `${df} ${nm}`.trim();
-      const full = `${primary} ${extraText || ''}`.trim();
+      const full = `${primary} ${String(extraText || '').replace(/雞眼/g, '雞目')}`.trim();
 
       const classify = (s, strictOralGuard) => {
         if (!s) return '';
-        const isSolidOral = strictOralGuard && /(?:膜衣錠|口溶錠|咀嚼錠|腸溶錠|持續性藥效錠|緩釋錠|舌下錠|發泡錠|裸錠|糖衣錠|錠劑|硬膠囊|軟膠囊|膠囊劑|tablet|capsule)/i.test(df || nm)
-          && !/(?:陰道錠|陰道膠囊|陰道塞|吸入用膠囊|吸入膠囊|外用膠囊|栓劑)/i.test(s);
+        const isSolidOral = strictOralGuard && /(?:膜衣錠|口溶錠|咀嚼錠|腸溶錠|持續性藥效錠|緩釋錠|舌下錠|發泡錠|裸錠|糖衣錠|錠劑|硬膠囊|軟膠囊|膠囊劑|錠|膠囊|tablets?|capsules?|caplets?)/i.test(df || nm)
+          && !/(?:陰道|吸入|外用膠囊|栓劑|塞劑|點眼|點耳|耳滴|眼藥|鼻用|inhal|vaginal|suppositor|pessary|ophthalmic|otic\b|eye\s*drop|ear\s*drop)/i.test(df || nm);
+        // 劑型／藥名已寫明是口服錠劑或膠囊（如 PARAFLEX CAPSULES "PANBIOTIC"），就不再往其他劑型比對
+        if (isSolidOral) return '';
 
         // 1. 具體特殊劑型優先判定（順序極重要：陰道乳膏必須在栓劑之前！口腔/鼻噴霧必須在液劑之前！）
         if (/(?:陰道.*(?:乳膏|軟膏|凝膠|乳霜|藥膏))|(?:(?:乳膏|軟膏|凝膠|乳霜).*陰道)|vaginal\s*(?:cream|gel|ointment)/i.test(s)) return 'vaginal_cream';
-        if (/(?:眼用.*(?:軟膏|凝膠|藥膏))|眼藥膏|眼軟膏|ophthalmic\s*(?:ointment|gel)|eye\s*(?:ointment|gel)/i.test(s)) return 'eye_ointment';
+        if (/(?:眼用.*(?:軟膏|凝膠|藥膏))|點眼膏|眼藥膏|眼軟膏|ophthalmic\s*(?:ointment|gel)|eye\s*(?:ointment|gel)/i.test(s)) return 'eye_ointment';
         if (/(?:口腔|舌下|咽喉|喉嚨)[^\s，。]{0,4}噴|噴[^\s，。]{0,4}(?:口腔|舌下)|(?:oral|sublingual|mouth|throat|buccal)\s*spray|\bglytrin\b|\bnitrolingual\b/i.test(s)) return 'oral_spray';
         if (/鼻[^\s，。]{0,4}噴|噴鼻|nasal\s*spray/i.test(s)) return 'nasal_spray';
         if (/吸入|定量噴霧|乾粉吸入|氣霧劑|霧化吸入|inhaler|inhalation|nebuli|turbuhaler|ellipta|respimat|evohaler|aerosphere|diskus|accuhaler|breezhaler/i.test(s)) return 'inhaler';
         if (/點眼|眼藥水|眼用(?:液|懸|滴)|人工淚液|ophthalmic\s*(?:solution|suspension|drops)?|eye\s*drop/i.test(s)) return 'eye_drops';
-        if (/點耳|耳用|耳滴|otic|ear\s*drop/i.test(s)) return 'ear_drops';
+        if (/點耳|耳用|耳滴|(?<![a-z])otic(?![a-z])|ear\s*drop/i.test(s)) return 'ear_drops';
         if (/灌腸|浣腸|直腸用(?:液|灌)|enema|rectal\s*(?:solution|foam|gel)/i.test(s)) return 'enema';
-        if (/(?:栓劑|塞劑|陰道錠|陰道片|陰道球|陰道膠囊|肛門栓|子彈形|suppositor|pessary|vaginal\s*(?:tablet|ovule|insert|capsule))/i.test(s)
+        if (/(?:栓劑|塞劑|陰道錠|陰道片|陰道球|陰道(?:用)?(?:軟)?膠囊|肛門栓|子彈形|suppositor|pessary|vaginal\s*(?:tablet|ovule|insert|capsule))/i.test(s)
             && !/(?:乳膏|軟膏|凝膠|乳霜|洗液|cream|ointment|gel)/i.test(s)) return 'suppository';
-        if (/貼片|貼布|穿皮|藥膠布|水性貼|油布|patch|plaster|cataplasm|transdermal/i.test(s)) return 'patch';
+        if (/貼片|貼布|穿皮(?!.*凝膠)|藥膠布|水性貼|油布|patch|plaster|cataplasm|transdermal(?!\s*gel)/i.test(s)) return 'patch';
         if (/漱口|含漱|口內洗|gargle|mouthwash/i.test(s)) return 'mouthwash';
         if (/(?:外用|皮膚|局部)[^\s，。]{0,4}噴|噴液劑|噴霧劑|\bspray\b/i.test(s)) return 'topical_spray';
 
-        // 2. 注射／外用軟膏／藥粉／口服藥水（排除純口服錠劑與膠囊）
-        if (isSolidOral) return '';
-        if (/注射|針劑|針筒|點滴|輸注|安瓿|凍晶|預充|靜脈|皮下|肌肉注射|insulin|injection|syringe|ampoule|vial|infusion/i.test(s)) return 'injection';
-        if (/軟膏|乳膏|凝膠|口內膏|口內膠|藥膏|油膏|乳霜|乳液|洗劑|擦劑|外用液|外用泡沫|泡沫劑|洗髮精|膏狀|cream|ointment|gel|lotion|liniment|shampoo|topical/i.test(s)) return 'ointment';
+        // 2. 注射／外用軟膏／藥粉／口服藥水
+        if (/注射|針劑|針筒|點滴|輸注|安瓿|凍晶|預充|靜脈(?!炎|曲張)|皮下(?!出血|瘀)|肌肉注射|insulin|injection|syringe|ampoule|vial|infusion/i.test(s)) return 'injection';
+        if (/軟膏|乳膏|凝膠|口內膏|口內膠|藥膏|油膏|乳霜|乳液|洗劑|擦劑|外用液|外用泡沫|泡沫劑|洗髮精|膏狀|乳膠劑|洗髮|霜劑|外用懸|cream|ointment|(?<![a-z])(?:emul)?gel(?![a-z])|lotion|liniment|shampoo|topical/i.test(s)) return 'ointment';
         if (/散劑|粉劑|顆粒劑?|細粒|沖泡|發泡粉|懸液用粉|粉末|powder|granule|sachet/i.test(s)) return 'powder';
         if (/糖漿|口服液|內服液|內服懸|口服懸|懸浮液|懸濁液|懸液劑|口服滴液|酏劑|合劑|syrup|elixir|oral\s*(?:solution|suspension|liquid|drops)|(?<!外用|點眼|點耳|鼻用|口腔|噴|灌腸|注射)液劑/i.test(s)) return 'liquid';
         return '';
@@ -9988,7 +10031,10 @@ ${JSON.stringify(items)}
     function rxNoteState(m, lang) { m.rxNotes ||= {}; return m.rxNotes[lang] ||= { text: '', ok: false }; }
 
     function rxGuessDefaultPurpose(m) {
-      const s = `${m.generic || ''} ${m.nameZh || ''} ${m.nameEn || ''} ${m.purpose || ''}`.toLowerCase();
+      // 「糖衣錠」的「糖」不是血糖；英文字只認完整的字（SINSULIN 不是 insulin）
+      const s = `${m.generic || ''} ${m.nameZh || ''} ${m.nameEn || ''} ${m.purpose || ''}`.toLowerCase()
+        .replace(/糖衣(?:錠|片|丸)?|糖漿|糖錠/g, ' ')
+        .replace(/[a-z]+/g, w => ` ${w} `);
       if (/methotrexate|azathioprine|cyclosporin|tacrolimus|mycophenolate|hydroxychloroquine|leflunomide|sulfasalazine|免疫調節/i.test(s)) return '免疫調節';
       if (/nitroglycerin|glytrin|nitrolingual|nitrostat|isosorbide|硝基甘油|硝化甘油|心絞痛|digoxin|amiodarone/i.test(s)) return '心臟／護心';
       if (/selegiline|eldepryl|levodopa|carbidopa|benserazide|pramipexole|ropinirole|rotigotine|rasagiline|entacapone|amantadine|trihexyphenidyl|biperiden|巴金森|帕金森/i.test(s)) return '巴金森氏症';
@@ -9997,7 +10043,7 @@ ${JSON.stringify(items)}
       if (/鼻噴|鼻用|nasal\s*spray/i.test(s)) return '過敏／流鼻水';
       if (/salbutamol|albuterol|budesonide|fluticasone|tiotropium|formoterol|salmeterol|vilanterol|umeclidinium|ipratropium|氣喘|支氣管|肺阻塞|吸入/i.test(s)) return '氣喘／支氣管';
       if (/血壓|amlodipine|losartan|valsartan|irbesartan|telmisartan|olmesartan|nifedipine|enalapril|ramipril|lisinopril|bisoprolol|carvedilol|atenolol|propranolol/i.test(s)) return '降血壓';
-      if (/血糖|metformin|empagliflozin|dapagliflozin|canagliflozin|glimepiride|gliclazide|sitagliptin|linagliptin|vildagliptin|pioglitazone|insulin/i.test(s)) return '降血糖';
+      if (/血糖|metformin|empagliflozin|dapagliflozin|canagliflozin|glimepiride|gliclazide|sitagliptin|linagliptin|vildagliptin|pioglitazone| insulin /i.test(s)) return '降血糖';
       if (/膽固醇|血脂|atorvastatin|rosuvastatin|simvastatin|pravastatin|pitavastatin|ezetimibe|fenofibrate/i.test(s)) return '降血脂';
       if (/血塊|血栓|中風|warfarin|apixaban|rivaroxaban|dabigatran|edoxaban|aspirin|clopidogrel|ticagrelor/i.test(s)) return '預防血栓';
       if (/胃酸|胃潰瘍|胃食道|omeprazole|esomeprazole|lansoprazole|pantoprazole|rabeprazole|famotidine|alginic/i.test(s)) return '胃藥／護胃';
@@ -10298,11 +10344,13 @@ ${JSON.stringify(items)}
     function rxAutoInitMed(m) {
       const r = rxState(m);
       const nonOral = rxDetectNonOralForm(m);
-      const isInsulin = /insulin|glargine|detemir|degludec|aspart|lispro|glulisine|levemir|lantus|novorapid|tresiba|toujeo|humulin|胰島素|易筆/i.test(
+      const isInsulin = /(?<![a-z])(?:insulin|glargine|detemir|degludec|aspart|lispro|glulisine|levemir|lantus|novorapid|tresiba|toujeo|humulin)(?![a-z])|胰島素|易筆/i.test(
         `${m.generic || ''} ${m.nameZh || ''} ${m.nameEn || ''}`
       );
+      const nasalTxt = `${m.dosageForm || ''} ${m.nameZh || ''} ${m.nameEn || ''}`;
+      const isNasalDrop = nonOral === 'nasal_spray' && /點鼻|滴鼻|nasal\s*drop/i.test(nasalTxt) && !/噴|spray|aerosol/i.test(nasalTxt);
       const defaultUnit = isInsulin ? 'iu'
-        : (nonOral === 'eye_drops' || nonOral === 'ear_drops') ? 'drop'
+        : (nonOral === 'eye_drops' || nonOral === 'ear_drops' || isNasalDrop) ? 'drop'
         : (nonOral === 'inhaler' || nonOral === 'oral_spray' || nonOral === 'nasal_spray' || nonOral === 'topical_spray') ? 'puff'
         : nonOral === 'patch' ? 'patch'
         : (nonOral === 'injection' || nonOral === 'enema') ? 'shot'
@@ -10335,6 +10383,7 @@ ${JSON.stringify(items)}
         : isMtx ? ((explicitSpecialFreq && explicitSpecialFreq !== '5') ? '依醫師指示每週固定天數服用，切勿每天吃' : '每週固定 1 天服用，切勿每天吃')
         : isNtgSublingual ? '胸痛時先坐下再含於舌下溶解，不可吞服'
         : nonOral === 'oral_spray' ? '噴於舌下／口腔，勿吸入'
+        : isNasalDrop ? '頭稍後仰，滴入鼻孔'
         : nonOral === 'nasal_spray' ? '噴於鼻腔內，使用前輕搖'
         : nonOral === 'inhaler' ? (isIcsInhaler ? '口腔吸入使用，吸完請清水漱口吐掉' : '口腔吸入使用')
         : nonOral === 'vaginal_cream' ? '依指示塗抹／置入陰道'
@@ -11665,6 +11714,7 @@ ${JSON.stringify(payload)}`
       '依醫師指示每週固定天數服用，切勿每天吃': { en: 'Take on prescribed weekly day(s) only — NEVER daily', vi: 'Uống đúng các ngày cố định mỗi tuần theo đơn — TUYỆT ĐỐI không uống hàng ngày', id: 'Minum hanya di hari tetap mingguan sesuai resep — JANGAN setiap hari', th: 'กินเฉพาะวันที่แพทย์กำหนดในแต่ละสัปดาห์เท่านั้น ห้ามกินทุกวันเด็ดขาด' },
       '胸痛時先坐下再含於舌下溶解，不可吞服': { en: 'Sit down & dissolve under tongue for chest pain — do NOT swallow', vi: 'Ngồi xuống và ngậm tan dưới lưỡi khi đau ngực, không nuốt', id: 'Duduk & larutkan di bawah lidah saat nyeri dada — jangan ditelan', th: 'นั่งลงแล้วอมใต้ลิ้นเมื่อเจ็บหน้าอก ห้ามกลืน' },
       '噴於舌下／口腔，勿吸入': { en: 'Spray under tongue/mouth — do NOT inhale', vi: 'Xịt dưới lưỡi/miệng, không hít vào', id: 'Semprot di bawah lidah/mulut — jangan dihirup', th: 'พ่นใต้ลิ้นหรือในช่องปาก ห้ามสูดดม' },
+      '頭稍後仰，滴入鼻孔': { en: 'Tilt head back slightly and drip into the nostril', vi: 'Hơi ngửa đầu ra sau, nhỏ vào lỗ mũi', id: 'Sedikit tengadahkan kepala, teteskan ke lubang hidung', th: 'เงยหน้าเล็กน้อย แล้วหยอดเข้ารูจมูก' },
       '噴於鼻腔內，使用前輕搖': { en: 'Spray into nose; shake gently before use', vi: 'Xịt vào mũi, lắc nhẹ trước khi dùng', id: 'Semprot ke dalam hidung, kocok pelan dulu', th: 'พ่นเข้าทางจมูก เขย่าขวดเบา ๆ ก่อนใช้' },
       '噴於鼻腔內': { en: 'Spray into nose', vi: 'Xịt vào mũi', id: 'Semprot ke dalam hidung', th: 'พ่นเข้าทางจมูก' },
       '口腔吸入使用，吸完請清水漱口吐掉': { en: 'Inhale by mouth; rinse mouth with water & spit out after', vi: 'Hít qua miệng, súc miệng nước sạch và nhổ bỏ ngay sau khi hít', id: 'Hirup lewat mulut; berkumur air & buang setelahnya', th: 'สูดพ่นทางปาก กลั้วปากด้วยน้ำเปล่าแล้วบ้วนทิ้งทันที' },
